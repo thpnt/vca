@@ -1,5 +1,5 @@
-# Local dev. `make dev` runs in mock mode (no paid calls); `make dev-test` runs Claude and ElevenLabs live,
-# with Higgsfield off (photos used as-is). Ctrl-C stops all three processes.
+# Local dev. `make dev` defaults to mock mode. `make dev-test` runs Claude, ElevenLabs and Higgsfield live.
+# Ctrl-C stops all three processes.
 .PHONY: install dev dev-test stop test lint
 
 RUN = trap "kill 0" INT TERM; \
@@ -16,7 +16,7 @@ dev: stop
 	@$(RUN)
 
 dev-test: stop
-	@export CLAUDE_MODE=live ELEVENLABS_MODE=live HIGGSFIELD_MODE=off; $(RUN)
+	@export CLAUDE_MODE=live ELEVENLABS_MODE=live HIGGSFIELD_MODE=live; $(RUN)
 
 # Stops any local API, UI or worker, whichever checkout started it.
 stop:

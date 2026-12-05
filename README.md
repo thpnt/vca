@@ -11,7 +11,7 @@ Copy `.env.example` to `.env` at the repo root and fill it in.
 ```sh
 make install    # backend and frontend dependencies
 make dev        # API :8000, worker and UI :5173 (providers as set in .env, mock by default); Ctrl-C stops all
-make dev-test   # same, with Claude and ElevenLabs live and Higgsfield off (photos used as-is): paid calls
+make dev-test   # same, with Claude, ElevenLabs and Higgsfield live (paid calls)
 make stop       # stops any local API, worker or UI
 make test       # backend tests
 make lint
