@@ -107,7 +107,7 @@ function ExercisePage() {
                   onClick={() => choose(o.id)}
                   className={cn(
                     'h-auto min-h-24 justify-start p-6 text-left text-2xl whitespace-normal',
-                    isRight && 'border-primary bg-primary text-primary-foreground hover:bg-primary',
+                    isRight && 'border-primary bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground',
                     isWrongChoice && 'border-muted-foreground/40 text-muted-foreground',
                     result && !isRight && !isWrongChoice && 'opacity-50',
                   )}
