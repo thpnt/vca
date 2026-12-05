@@ -2,6 +2,14 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '@/lib/api'
 
 export type MemoryStatus = 'draft' | 'generating' | 'ready' | 'published' | 'failed'
+export const MEMORY_STATUS_LABELS: Record<MemoryStatus, string> = {
+  draft: 'Brouillon',
+  generating: 'En génération',
+  ready: 'Prêt à publier',
+  published: 'Publié',
+  failed: 'Échec',
+}
+
 export type StepStatus = 'pending' | 'running' | 'succeeded' | 'failed'
 
 export type Memory = {
@@ -12,8 +20,19 @@ export type Memory = {
   status: MemoryStatus
   transcription: string | null
   script: string | null
+  published_at: string | null
   created_at: string
 }
+
+export type Question = {
+  id: string
+  prompt: string
+  options: { id: string; text: string }[]
+  answer_id: string
+}
+
+/** A memory with its preview: signed film URL (1 h) and latest exercise, right answers included. */
+export type MemoryDetail = Memory & { film_url: string | null; exercise: { questions: Question[] } | null }
 
 export type Step = {
   step: string
@@ -62,8 +81,27 @@ export function useCreateMemory(patientId: string) {
   })
 }
 
+/** The patient's library, newest first. */
+export function usePatientMemories(patientId: string) {
+  return useQuery({
+    queryKey: ['patients', patientId, 'memories'],
+    queryFn: () => api<Memory[]>(`/patients/${patientId}/memories`),
+  })
+}
+
 export function useMemory(memoryId: string) {
-  return useQuery({ queryKey: ['memories', memoryId], queryFn: () => api<Memory>(`/memories/${memoryId}`) })
+  return useQuery({ queryKey: ['memories', memoryId], queryFn: () => api<MemoryDetail>(`/memories/${memoryId}`) })
+}
+
+export function usePublish(memoryId: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: () => api<Memory>(`/memories/${memoryId}/publish`, { method: 'POST' }),
+    onSuccess: (m) => {
+      queryClient.invalidateQueries({ queryKey: ['memories', memoryId] })
+      queryClient.invalidateQueries({ queryKey: ['patients', m.patient_id, 'memories'] })
+    },
+  })
 }
 
 /** Generation progress, polled every 2 s while the memory is generating. */

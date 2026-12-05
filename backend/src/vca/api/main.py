@@ -4,7 +4,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from vca import db
-from vca.api import accounts, memories, voice_profiles
+from vca.api import accounts, memories, playground, voice_profiles
 from vca.settings import settings
 
 
@@ -19,3 +19,5 @@ app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins, allow_me
 app.include_router(accounts.router)
 app.include_router(voice_profiles.router)
 app.include_router(memories.router)
+if settings.playground_enabled:
+    app.include_router(playground.router)
