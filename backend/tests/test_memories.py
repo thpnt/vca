@@ -4,8 +4,9 @@ import httpx
 import pytest
 from test_voice_profiles import create_voice
 
-from vca import storage
-from vca.worker import run_until_empty
+from vca import db, storage
+from vca.settings import settings
+from vca.worker import claim_job, run_job, run_until_empty
 
 
 def ffmpeg(*args: str) -> bytes:
@@ -93,6 +94,75 @@ def test_family_member_creates_a_memory_and_the_worker_generates_it_until_ready(
         check=True,
     )
     assert set(probe.stdout.decode().split()) == {"video", "audio"}
+
+
+def test_a_failed_step_is_retried_then_relaunching_only_reruns_unfinished_steps(
+    client, family, photo, recording, monkeypatch
+):
+    headers = family[0]
+    res = create_memory(client, family, photos=1)
+    memory_id = res.json()["memory"]["id"]
+    upload(res, photo, recording)
+    monkeypatch.setattr(settings, "mock_fail", ["exercise.json"])
+
+    first = client.post(f"/memories/{memory_id}/generate", headers=headers).json()
+    run_until_empty(memory_id)
+
+    state = client.get(f"/memories/{memory_id}/generation", headers=headers).json()
+    assert state["status"] == "failed"
+    assert state["job"]["status"] == "failed"
+    steps = {s["step"]: s for s in state["steps"]}
+    assert steps["exercise"]["status"] == "failed"
+    assert "3 tentatives" in steps["exercise"]["error"]
+    # The film branch does not depend on the exercise: it still goes to the end.
+    assert steps["assembly"]["status"] == "succeeded"
+
+    monkeypatch.setattr(settings, "mock_fail", [])
+    second = client.post(f"/memories/{memory_id}/generate", headers=headers).json()
+    assert second["job"]["id"] != first["job"]["id"]
+    run_until_empty(memory_id)
+
+    state = client.get(f"/memories/{memory_id}/generation", headers=headers).json()
+    assert state["status"] == "ready"
+    rerun = {s["step"]: s for s in state["steps"]}
+    assert rerun["exercise"]["status"] == "succeeded"
+    for name, step in steps.items():
+        if name != "exercise":
+            assert rerun[name]["started_at"] == step["started_at"], name
+
+
+def test_a_job_whose_worker_died_is_taken_over_once_its_lease_expires(client, family, photo, recording):
+    headers = family[0]
+    res = create_memory(client, family, photos=1)
+    memory_id = res.json()["memory"]["id"]
+    upload(res, photo, recording)
+    client.post(f"/memories/{memory_id}/generate", headers=headers)
+    # A worker claimed the job, started the transcription, then crashed.
+    with db.connection() as conn:
+        conn.execute(
+            "update generation_jobs set status = 'running', locked_until = now() + interval '1 minute' "
+            "where memory_id = %s",
+            (memory_id,),
+        )
+        conn.execute(
+            "update generation_steps set status = 'running', external_request_id = 'req-1' "
+            "where memory_id = %s and step = 'transcription'",
+            (memory_id,),
+        )
+
+    assert claim_job(memory_id) is None  # lease still held
+
+    with db.connection() as conn:
+        conn.execute(
+            "update generation_jobs set locked_until = now() - interval '1 second' where memory_id = %s", (memory_id,)
+        )
+    job = claim_job(memory_id)
+    assert job is not None
+    run_job(job)
+
+    state = client.get(f"/memories/{memory_id}/generation", headers=headers).json()
+    assert state["status"] == "ready"
+    assert all(s["status"] == "succeeded" for s in state["steps"])
 
 
 def test_a_memory_needs_one_to_five_photos_and_a_recording(client, family, photo, recording):

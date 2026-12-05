@@ -157,7 +157,7 @@ async def _run_step(memory: dict, key: Key, inp: BaseModel, cfg: dict) -> BaseMo
     with db.connection() as conn:
         conn.execute(
             """update generation_steps set status = 'running', mode = %s, input = %s, output = null, error = null,
-                 external_request_id = null, started_at = now(), finished_at = null
+                 started_at = now(), finished_at = null
                where memory_id = %s and step = %s and item_index = %s""",
             (steps.mode(name), Jsonb(inp.model_dump(mode="json")), *where),
         )
@@ -166,7 +166,8 @@ async def _run_step(memory: dict, key: Key, inp: BaseModel, cfg: dict) -> BaseMo
         with db.connection() as conn:
             _persist(conn, memory["id"], key, output)
             conn.execute(
-                """update generation_steps set status = 'succeeded', output = %s, external_request_id = %s,
+                """update generation_steps set status = 'succeeded', output = %s,
+                     external_request_id = coalesce(%s, external_request_id),
                      finished_at = now()
                    where memory_id = %s and step = %s and item_index = %s""",
                 (Jsonb(output.model_dump(mode="json")), getattr(output, "request_id", None), *where),

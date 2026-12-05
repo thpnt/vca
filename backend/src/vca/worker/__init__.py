@@ -2,7 +2,8 @@
 
 Run with `uv run vca-worker`. Tests call `run_until_empty()`.
 
-shortcut: no lease renewal, retries or crash recovery yet (`locked_until` is unused); #5 adds them.
+A claimed job holds a lease (`locked_until`) renewed every 30 s while it runs. If the worker dies, the lease expires
+and the job is claimed again: succeeded steps are kept, the others (including those left `running`) start over.
 """
 
 import asyncio
@@ -14,24 +15,48 @@ from vca.generation.orchestrator import generate
 
 log = logging.getLogger("vca.worker")
 
+LEASE = "90 seconds"  # three missed renewals before another worker may take the job over
+RENEW_EVERY = 30
+
 
 def claim_job(memory_id: str | None = None) -> dict | None:
-    """Takes the oldest queued job (of `memory_id` if given), or None. SKIP LOCKED keeps two workers apart."""
+    """Takes the oldest queued job, or running job whose lease expired (of `memory_id` if given), or None.
+    SKIP LOCKED keeps two workers apart."""
     with db.connection() as conn:
         return conn.execute(
-            """update generation_jobs set status = 'running', started_at = now()
+            """update generation_jobs set status = 'running', started_at = coalesce(started_at, now()),
+                 locked_until = now() + %(lease)s::interval
                where id = (select id from generation_jobs
-                           where status = 'queued' and (%(m)s::uuid is null or memory_id = %(m)s::uuid)
+                           where (status = 'queued' or (status = 'running' and locked_until < now()))
+                             and (%(m)s::uuid is null or memory_id = %(m)s::uuid)
                            order by created_at for update skip locked limit 1)
                returning id, memory_id""",
-            {"m": memory_id},
+            {"m": memory_id, "lease": LEASE},
         ).fetchone()
+
+
+def _renew(job_id) -> None:
+    with db.connection() as conn:
+        conn.execute("update generation_jobs set locked_until = now() + %s::interval where id = %s", (LEASE, job_id))
+
+
+async def _generate_with_lease(job: dict) -> bool:
+    async def renew():
+        while True:
+            await asyncio.sleep(RENEW_EVERY)
+            await asyncio.to_thread(_renew, job["id"])
+
+    renewing = asyncio.create_task(renew())
+    try:
+        return await generate(job["memory_id"])
+    finally:
+        renewing.cancel()
 
 
 def run_job(job: dict) -> None:
     error = None
     try:
-        ok = asyncio.run(generate(job["memory_id"]))
+        ok = asyncio.run(_generate_with_lease(job))
         if not ok:
             error = "Une ou plusieurs étapes ont échoué"
     except Exception as e:
