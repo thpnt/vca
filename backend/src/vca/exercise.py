@@ -15,7 +15,7 @@ class PatientQuestion(BaseModel):
 
     id: str
     prompt: str
-    options: list[Option] = Field(min_length=4, max_length=4)
+    options: list[Option] = Field(min_length=2, max_length=2)
 
 
 class PatientExercise(BaseModel):
@@ -52,9 +52,3 @@ def grade(exercise: Exercise, answers: Mapping[str, str]) -> int:
     if unknown := sorted(answers.keys() - key.keys()):
         raise ValueError(f"unknown question: {', '.join(unknown)}")
     return sum(key[q] == o for q, o in answers.items())
-
-
-def hint(question: Question, wrong_option_id: str) -> list[str]:
-    """The two options left after a wrong answer: the right one and another wrong one, in the question's order."""
-    other = next(o.id for o in question.options if o.id not in (question.answer_id, wrong_option_id))
-    return [o.id for o in question.options if o.id in (question.answer_id, other)]

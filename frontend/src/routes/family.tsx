@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
-import { Check, Heart, Lightbulb, Pause, Play, Plus, X } from 'lucide-react'
+import { Check, Heart, Pause, Play, Plus, X } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { display, FamilyShell, focusRing, glass, PageHeader, primaryButton, secondaryButton } from '@/components/hippocampe'
 import { CreatePatientForm } from '@/components/patient-forms'
@@ -55,7 +55,7 @@ function Overview({ patient }: { patient: PatientRole }) {
       <p className="-mt-4 mb-8 max-w-2xl text-hc-lead text-hc-muted">
         {last
           ? last.status === 'completed'
-            ? `${patient.display_name} a regardé « ${last.memory_title} » et a trouvé ${last.score} réponse${last.score === 1 ? '' : 's'} sur ${last.question_count} du premier coup.`
+            ? `${patient.display_name} a regardé « ${last.memory_title} » et a trouvé ${last.score} réponse${last.score === 1 ? '' : 's'} sur ${last.question_count}.`
             : `${patient.display_name} a ouvert « ${last.memory_title} » sans aller jusqu'au bout des questions.`
           : `Quand ${patient.display_name} aura regardé un souvenir, vous verrez ici comment s'est passée la séance.`}
       </p>
@@ -70,22 +70,14 @@ function Overview({ patient }: { patient: PatientRole }) {
   )
 }
 
-/** One line per question: found alone, with a hint, or not that day. */
+/** One line per answered question: found, or not that day. */
 function outcomes(session: DashboardSession) {
-  const byQuestion = new Map<string, DashboardSession['answers']>()
-  for (const a of session.answers) byQuestion.set(a.question_id, [...(byQuestion.get(a.question_id) ?? []), a])
-  return [...byQuestion.values()].map((answers) => {
-    const last = answers[answers.length - 1]
-    const outcome: keyof typeof OUTCOME = last.correct ? (last.attempt === 1 ? 'alone' : 'hint') : answers.length === 2 ? 'missed' : 'pending'
-    return { id: last.question_id, text: last.answer_text, outcome }
-  })
+  return session.answers.map((a) => ({ id: a.question_id, text: a.answer_text, outcome: a.correct ? ('found' as const) : ('missed' as const) }))
 }
 
 const OUTCOME = {
-  alone: { label: 'Trouvée seule', icon: Check },
-  hint: { label: 'Avec un indice', icon: Lightbulb },
+  found: { label: 'Trouvée', icon: Check },
   missed: { label: 'Pas ce jour-là', icon: X },
-  pending: { label: 'Laissée en cours', icon: X },
 } as const
 
 function LastSession({ session, cover }: { session: Dashboard['history'][number]; cover?: string }) {

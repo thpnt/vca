@@ -118,7 +118,7 @@ def test_family_member_creates_generates_previews_and_publishes_a_memory(client,
     # Preview: the film through a signed URL, the script, the questions with their right answers.
     assert memory["film_url"] and "token=" in memory["film_url"]
     assert httpx.get(memory["film_url"]).content == film
-    assert len(memory["exercise"]["questions"]) == 5
+    assert len(memory["exercise"]["questions"]) == 3
     assert all(q["answer_id"] for q in memory["exercise"]["questions"])
 
     # The patient's library only holds published memories; the family's holds them all.
@@ -159,7 +159,7 @@ def test_family_member_creates_generates_previews_and_publishes_a_memory(client,
     assert res.status_code == 201, res.text
     assert "answer_id" not in res.text
     session = res.json()
-    assert (session["status"], session["question_count"], session["score"]) == ("in_progress", 5, None)
+    assert (session["status"], session["question_count"], session["score"]) == ("in_progress", 3, None)
     right = {q["id"]: q["answer_id"] for q in memory["exercise"]["questions"]}
     questions = session["exercise"]["questions"]
     assert [q["id"] for q in questions] == list(right)
@@ -170,33 +170,15 @@ def test_family_member_creates_generates_previews_and_publishes_a_memory(client,
         answer = {"question_id": q["id"], "option_id": right[q["id"]] if i else wrong, "response_ms": 1200 + i}
         res = client.post(f"/sessions/{session['id']}/answers", json=answer, headers=patient)
         assert res.status_code == 200, res.text
-        if i > 0:
-            assert (res.json()["correct"], res.json()["answer_id"], res.json()["hint"]) == (True, right[q["id"]], None)
-            continue
-        # A wrong first answer keeps the right one hidden and leaves two options, the wrong one ruled out.
-        miss = res.json()
-        assert (miss["correct"], miss["answer_id"], miss["session"]["status"]) == (False, None, "in_progress")
-        assert len(miss["hint"]) == 2 and right[q["id"]] in miss["hint"] and wrong not in miss["hint"]
+        assert (res.json()["correct"], res.json()["answer_id"]) == (i > 0, right[q["id"]])
         again = client.post(f"/sessions/{session['id']}/answers", json=answer, headers=patient)
-        assert again.status_code == 400, "the second try is one of the two hinted options"
-        second = {"question_id": q["id"], "option_id": right[q["id"]], "response_ms": 1300}
-        res = client.post(f"/sessions/{session['id']}/answers", json=second, headers=patient)
-        assert (res.json()["correct"], res.json()["answer_id"]) == (True, right[q["id"]])
-        over = client.post(f"/sessions/{session['id']}/answers", json=second, headers=patient)
-        assert over.status_code == 409, "a question is over once found or answered twice"
+        assert again.status_code == 409, "one try per question" if i < 2 else "the session is over"
     done = res.json()["session"]
-    assert (done["status"], done["score"]) == ("completed", 4) and done["finished_at"], "found with a hint: no point"
+    assert (done["status"], done["score"]) == ("completed", 2) and done["finished_at"]
 
-    # Redo: two wrong answers reveal the right one; then "Quitter" abandons the session.
+    # Redo, then "Quitter" abandons the session.
     redo = client.post(f"/memories/{memory_id}/sessions", headers=patient).json()
     assert redo["id"] != session["id"]
-    q = questions[0]
-    wrong = next(o["id"] for o in q["options"] if o["id"] != right[q["id"]])
-    url = f"/sessions/{redo['id']}/answers"
-    miss = client.post(url, json={"question_id": q["id"], "option_id": wrong, "response_ms": 1}, headers=patient).json()
-    other = next(o for o in miss["hint"] if o != right[q["id"]])
-    res = client.post(url, json={"question_id": q["id"], "option_id": other, "response_ms": 1}, headers=patient)
-    assert (res.json()["correct"], res.json()["answer_id"]) == (False, right[q["id"]])
     res = client.post(f"/sessions/{redo['id']}/quit", headers=patient)
     assert res.status_code == 200, res.text
     assert res.json()["status"] == "abandoned" and res.json()["score"] is None
@@ -216,15 +198,11 @@ def test_family_member_creates_generates_previews_and_publishes_a_memory(client,
     res = client.get(f"/patients/{patient_id}/sessions", headers=headers)
     assert res.status_code == 200, res.text
     sessions = {s["id"]: s for s in res.json()}
-    assert (sessions[session["id"]]["status"], sessions[session["id"]]["score"]) == ("completed", 4)
+    assert (sessions[session["id"]]["status"], sessions[session["id"]]["score"]) == ("completed", 2)
     assert sessions[session["id"]]["memory_title"] == "Vacances à Biarritz"
     answers = sessions[session["id"]]["answers"]
-    assert sorted(a["response_ms"] for a in answers) == [1200, 1201, 1202, 1203, 1204, 1300]
-    assert [a["correct"] for a in answers].count(True) == 5
-    assert [(a["correct"], a["attempt"]) for a in answers if a["question_id"] == questions[0]["id"]] == [
-        (False, 1),
-        (True, 2),
-    ]
+    assert sorted(a["response_ms"] for a in answers) == [1200, 1201, 1202]
+    assert [a["correct"] for a in answers].count(True) == 2
     texts = {(q["id"], o["id"]): o["text"] for q in memory["exercise"]["questions"] for o in q["options"]}
     assert all(a["answer_text"] == texts[a["question_id"], right[a["question_id"]]] for a in answers)
     assert [sessions[s["id"]]["status"] for s in (redo, stale, fresh)] == ["abandoned", "abandoned", "in_progress"]

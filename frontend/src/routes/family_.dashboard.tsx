@@ -79,11 +79,11 @@ function ChartCard({ title, description, children }: { title: string; descriptio
   )
 }
 
-const scoreConfig = { score: { label: 'Trouvées seule (%)', color: 'var(--color-hc-chart-alone)' } } satisfies ChartConfig
+const scoreConfig = { score: { label: 'Trouvées (%)', color: 'var(--color-hc-chart-alone)' } } satisfies ChartConfig
 
 function ScoreChart({ data }: { data: Dashboard }) {
   return (
-    <ChartCard title="Évolution du score" description="Part des questions trouvées du premier coup, sans indice, par séance terminée.">
+    <ChartCard title="Évolution du score" description="Part des questions trouvées, par séance terminée.">
       <ChartContainer config={scoreConfig}>
         <LineChart data={data.scores} accessibilityLayer>
           <CartesianGrid vertical={false} />
@@ -179,8 +179,7 @@ function HistoryCard({ data }: { data: Dashboard }) {
             <TableRow>
               <TableHead>Date</TableHead>
               <TableHead>Souvenir</TableHead>
-              <TableHead className="text-right">Trouvées seule</TableHead>
-              <TableHead className="text-right">Avec un indice</TableHead>
+              <TableHead className="text-right">Trouvées</TableHead>
               <TableHead className="text-right">Durée</TableHead>
               <TableHead>Statut</TableHead>
             </TableRow>
@@ -194,9 +193,6 @@ function HistoryCard({ data }: { data: Dashboard }) {
                 <TableCell>{s.memory_title}</TableCell>
                 <TableCell className="text-right tabular-nums">
                   {s.score === null ? '—' : `${s.score} / ${s.question_count}`}
-                </TableCell>
-                <TableCell className="text-right tabular-nums">
-                  {s.answers.filter((a) => a.attempt === 2 && a.correct).length}
                 </TableCell>
                 <TableCell className="text-right tabular-nums">{duration(s.duration_ms)}</TableCell>
                 <TableCell>{STATUS_LABELS[s.status]}</TableCell>

@@ -9,7 +9,7 @@ from pydantic import BaseModel, Field
 
 from vca import db
 from vca.api.auth import UserId, require_member
-from vca.exercise import Exercise, PatientExercise, grade, hint
+from vca.exercise import Exercise, PatientExercise, grade
 
 router = APIRouter()
 
@@ -41,8 +41,7 @@ class AnswerIn(BaseModel):
 
 class AnswerResult(BaseModel):
     correct: bool
-    answer_id: str | None  # the right option, revealed once the question is over
-    hint: list[str] | None  # after a wrong first answer: the two options left, the right one among them
+    answer_id: str  # the right option
     session: Session
 
 
@@ -86,7 +85,7 @@ def start(memory_id: UUID, user_id: UserId) -> SessionStarted:
 
 @router.post("/sessions/{session_id}/answers")
 def answer(session_id: UUID, body: AnswerIn, user_id: UserId) -> AnswerResult:
-    """Records one answer. A wrong first answer gets a hint and a second try; the last answer completes the session."""
+    """Records one answer. One try per question; the last answer completes the session."""
     with db.connection() as conn:
         session = _session(conn, user_id, session_id)
         exercise = Exercise.model_validate(session["content"])
@@ -95,37 +94,27 @@ def answer(session_id: UUID, body: AnswerIn, user_id: UserId) -> AnswerResult:
             raise HTTPException(400, "Réponse inconnue pour cet exercice")
         # The session row is locked (see `_session`): answers to one question cannot race.
         earlier = conn.execute(
-            """select option_id, correct from exercise_answers
-               where session_id = %s and question_id = %s order by attempt""",
-            (session_id, body.question_id),
-        ).fetchall()
-        if len(earlier) == 2 or (earlier and earlier[0]["correct"]):
+            "select 1 from exercise_answers where session_id = %s and question_id = %s", (session_id, body.question_id)
+        ).fetchone()
+        if earlier:
             raise HTTPException(409, "Cette question a déjà reçu une réponse")
-        if earlier and body.option_id not in hint(question, earlier[0]["option_id"]):
-            raise HTTPException(400, "Choisissez l'une des deux réponses proposées")
         correct = body.option_id == question.answer_id
         conn.execute(
-            """insert into exercise_answers (session_id, question_id, option_id, correct, response_ms, attempt)
-               values (%s, %s, %s, %s, %s, %s)""",
-            (session_id, body.question_id, body.option_id, correct, body.response_ms, len(earlier) + 1),
+            """insert into exercise_answers (session_id, question_id, option_id, correct, response_ms)
+               values (%s, %s, %s, %s, %s)""",
+            (session_id, body.question_id, body.option_id, correct, body.response_ms),
         )
-        if not earlier and not correct:
-            return AnswerResult(correct=False, answer_id=None, hint=hint(question, body.option_id), session=session)
         answers = conn.execute(
-            "select question_id, option_id, correct, attempt from exercise_answers where session_id = %s",
-            (session_id,),
+            "select question_id, option_id from exercise_answers where session_id = %s", (session_id,)
         ).fetchall()
-        over = {a["question_id"] for a in answers if a["correct"] or a["attempt"] == 2}
         row = session
-        if len(over) == session["question_count"]:
-            # The score counts the questions found at the first try, without a hint.
-            first_tries = {a["question_id"]: a["option_id"] for a in answers if a["attempt"] == 1}
+        if len(answers) == session["question_count"]:
             row = conn.execute(
                 """update exercise_sessions set status = 'completed', finished_at = now(), score = %s
                    where id = %s returning *""",
-                (grade(exercise, first_tries), session_id),
+                (grade(exercise, {a["question_id"]: a["option_id"] for a in answers}), session_id),
             ).fetchone()
-    return AnswerResult(correct=correct, answer_id=question.answer_id, hint=None, session=row)
+    return AnswerResult(correct=correct, answer_id=question.answer_id, session=row)
 
 
 @router.post("/sessions/{session_id}/quit")
@@ -141,7 +130,6 @@ def quit_session(session_id: UUID, user_id: UserId) -> Session:
 class DashboardAnswer(BaseModel):
     question_id: str
     correct: bool
-    attempt: int  # 2: answered after a hint
     answer_text: str  # the question's right option
     response_ms: int
     answered_at: datetime
@@ -163,7 +151,7 @@ def dashboard(patient_id: UUID, user_id: UserId) -> list[DashboardSession]:
                       {_STATUS} as status,
                       m.id as memory_id, m.title as memory_title,
                       coalesce((select json_agg(json_build_object('question_id', a.question_id, 'correct', a.correct,
-                                  'attempt', a.attempt, 'answer_text', (
+                                  'answer_text', (
                                     select o ->> 'text' from jsonb_array_elements(e.content -> 'questions') q,
                                     jsonb_array_elements(q -> 'options') o
                                     where q ->> 'id' = a.question_id and o ->> 'id' = q ->> 'answer_id'),

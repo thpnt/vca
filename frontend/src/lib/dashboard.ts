@@ -6,11 +6,10 @@ import type { Session } from '@/hooks/sessions'
 export type DashboardSession = Session & {
   memory_id: string
   memory_title: string
-  /** `attempt` 2: answered after a hint. `answer_text`: the question's right option. */
+  /** `answer_text`: the question's right option. */
   answers: {
     question_id: string
     correct: boolean
-    attempt: 1 | 2
     answer_text: string
     response_ms: number
     answered_at: string

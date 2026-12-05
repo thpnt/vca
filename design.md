@@ -22,7 +22,7 @@ Les cadres correspondent aux PNG divisés par trois. Ils guident la composition 
 | Lecture sur photo | `hc-media-label`, `hc-paper` | Cartouche sombre sous une légende blanche. En plein écran, utiliser le dégradé `bg-hc-caption` derrière les sous-titres. |
 | Audio | `hc-ink`, `hc-audio-track` | Diviser la forme d’onde en portion lue et portion restante. Afficher la durée à côté. |
 | Avatars | `hc-avatar-peach`, `hc-avatar-sage` | Pêche pour Léa et sauge pour Jeanne dans l’accueil bureau. Associer l’initiale au nom. |
-| Suivi | `hc-chart-alone`, `hc-chart-hint`, `hc-chart-missed` | Empiler « Seule », « Avec un indice », « Pas ce jour-là » dans cet ordre du bas vers le haut. Accompagner les barres d’une légende et de valeurs accessibles. |
+| Suivi | `hc-chart-alone`, `hc-chart-hint`, `hc-chart-missed` | Empiler « Trouvée », « Pas ce jour-là » dans cet ordre du bas vers le haut. Accompagner les barres d’une légende et de valeurs accessibles. |
 
 Utiliser les fonds composés `bg-hc-family`, `bg-hc-desktop` et `bg-hc-session` à l’échelle de l’écran. La lumière se poursuit derrière les cartes. Une carte en verre superpose un fond translucide, une bordure claire de 1 px, un léger flou d’arrière-plan et une ombre chaude. Placer les photos et le texte **dans** cette surface pour les garder nets. Les photos gardent leurs couleurs et leur cadrage naturel, avec priorité aux visages.
 
@@ -45,7 +45,7 @@ Les tailles en rem suivent les préférences du navigateur et portent leur propr
 
 - **Famille, téléphone.** Aligner titres, cartes et boutons sur une marge de 20 px. L’accueil enchaîne le dernier souvenir, sa réponse audio, « Créer un souvenir » puis le prochain rendez-vous. La barre inférieure réunit cinq destinations avec icône et libellé. Dans la création, la remplacer par une action principale pleine largeur en pied d’écran. Le haut affiche le retour, cinq segments et « n sur 5 ». Garder la dernière réponse du formulaire accessible au défilement.
 - **Famille, bureau.** Laisser 24 px autour du rail de navigation en verre, large d’environ 248 px. Le profil de Léa ferme le rail en bas. Aligner la date, le titre et le résumé au-dessus de la grande carte de séance. Placer le bouton de création en haut à droite. Sous l’en-tête, répartir l’espace en deux colonnes proches de 2:1, séparées de 24 px. La réponse vocale et le prochain souvenir occupent la colonne étroite.
-- **Séance, tablette.** Au repos, associer la salutation à un tirage photo légendé. À la réception, centrer le portrait du proche dans de fins anneaux, puis l’invitation à regarder. Pour la question et la révélation, la photo du film remonte en bandeau en haut de l’écran ; la question et ses quatre choix (grille 2 × 2) montent en dessous. L’indice présente deux portraits de même taille, chacun nommé et touchable. La révélation entoure le visage sur la photo. La fin de séance recentre le portrait et propose « Envoyer un bisou » et « Pas maintenant ».
+- **Séance, tablette.** Au repos, associer la salutation à un tirage photo légendé. À la réception, centrer le portrait du proche dans de fins anneaux, puis l’invitation à regarder. Pour la question et la révélation, la photo du film remonte en bandeau en haut de l’écran ; la question et ses deux choix, côte à côte et de même taille, montent en dessous. La révélation entoure le visage sur la photo. La fin de séance recentre le portrait et propose « Envoyer un bisou » et « Pas maintenant ».
 
 ## Commandes et états
 

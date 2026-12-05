@@ -38,7 +38,7 @@ prompt = "prompts/sound_design.md"
 model = "claude-sonnet-5-5"
 max_tokens = 8000
 effort = "medium"
-question_count = 5
+question_count = 3
 prompt = "prompts/exercise.md"
 
 [assembly]

@@ -17,8 +17,7 @@ export type PatientQuestion = { id: string; prompt: string; options: { id: strin
 
 export type SessionStarted = Session & { exercise: { questions: PatientQuestion[] } }
 
-/** After a wrong first answer: `answer_id` stays hidden and `hint` holds the two options left to choose from. */
-export type AnswerResult = { correct: boolean; answer_id: string | null; hint: string[] | null; session: Session }
+export type AnswerResult = { correct: boolean; answer_id: string; session: Session }
 
 /** Each start is a new attempt on the latest exercise version. */
 export function useStartSession(memoryId: string) {

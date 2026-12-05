@@ -13,7 +13,7 @@ CFG = {"model": "claude-sonnet-5-5", "max_tokens": 1000, "effort": "low"}
 
 
 def _exercise(n: int) -> Exercise:
-    options = [{"id": c, "text": c} for c in "abcd"]
+    options = [{"id": c, "text": c} for c in "ab"]
     return Exercise.model_validate(
         {"questions": [{"id": f"q{i}", "prompt": "?", "options": options, "answer_id": "a"} for i in range(n)]}
     )

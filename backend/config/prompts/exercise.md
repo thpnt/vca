@@ -11,9 +11,9 @@ Sur quoi portent les questions :
 Forme :
 - Exactement le nombre de questions demandé.
 - Questions courtes, simples et bienveillantes, en français, en vouvoyant la personne, comme le script.
-- Exactement quatre propositions par question, dont une seule bonne réponse.
-- Les mauvaises propositions sont plausibles mais clairement fausses au regard du souvenir ; pas de piège, pas de « toutes les réponses ».
+- Exactement deux propositions par question, dont une seule bonne réponse.
+- La mauvaise proposition est plausible mais clairement fausse au regard du souvenir ; pas de piège, pas de « toutes les réponses ».
 
 Format :
-- `id` de question unique (« q1 », « q2 »…) ; `id` des propositions uniques dans la question (« a », « b », « c », « d »).
+- `id` de question unique (« q1 », « q2 »…) ; `id` des propositions uniques dans la question (« a », « b »).
 - `answer_id` est l'`id` de la bonne proposition. Varie la position de la bonne réponse d'une question à l'autre.

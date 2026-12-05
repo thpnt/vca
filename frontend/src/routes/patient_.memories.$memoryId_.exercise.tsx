@@ -44,9 +44,8 @@ function Questions({ memory, onDone }: { memory: MemoryDetail; onDone: () => voi
   const quit = useQuitSession()
   const [session, setSession] = useState<SessionStarted | null>(null)
   const [index, setIndex] = useState(0)
-  const [first, setFirst] = useState<Answered | null>(null)
-  const [second, setSecond] = useState<Answered | null>(null)
-  const shownAt = useRef(0) // when the current question (or its hint) appeared: the response time is measured here
+  const [answered, setAnswered] = useState<Answered | null>(null)
+  const shownAt = useRef(0) // when the current question appeared: the response time is measured here
   const started = useRef(false)
 
   useEffect(() => {
@@ -61,40 +60,33 @@ function Questions({ memory, onDone }: { memory: MemoryDetail; onDone: () => voi
   }, [start])
 
   const question = session?.exercise.questions[index]
-  const final = second ?? (first?.correct ? first : null)
-  const hint = first && !first.correct ? first.hint : null
 
   const choose = (optionId: string) => {
-    if (!session || !question || final || answer.isPending) return
+    if (!session || !question || answered || answer.isPending) return
     const response_ms = Math.round(performance.now() - shownAt.current)
     answer.mutate(
       { sessionId: session.id, question_id: question.id, option_id: optionId, response_ms },
       {
-        onSuccess: (r) => {
-          if (first) return setSecond({ ...r, chosen: optionId })
-          setFirst({ ...r, chosen: optionId })
-          shownAt.current = performance.now()
-        },
+        onSuccess: (r) => setAnswered({ ...r, chosen: optionId }),
       },
     )
   }
 
   const next = () => {
-    if (final?.session.status === 'completed') return onDone()
+    if (answered?.session.status === 'completed') return onDone()
     setIndex((i) => i + 1)
-    setFirst(null)
-    setSecond(null)
+    setAnswered(null)
     shownAt.current = performance.now()
   }
 
   const leave = () => {
-    const current = (second ?? first)?.session ?? session
+    const current = answered?.session ?? session
     if (current?.status === 'in_progress') quit.mutate(current.id, { onSettled: () => navigate({ to: '/patient' }) })
     else navigate({ to: '/patient' })
   }
 
   const entered = !!question
-  const rightText = question?.options.find((o) => o.id === final?.answer_id)?.text
+  const rightText = question?.options.find((o) => o.id === answered?.answer_id)?.text
 
   return (
     <div className="flex min-h-svh flex-col">
@@ -126,15 +118,14 @@ function Questions({ memory, onDone }: { memory: MemoryDetail; onDone: () => voi
           </h1>
           <ul className="mt-6 grid grid-cols-2 gap-4">
             {question.options.map((o, i) => {
-              const right = final?.answer_id === o.id
-              const ruledOut = (!!hint && !hint.includes(o.id)) || (!!final && !right)
-              const missed = (first?.chosen === o.id && !first.correct) || (second?.chosen === o.id && !second.correct)
+              const right = answered?.answer_id === o.id
+              const missed = answered?.chosen === o.id && !answered.correct
               return (
                 <li key={o.id} className={rise} style={{ animationDelay: `${480 + i * 60}ms` }}>
                   <button
                     type="button"
-                    aria-disabled={!!final || ruledOut}
-                    onClick={() => !ruledOut && choose(o.id)}
+                    aria-disabled={!!answered}
+                    onClick={() => choose(o.id)}
                     className={cn(
                       'flex min-h-hc-session-action w-full items-center gap-4 rounded-hc-card border px-6 text-left text-hc-session-body transition-[background-color,color,opacity,transform] duration-300 active:scale-[0.98]',
                       focusRing,
@@ -142,7 +133,7 @@ function Questions({ memory, onDone }: { memory: MemoryDetail; onDone: () => voi
                         ? 'border-hc-ink bg-hc-ink text-hc-paper'
                         : missed
                           ? 'border-hc-muted/40 bg-hc-paper text-hc-muted'
-                          : ruledOut
+                          : answered && !right
                             ? 'border-hc-glass-edge bg-hc-paper/50 opacity-40'
                             : 'border-hc-glass-edge bg-hc-paper/85 shadow-hc-glass',
                     )}
@@ -159,14 +150,13 @@ function Questions({ memory, onDone }: { memory: MemoryDetail; onDone: () => voi
             })}
           </ul>
           <div className="mt-6 flex min-h-hc-session-action items-center justify-between gap-6" aria-live="polite">
-            {hint && !final && <p className={cn(rise, 'text-hc-session-body')}>Un indice : c'est l'une de ces deux réponses.</p>}
-            {final && (
+            {answered && (
               <>
                 <p className={cn(rise, 'text-hc-session-body')}>
-                  {final.correct ? (second ? "Oui, c'est bien ça." : 'Oui, bravo.') : `C'était : ${rightText}.`}
+                  {answered.correct ? 'Oui, bravo.' : `C'était : ${rightText}.`}
                 </p>
                 <button type="button" className={cn(rise, sessionButton, ink)} onClick={next}>
-                  {final.session.status === 'completed' ? 'Terminer' : 'Suivante'}
+                  {answered.session.status === 'completed' ? 'Terminer' : 'Suivante'}
                 </button>
               </>
             )}
