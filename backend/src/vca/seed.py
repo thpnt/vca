@@ -161,7 +161,7 @@ def seed(media_dir: Path | None) -> None:
             ).fetchone()["id"]
             exercises.append((exercise_id, exercise))
         sessions = _sessions(conn, patient_id, exercises)
-    print(f"Démo prête : {len(TITLES)} souvenirs publiés, {sessions} séances sur 4 semaines.")
+    print(f"Démo prête : {len(TITLES)} souvenirs publiés, {sessions} sessions sur 4 semaines.")
     print(f"  Proche  : {DEMO_FAMILY} / {DEMO_PASSWORD}")
     print(f"  Patient : {DEMO_PATIENT} / {DEMO_PASSWORD}")
 

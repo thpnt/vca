@@ -1,6 +1,7 @@
 """Exercise sessions: the patient starts one per attempt, answers question by question, or quits."""
 
 from datetime import datetime
+from typing import Literal
 from uuid import UUID
 
 from fastapi import APIRouter, HTTPException
@@ -13,12 +14,16 @@ from vca.exercise import Exercise, PatientExercise, grade
 
 router = APIRouter()
 
+# Effective status of session `s`: one left in progress for more than 1 h counts as abandoned (US 57).
+_STATUS = """case when s.status = 'in_progress' and s.started_at < now() - interval '1 hour'
+             then 'abandoned' else s.status end"""
+
 
 class Session(BaseModel):
     id: UUID
     exercise_id: UUID
     patient_id: UUID
-    status: str  # in_progress, completed, abandoned
+    status: Literal["in_progress", "completed", "abandoned"]
     started_at: datetime
     finished_at: datetime | None
     score: int | None  # right answers, set when completed
@@ -44,15 +49,16 @@ class AnswerResult(BaseModel):
 def _session(conn, user_id: UUID, session_id: UUID) -> dict:
     """The patient's own session, locked so answers are recorded one at a time."""
     row = conn.execute(
-        """select s.*, e.content from exercise_sessions s join exercises e on e.id = s.exercise_id
-           where s.id = %s for update of s""",
+        f"""select s.*, {_STATUS} as effective_status, e.content
+            from exercise_sessions s join exercises e on e.id = s.exercise_id
+            where s.id = %s for update of s""",
         (session_id,),
     ).fetchone()
     if row is None:
-        raise HTTPException(404, "Séance introuvable")
+        raise HTTPException(404, "Session introuvable")
     require_member(conn, user_id, row["patient_id"], "patient")
-    if row["status"] != "in_progress":
-        raise HTTPException(409, "Cette séance est terminée")
+    if row["effective_status"] != "in_progress":
+        raise HTTPException(409, "Cette session est terminée")
     return row
 
 
@@ -137,9 +143,8 @@ def dashboard(patient_id: UUID, user_id: UserId) -> list[DashboardSession]:
     with db.connection() as conn:
         require_member(conn, user_id, patient_id, "family")
         return conn.execute(
-            """select s.id, s.exercise_id, s.patient_id, s.started_at, s.finished_at, s.score, s.question_count,
-                      case when s.status = 'in_progress' and s.started_at < now() - interval '1 hour'
-                           then 'abandoned' else s.status end as status,
+            f"""select s.id, s.exercise_id, s.patient_id, s.started_at, s.finished_at, s.score, s.question_count,
+                      {_STATUS} as status,
                       m.id as memory_id, m.title as memory_title,
                       coalesce((select json_agg(json_build_object('question_id', a.question_id, 'correct', a.correct,
                                   'response_ms', a.response_ms, 'answered_at', a.answered_at) order by a.answered_at)

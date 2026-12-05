@@ -125,7 +125,7 @@ function ExercisePage() {
           </div>
           {result && (
             <Button className={cn(big, 'justify-self-start')} onClick={next}>
-              {result.session.status === 'completed' ? 'Voir mon résultat' : 'Question suivante'}
+              {result.session.status === 'completed' ? "Terminer l'exercice" : 'Question suivante'}
             </Button>
           )}
           <FormError error={answer.error} />

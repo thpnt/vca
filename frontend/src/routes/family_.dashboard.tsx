@@ -41,7 +41,7 @@ function DashboardPage() {
         </Link>
       </AppHeader>
       <div className="mx-auto grid max-w-4xl gap-6 px-6 py-10">
-        <h1 className="text-2xl font-medium">Suivi des séances{current && ` de ${current.display_name}`}</h1>
+        <h1 className="text-2xl font-medium">Suivi des sessions{current && ` de ${current.display_name}`}</h1>
         <p role="note" className="rounded-md border bg-muted px-4 py-3 text-sm">
           Ces indicateurs décrivent l'utilisation des exercices. Ils ne mesurent pas l'évolution de la maladie et ne
           remplacent pas un avis médical.
@@ -56,7 +56,7 @@ function DashboardContent({ patientId }: { patientId: string }) {
   const { data, error } = useDashboard(patientId)
   if (error) return <p className="text-sm text-destructive">{error.message}</p>
   if (!data) return null
-  if (!data.history.length) return <p className="text-muted-foreground">Aucune séance pour le moment.</p>
+  if (!data.history.length) return <p className="text-muted-foreground">Aucune session pour le moment.</p>
   return (
     <>
       <div className="grid gap-6 md:grid-cols-2">
@@ -86,7 +86,7 @@ const scoreConfig = { score: { label: 'Score (%)', color: 'var(--chart-2)' } } s
 
 function ScoreChart({ data }: { data: Dashboard }) {
   return (
-    <ChartCard title="Évolution du score" description="Part de bonnes réponses par séance terminée.">
+    <ChartCard title="Évolution du score" description="Part de bonnes réponses par session terminée.">
       <ChartContainer config={scoreConfig}>
         <LineChart data={data.scores} accessibilityLayer>
           <CartesianGrid vertical={false} />
@@ -104,7 +104,7 @@ const responseConfig = { seconds: { label: 'Temps moyen (s)', color: 'var(--char
 
 function ResponseTimeChart({ data }: { data: Dashboard }) {
   return (
-    <ChartCard title="Temps de réponse moyen" description="En secondes, par séance.">
+    <ChartCard title="Temps de réponse moyen" description="En secondes, par session.">
       <ChartContainer config={responseConfig}>
         <LineChart data={data.responseTimes} accessibilityLayer>
           <CartesianGrid vertical={false} />
@@ -120,11 +120,11 @@ function ResponseTimeChart({ data }: { data: Dashboard }) {
   )
 }
 
-const weekConfig = { sessions: { label: 'Séances', color: 'var(--chart-2)' } } satisfies ChartConfig
+const weekConfig = { sessions: { label: 'Sessions', color: 'var(--chart-2)' } } satisfies ChartConfig
 
 function PerWeekChart({ data }: { data: Dashboard }) {
   return (
-    <ChartCard title="Séances par semaine" description="Toutes les séances commencées, semaine du lundi.">
+    <ChartCard title="Sessions par semaine" description="Toutes les sessions commencées, semaine du lundi.">
       <ChartContainer config={weekConfig}>
         <BarChart data={data.perWeek} accessibilityLayer>
           <CartesianGrid vertical={false} />
@@ -154,8 +154,8 @@ function CompletionChart({ data }: { data: Dashboard }) {
       title="Taux de complétion"
       description={
         rate === null
-          ? 'Aucune séance finie pour le moment.'
-          : `${rate} % des séances finies sont terminées (${completed} terminées, ${abandoned} abandonnées).`
+          ? 'Aucune session finie pour le moment.'
+          : `${rate} % des sessions finies sont terminées (${completed} terminées, ${abandoned} abandonnées).`
       }
     >
       <ChartContainer config={completionConfig}>
@@ -176,7 +176,7 @@ function HistoryCard({ data }: { data: Dashboard }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Historique des séances</CardTitle>
+        <CardTitle>Historique des sessions</CardTitle>
       </CardHeader>
       <CardContent>
         <Table>

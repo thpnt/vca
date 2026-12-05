@@ -1,14 +1,11 @@
 /** Dashboard aggregates, computed client-side from the raw sessions the API returns. Pure functions only. */
 
-export type DashboardSession = {
-  id: string
+import type { Session } from '@/hooks/sessions'
+
+// Session status "abandoned" also covers in_progress for over an hour.
+export type DashboardSession = Session & {
   memory_id: string
   memory_title: string
-  status: 'in_progress' | 'completed' | 'abandoned' // "abandoned" also covers in_progress for over an hour
-  started_at: string
-  finished_at: string | null
-  score: number | null
-  question_count: number
   answers: { question_id: string; correct: boolean; response_ms: number; answered_at: string }[]
 }
 

@@ -19,7 +19,7 @@ const STEP_LABELS: Record<string, string> = {
   tts: 'Lecture du script avec la voix choisie',
   ambience: 'Ambiance sonore',
   exercise: "Création de l'exercice",
-  assembly: 'Montage du film',
+  assembly: 'Assemblage du film',
 }
 
 const STEP_STATUS: Record<StepStatus, { label: string; className: string }> = {

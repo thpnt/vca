@@ -1,6 +1,7 @@
 """Memories: create a draft with direct-to-Storage uploads, generate, follow progress, preview and publish."""
 
 from datetime import datetime
+from typing import Literal
 from uuid import UUID
 
 from fastapi import APIRouter, HTTPException
@@ -10,11 +11,12 @@ from vca import db, storage
 from vca.api.auth import UserId, require_member
 from vca.exercise import Exercise
 from vca.generation.orchestrator import plan_steps
+from vca.generation.steps import STEPS
 
 router = APIRouter()
 
 MAX_PHOTOS = 5
-_STEP_ORDER = "array['transcription', 'narration', 'animation', 'tts', 'ambience', 'exercise', 'assembly']"
+MemoryStatus = Literal["draft", "generating", "ready", "published", "failed"]
 
 
 class MemoryIn(BaseModel):
@@ -29,7 +31,7 @@ class Memory(BaseModel):
     patient_id: UUID
     voice_profile_id: UUID
     title: str
-    status: str
+    status: MemoryStatus
     transcription: str | None
     script: str | None
     published_at: datetime | None
@@ -46,7 +48,7 @@ class MemoryDetail(Memory):
 
 
 class Upload(BaseModel):
-    kind: str
+    kind: Literal["photo", "recording"]
     position: int
     signed_url: str  # PUT the file here, with its Content-Type
 
@@ -58,7 +60,7 @@ class MemoryCreated(BaseModel):
 
 class Job(BaseModel):
     id: UUID
-    status: str
+    status: Literal["queued", "running", "succeeded", "failed"]
     error: str | None
     created_at: datetime
     started_at: datetime | None
@@ -68,15 +70,15 @@ class Job(BaseModel):
 class Step(BaseModel):
     step: str
     item_index: int
-    status: str
-    mode: str | None
+    status: Literal["pending", "running", "succeeded", "failed"]
+    mode: Literal["mock", "live"] | None
     error: str | None
     started_at: datetime | None
     finished_at: datetime | None
 
 
 class Generation(BaseModel):
-    status: str  # the memory's status
+    status: MemoryStatus  # the memory's status
     job: Job | None  # the latest job
     steps: list[Step]
 
@@ -89,14 +91,14 @@ def _memory(conn, user_id: UUID, memory_id: UUID) -> dict:
     return row
 
 
-def _generation(conn, memory_id: UUID, status: str) -> Generation:
+def _generation(conn, memory_id: UUID, status: MemoryStatus) -> Generation:
     job = conn.execute(
         "select * from generation_jobs where memory_id = %s order by created_at desc limit 1", (memory_id,)
     ).fetchone()
     steps = conn.execute(
-        f"""select * from generation_steps where memory_id = %s
-            order by array_position({_STEP_ORDER}, step), item_index""",
-        (memory_id,),
+        """select * from generation_steps where memory_id = %s
+           order by array_position(%s::text[], step), item_index""",
+        (memory_id, list(STEPS)),
     ).fetchall()
     return Generation(status=status, job=job, steps=steps)
 

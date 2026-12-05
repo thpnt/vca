@@ -57,7 +57,7 @@ function FamilySpace() {
           {patient && (
             <div className="flex gap-2">
               <Button variant="outline" nativeButton={false} render={<Link to="/family/dashboard" />}>
-                Suivi des séances
+                Suivi des sessions
               </Button>
               <Button nativeButton={false} render={<Link to="/family/memories/new" />}>Nouveau souvenir</Button>
             </div>

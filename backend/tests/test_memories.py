@@ -175,6 +175,7 @@ def test_family_member_creates_generates_previews_and_publishes_a_memory(client,
         conn.execute(
             "update exercise_sessions set started_at = now() - interval '61 minutes' where id = %s", (stale["id"],)
         )
+    assert client.post(f"/sessions/{stale['id']}/answers", json=late, headers=patient).status_code == 409
 
     # Dashboard: the family reads every session of the patient with its answers and the memory title.
     res = client.get(f"/patients/{patient_id}/sessions", headers=headers)

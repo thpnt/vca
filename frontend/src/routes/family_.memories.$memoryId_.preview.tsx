@@ -40,7 +40,7 @@ function PreviewPage() {
             </CardHeader>
             <CardContent className="grid gap-4">
               {memory.film_url && (
-                <video src={memory.film_url} controls className="w-full rounded-md bg-black" aria-label="Film du souvenir" />
+                <video src={memory.film_url} controls className="dark w-full rounded-md bg-background" aria-label="Film du souvenir" />
               )}
               <FormError error={publish.error} />
             </CardContent>

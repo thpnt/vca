@@ -21,12 +21,12 @@ from vca.generation.steps import STEPS
 
 Key = tuple[str, int]  # (step, item_index): item_index is the photo position for animations, 0 otherwise
 
-T = ("transcription", 0)
-N = ("narration", 0)
+TRANSCRIPTION = ("transcription", 0)
+NARRATION = ("narration", 0)
 TTS = ("tts", 0)
-AMB = ("ambience", 0)
-EX = ("exercise", 0)
-ASM = ("assembly", 0)
+AMBIENCE = ("ambience", 0)
+EXERCISE = ("exercise", 0)
+ASSEMBLY = ("assembly", 0)
 
 # Generated files: step → (memory_assets kind, Output field holding the path, content type).
 ASSETS = {
@@ -41,13 +41,13 @@ def graph(photo_count: int) -> dict[Key, list[Key]]:
     """Each step and the steps it waits for."""
     animations = [("animation", i) for i in range(photo_count)]
     return {
-        T: [],
-        N: [T],
+        TRANSCRIPTION: [],
+        NARRATION: [TRANSCRIPTION],
         **{a: [] for a in animations},
-        TTS: [N],
-        AMB: [N],
-        EX: [N],
-        ASM: [*animations, TTS, AMB],
+        TTS: [NARRATION],
+        AMBIENCE: [NARRATION],
+        EXERCISE: [NARRATION],
+        ASSEMBLY: [*animations, TTS, AMBIENCE],
     }
 
 
@@ -82,7 +82,7 @@ async def generate(memory_id: UUID) -> bool:
     for key in deps:
         tasks[key] = asyncio.create_task(node(key))
     await asyncio.gather(*tasks.values())
-    return tasks[ASM].result() and tasks[EX].result()
+    return tasks[ASSEMBLY].result() and tasks[EXERCISE].result()
 
 
 def _load_memory(memory_id: UUID) -> dict:
@@ -124,20 +124,23 @@ def _input(key: Key, memory: dict, done: dict, cfg: dict) -> BaseModel:
         case "transcription":
             return Input(recording_path=memory["recording"])
         case "narration":
-            return Input(photo_paths=photos, transcription=done[T].text, prompt=cfg[name]["prompt"])
+            return Input(photo_paths=photos, transcription=done[TRANSCRIPTION].text, prompt=cfg[name]["prompt"])
         case "animation":
             clip = out(f"animation-{index}.mp4")
             return Input(photo_path=photos[index], prompt=cfg[name]["prompt"], output_path=clip)
         case "tts":
-            return Input(script=done[N].script, voice_id=memory["voice_id"], output_path=out("narration.mp3"))
+            return Input(script=done[NARRATION].script, voice_id=memory["voice_id"], output_path=out("narration.mp3"))
         case "ambience":
             return Input(
-                photo_paths=photos, script=done[N].script, prompt=cfg[name]["prompt"], output_path=out("ambience.mp3")
+                photo_paths=photos,
+                script=done[NARRATION].script,
+                prompt=cfg[name]["prompt"],
+                output_path=out("ambience.mp3"),
             )
         case "exercise":
             return Input(
                 photo_paths=photos,
-                script=done[N].script,
+                script=done[NARRATION].script,
                 prompt=cfg[name]["prompt"],
                 question_count=cfg[name]["question_count"],
             )
@@ -145,7 +148,7 @@ def _input(key: Key, memory: dict, done: dict, cfg: dict) -> BaseModel:
             return Input(
                 clip_paths=[done[("animation", i)].clip_path for i in range(len(photos))],
                 narration_path=done[TTS].audio_path,
-                ambience_path=done[AMB].audio_path,
+                ambience_path=done[AMBIENCE].audio_path,
                 output_path=out("film.mp4"),
             )
     raise ValueError(f"unknown step {name}")

@@ -10,9 +10,9 @@ Fidélité, avant tout :
 - Garde les mots et les expressions du proche quand ils sont parlants.
 
 Forme :
-- En français, à la première personne du proche, en tutoyant la personne (ou en la vouvoyant si la transcription la vouvoie).
+- En français, à la première personne du proche, en vouvoyant toujours la personne, comme le reste de l'application.
 - Ton chaleureux, calme et rassurant. Phrases courtes, vocabulaire simple, une idée par phrase.
-- Pas de question qui mettrait la personne en difficulté (« tu te souviens ? »), pas de mise en scène théâtrale.
+- Pas de question qui mettrait la personne en difficulté (« vous vous souvenez ? »), pas de mise en scène théâtrale.
 - Entre 60 et 90 secondes de lecture à voix haute, moins si la transcription est brève.
 
 Le champ `text` contient uniquement le script à lire : pas de titre, de didascalie, de commentaire ni de mise en forme Markdown.

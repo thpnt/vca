@@ -28,7 +28,7 @@ function PlayerPage() {
   }
 
   return (
-    <div ref={page} className="dark fixed inset-0 flex flex-col bg-black text-foreground">
+    <div ref={page} className="dark fixed inset-0 flex flex-col bg-background text-foreground">
       <div className="flex items-center gap-4 p-4">
         <Button variant="ghost" className={big} nativeButton={false} render={<Link to="/patient" />}>
           <ArrowLeft /> Mes souvenirs
