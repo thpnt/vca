@@ -16,6 +16,8 @@
   --color-hc-chart-alone: #3b2a1c;
   --color-hc-chart-hint: #b07a45;
   --color-hc-chart-missed: #e3d2bd;
+  --color-hc-progress-start: #c4553d;
+  --color-hc-progress-end: #5f8a4c;
 
   --background-image-hc-family: radial-gradient(ellipse 115% 48% at 9% 0%, var(--color-hc-sun) 35%, transparent 100%), linear-gradient(var(--color-hc-canvas), var(--color-hc-canvas));
   --background-image-hc-desktop: radial-gradient(ellipse 51% 81% at 12% 2%, var(--color-hc-sun-soft) 32%, transparent 100%), radial-gradient(ellipse 34% 50% at 93% 96%, var(--color-hc-sun-soft), transparent 100%), linear-gradient(var(--color-hc-canvas), var(--color-hc-canvas));

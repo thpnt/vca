@@ -10,6 +10,8 @@ import { requireSpace } from '@/lib/guards'
 import { cn } from '@/lib/utils'
 
 const MAX_PHOTOS = 5
+// The description is the narration's only factual source: a few sentences are needed for a 60-90 s script.
+const MIN_DESCRIPTION_CHARS = 200
 
 export const Route = createFileRoute('/family_/memories/new')({
   beforeLoad: ({ context }) => requireSpace(context.queryClient, '/family'),
@@ -44,8 +46,10 @@ function NewMemoryForm({ patientId, patientName }: { patientId: string; patientN
   const [voiceId, setVoiceId] = useState<string | null>(null)
   const [photos, setPhotos] = useState<{ file: File; url: string }[]>([])
 
+  const descriptionChars = description.trim().length
+  const descriptionProgress = Math.min(100, (descriptionChars / MIN_DESCRIPTION_CHARS) * 100)
   const voice = voiceId ?? voices?.[0]?.id ?? null
-  const ready = !!title.trim() && !!voice && photos.length > 0 && !!description.trim()
+  const ready = !!title.trim() && !!voice && photos.length > 0 && descriptionChars >= MIN_DESCRIPTION_CHARS
 
   function addPhotos(files: FileList | null) {
     const added = Array.from(files ?? []).map((file) => ({ file, url: URL.createObjectURL(file) }))
@@ -134,8 +138,38 @@ function NewMemoryForm({ patientId, patientName }: { patientId: string; patientN
             <span className="font-normal text-hc-muted">
               Qui est sur les photos, où, quand, ce que vous avez vécu. Le film ne racontera que ce que vous écrivez.
             </span>
-            <textarea rows={7} className={cn(field, 'resize-y font-normal')} value={description} onChange={(e) => setDescription(e.target.value)} required />
+            <textarea
+              rows={7}
+              className={cn(field, 'resize-y font-normal')}
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              aria-describedby="description-progress"
+              required
+            />
           </label>
+          <div className="-mt-2 grid gap-1.5">
+            <div
+              role="progressbar"
+              aria-label="Longueur du récit"
+              aria-valuemin={0}
+              aria-valuemax={MIN_DESCRIPTION_CHARS}
+              aria-valuenow={Math.min(descriptionChars, MIN_DESCRIPTION_CHARS)}
+              className="h-0.5 overflow-hidden rounded-full bg-hc-audio-track"
+            >
+              <div
+                className="h-full rounded-full motion-safe:transition-[width,background-color] motion-safe:duration-200"
+                style={{
+                  width: `${descriptionProgress}%`,
+                  backgroundColor: `color-mix(in oklch, var(--color-hc-progress-start), var(--color-hc-progress-end) ${descriptionProgress}%)`,
+                }}
+              />
+            </div>
+            <p id="description-progress" className="text-hc-meta text-hc-muted">
+              {descriptionChars < MIN_DESCRIPTION_CHARS
+                ? `Encore ${MIN_DESCRIPTION_CHARS - descriptionChars} caractères au minimum.`
+                : 'Longueur suffisante.'}
+            </p>
+          </div>
         </section>
       </div>
       <div className="grid content-start gap-hc-desktop-gap">

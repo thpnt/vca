@@ -34,7 +34,14 @@ def family(client, signup, recording):
     return alice, patient_id, voice_id
 
 
-def create_memory(client, family, photos: int = 2, description: str = "L'été 1978 à Biarritz, avec Paul."):
+DESCRIPTION = (
+    "L'été 1978 à Biarritz, avec Paul. Nous avions loué une petite maison près de la Grande Plage, "
+    "les enfants passaient leurs journées dans les vagues "
+    "et le soir nous mangions des glaces sur le port en regardant les bateaux."
+)
+
+
+def create_memory(client, family, photos: int = 2, description: str = DESCRIPTION):
     headers, patient_id, voice_id = family
     body = {"title": "Vacances à Biarritz", "voice_profile_id": voice_id, "photos": ["image/jpeg"] * photos}
     body["description"] = description
@@ -85,7 +92,7 @@ def test_family_member_creates_generates_previews_and_publishes_a_memory(client,
     assert steps[("animation", 0)]["started_at"] < steps[("narration", 0)]["finished_at"]
 
     memory = client.get(f"/memories/{memory_id}", headers=headers).json()
-    assert memory["description"] == "L'été 1978 à Biarritz, avec Paul." and memory["script"]
+    assert memory["description"] == DESCRIPTION and memory["script"]
 
     film = storage.download(f"memories/{memory_id}/generated/film.mp4")
     probe = subprocess.run(
@@ -285,9 +292,10 @@ def test_a_memory_needs_one_to_five_photos_and_a_description(client, family, pho
         res = create_memory(client, family, photos=photos)
         assert res.status_code == 400
         assert "photo" in res.json()["detail"]
-    res = create_memory(client, family, description="  ")
-    assert res.status_code == 400
-    assert "description" in res.json()["detail"]
+    for description in ("  ", "Biarritz, 1978." + " " * 300):
+        res = create_memory(client, family, description=description)
+        assert res.status_code == 400
+        assert "description" in res.json()["detail"]
 
     res = create_memory(client, family)
     upload(res, photo, skip=1)
@@ -301,7 +309,7 @@ def test_only_family_members_of_the_patient_can_create_or_read_a_memory(client, 
     headers, patient_id, voice_id = family
     res = client.post(
         f"/patients/{patient_id}/memories",
-        json={"title": "x", "voice_profile_id": voice_id, "photos": ["image/jpeg"], "description": "x"},
+        json={"title": "x", "voice_profile_id": voice_id, "photos": ["image/jpeg"], "description": DESCRIPTION},
         headers=carol,
     )
     assert res.status_code == 403
