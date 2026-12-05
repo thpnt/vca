@@ -18,6 +18,7 @@ class Settings(BaseSettings):
 
     # Provider mode: mock never calls the provider; the effective mode is stored on every generation step.
     claude_mode: Literal["mock", "live"] = "mock"
+    claude_api_key: str = ""
     higgsfield_mode: Literal["mock", "live"] = "mock"
     elevenlabs_mode: Literal["mock", "live"] = "mock"
     # Mock fixtures to fail on every attempt (e.g. MOCK_FAIL='["exercise.json"]'), to exercise retries and relaunch.

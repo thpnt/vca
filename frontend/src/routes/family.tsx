@@ -54,7 +54,14 @@ function FamilySpace() {
       <div className="mx-auto grid max-w-2xl gap-6 px-6 py-10">
         <div className="flex items-center justify-between gap-4">
           <h1 className="text-2xl font-medium">Bonjour {me?.profile.display_name}</h1>
-          {patient && <Button nativeButton={false} render={<Link to="/family/memories/new" />}>Nouveau souvenir</Button>}
+          {patient && (
+            <div className="flex gap-2">
+              <Button variant="outline" nativeButton={false} render={<Link to="/family/dashboard" />}>
+                Suivi des séances
+              </Button>
+              <Button nativeButton={false} render={<Link to="/family/memories/new" />}>Nouveau souvenir</Button>
+            </div>
+          )}
         </div>
         {patient && (
           <>

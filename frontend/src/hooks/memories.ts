@@ -31,7 +31,10 @@ export type Question = {
   answer_id: string
 }
 
-/** A memory with its preview: signed film URL (1 h) and latest exercise, right answers included. */
+/** A library entry, with its first photo (signed URL, 1 h). */
+export type LibraryMemory = Memory & { cover_url: string }
+
+/** A memory with its preview: signed film URL (1 h) and latest exercise, right answers included (null for the patient). */
 export type MemoryDetail = Memory & { film_url: string | null; exercise: { questions: Question[] } | null }
 
 export type Step = {
@@ -85,7 +88,7 @@ export function useCreateMemory(patientId: string) {
 export function usePatientMemories(patientId: string) {
   return useQuery({
     queryKey: ['patients', patientId, 'memories'],
-    queryFn: () => api<Memory[]>(`/patients/${patientId}/memories`),
+    queryFn: () => api<LibraryMemory[]>(`/patients/${patientId}/memories`),
   })
 }
 
