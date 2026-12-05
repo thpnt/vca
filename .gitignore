@@ -221,3 +221,8 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Monorepo
+node_modules/
+!frontend/src/lib/
+.playwright-cli/

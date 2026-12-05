@@ -1,0 +1,19 @@
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from vca import db
+from vca.api import accounts
+from vca.settings import settings
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    yield
+    db.pool.close()
+
+
+app = FastAPI(title="Réminiscence API", lifespan=lifespan)
+app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins, allow_methods=["*"], allow_headers=["*"])
+app.include_router(accounts.router)
