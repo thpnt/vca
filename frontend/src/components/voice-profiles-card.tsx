@@ -1,67 +1,14 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { FormError } from '@/components/field'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { formatTime, useRecorder } from '@/hooks/recorder'
 import { useCreateVoiceProfile, usePatientVoiceProfiles, useVoiceConsent } from '@/hooks/voice-profiles'
 
 const MIN_SECONDS = 60
 const MAX_SECONDS = 180
-
-const formatTime = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
-
-/** Records a microphone sample in the browser; stops by itself after MAX_SECONDS. */
-function useRecorder() {
-  const recorder = useRef<MediaRecorder | null>(null)
-  const [seconds, setSeconds] = useState(0)
-  const [recording, setRecording] = useState(false)
-  const [sample, setSample] = useState<{ blob: Blob; url: string; seconds: number } | null>(null)
-  const [error, setError] = useState<Error | null>(null)
-
-  useEffect(() => {
-    if (!recording) return
-    const started = Date.now()
-    const timer = setInterval(() => {
-      const elapsed = Math.floor((Date.now() - started) / 1000)
-      setSeconds(elapsed)
-      if (elapsed >= MAX_SECONDS) recorder.current?.stop()
-    }, 250)
-    return () => clearInterval(timer)
-  }, [recording])
-
-  useEffect(() => () => recorder.current?.stream.getTracks().forEach((t) => t.stop()), [])
-
-  async function start() {
-    setError(null)
-    let stream: MediaStream
-    try {
-      stream = await navigator.mediaDevices.getUserMedia({ audio: true })
-    } catch {
-      setError(new Error("Impossible d'accéder au micro : autorisez-le dans votre navigateur"))
-      return
-    }
-    const chunks: Blob[] = []
-    const rec = new MediaRecorder(stream)
-    rec.ondataavailable = (e) => chunks.push(e.data)
-    rec.onstop = () => {
-      stream.getTracks().forEach((t) => t.stop())
-      const blob = new Blob(chunks, { type: rec.mimeType })
-      setSample((old) => {
-        if (old) URL.revokeObjectURL(old.url)
-        return { blob, url: URL.createObjectURL(blob), seconds: Math.floor((Date.now() - startedAt) / 1000) }
-      })
-      setRecording(false)
-    }
-    const startedAt = Date.now()
-    rec.start()
-    recorder.current = rec
-    setSeconds(0)
-    setRecording(true)
-  }
-
-  return { start, stop: () => recorder.current?.stop(), recording, seconds, sample, error }
-}
 
 export function VoiceProfilesCard({ patientId, defaultName }: { patientId: string; defaultName: string }) {
   const { data: voices } = usePatientVoiceProfiles(patientId)
@@ -97,7 +44,7 @@ export function VoiceProfilesCard({ patientId, defaultName }: { patientId: strin
 function CreateVoiceForm({ defaultName }: { defaultName: string }) {
   const { data: consent } = useVoiceConsent()
   const create = useCreateVoiceProfile()
-  const rec = useRecorder()
+  const rec = useRecorder(MAX_SECONDS)
   const [accepted, setAccepted] = useState(false)
   const [name, setName] = useState(defaultName)
   const longEnough = !!rec.sample && rec.sample.seconds >= MIN_SECONDS

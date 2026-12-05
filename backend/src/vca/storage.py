@@ -6,16 +6,22 @@ Functions are sync (supabase-py); `read`/`write` are the async variants for the 
 """
 
 import asyncio
+import threading
 
 from storage3.types import CreateSignedUploadUrlOptions
+from supabase import create_client
 
-from vca.supabase_admin import admin
+from vca.settings import settings
 
 BUCKET = "media"
+_local = threading.local()
 
 
 def _bucket():
-    return admin().storage.from_(BUCKET)
+    # One client per thread: the sync HTTP/2 client fails (EAGAIN) when shared by parallel `to_thread` calls.
+    if not hasattr(_local, "client"):
+        _local.client = create_client(settings.supabase_url, settings.supabase_service_role_key)
+    return _local.client.storage.from_(BUCKET)
 
 
 def memory_source(memory_id, name: str) -> str:

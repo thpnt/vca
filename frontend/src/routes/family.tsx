@@ -1,4 +1,4 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, Link } from '@tanstack/react-router'
 import type { FormEvent, ReactNode } from 'react'
 import { AppHeader } from '@/components/app-header'
 import { Field, FormError, formValues } from '@/components/field'
@@ -51,7 +51,10 @@ function FamilySpace() {
         {patients.length === 1 && <span className="text-muted-foreground">{current?.display_name}</span>}
       </AppHeader>
       <div className="mx-auto grid max-w-2xl gap-6 px-6 py-10">
-        <h1 className="text-2xl font-medium">Bonjour {me?.profile.display_name}</h1>
+        <div className="flex items-center justify-between gap-4">
+          <h1 className="text-2xl font-medium">Bonjour {me?.profile.display_name}</h1>
+          {patient && <Button nativeButton={false} render={<Link to="/family/memories/new" />}>Nouveau souvenir</Button>}
+        </div>
         {patient && (
           <>
             <MembersCard key={`m-${patient.id}`} patient={patient} />
