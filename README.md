@@ -9,6 +9,17 @@ Réminiscence: see `GLOSSARY.md` and the spec (issue #1).
 Copy `.env.example` to `.env` at the repo root and fill it in.
 
 ```sh
+make install    # backend and frontend dependencies
+make dev        # API :8000, worker and UI :5173 (providers as set in .env, mock by default); Ctrl-C stops all
+make dev-test   # same, with Claude and ElevenLabs live and Higgsfield off (photos used as-is): paid calls
+make stop       # stops any local API, worker or UI
+make test       # backend tests
+make lint
+```
+
+Or run each process yourself:
+
+```sh
 cd backend && uv run uvicorn vca.api.main:app --reload   # API on :8000
 cd backend && uv run pytest                              # tests (real Supabase, data cleaned up)
 cd backend && uv run ruff check . && uv run ruff format .
