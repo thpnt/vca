@@ -86,6 +86,13 @@ function GenerationPage() {
               </Button>
             </CardFooter>
           )}
+          {(status === 'ready' || status === 'published') && (
+            <CardFooter>
+              <Button nativeButton={false} render={<Link to="/family/memories/$memoryId/preview" params={{ memoryId }} />}>
+                Prévisualiser
+              </Button>
+            </CardFooter>
+          )}
         </Card>
       </div>
     </>

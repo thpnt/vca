@@ -17,6 +17,7 @@ import { Route as PlaygroundRouteImport } from './routes/playground'
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as FamilyMemoriesMemoryIdRouteImport } from './routes/family_.memories.$memoryId'
 import { Route as FamilyMemoriesNewRouteImport } from './routes/family_.memories.new'
+import { Route as FamilyMemoriesMemoryIdPreviewRouteImport } from './routes/family_.memories.$memoryId_.preview'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -58,6 +59,12 @@ const FamilyMemoriesNewRoute = FamilyMemoriesNewRouteImport.update({
   path: '/family/memories/new',
   getParentRoute: () => rootRouteImport,
 } as any)
+const FamilyMemoriesMemoryIdPreviewRoute =
+  FamilyMemoriesMemoryIdPreviewRouteImport.update({
+    id: '/family_/memories/$memoryId_/preview',
+    path: '/family/memories/$memoryId/preview',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -68,6 +75,7 @@ export interface FileRoutesByFullPath {
   '/signup': typeof SignupRoute
   '/family/memories/$memoryId': typeof FamilyMemoriesMemoryIdRoute
   '/family/memories/new': typeof FamilyMemoriesNewRoute
+  '/family/memories/$memoryId/preview': typeof FamilyMemoriesMemoryIdPreviewRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -78,6 +86,7 @@ export interface FileRoutesByTo {
   '/signup': typeof SignupRoute
   '/family/memories/$memoryId': typeof FamilyMemoriesMemoryIdRoute
   '/family/memories/new': typeof FamilyMemoriesNewRoute
+  '/family/memories/$memoryId/preview': typeof FamilyMemoriesMemoryIdPreviewRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -89,6 +98,7 @@ export interface FileRoutesById {
   '/signup': typeof SignupRoute
   '/family_/memories/$memoryId': typeof FamilyMemoriesMemoryIdRoute
   '/family_/memories/new': typeof FamilyMemoriesNewRoute
+  '/family_/memories/$memoryId_/preview': typeof FamilyMemoriesMemoryIdPreviewRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -101,6 +111,7 @@ export interface FileRouteTypes {
     | '/signup'
     | '/family/memories/$memoryId'
     | '/family/memories/new'
+    | '/family/memories/$memoryId/preview'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -111,6 +122,7 @@ export interface FileRouteTypes {
     | '/signup'
     | '/family/memories/$memoryId'
     | '/family/memories/new'
+    | '/family/memories/$memoryId/preview'
   id:
     | '__root__'
     | '/'
@@ -121,6 +133,7 @@ export interface FileRouteTypes {
     | '/signup'
     | '/family_/memories/$memoryId'
     | '/family_/memories/new'
+    | '/family_/memories/$memoryId_/preview'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -132,6 +145,7 @@ export interface RootRouteChildren {
   SignupRoute: typeof SignupRoute
   FamilyMemoriesMemoryIdRoute: typeof FamilyMemoriesMemoryIdRoute
   FamilyMemoriesNewRoute: typeof FamilyMemoriesNewRoute
+  FamilyMemoriesMemoryIdPreviewRoute: typeof FamilyMemoriesMemoryIdPreviewRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -192,6 +206,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FamilyMemoriesNewRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/family_/memories/$memoryId_/preview': {
+      id: '/family_/memories/$memoryId_/preview'
+      path: '/family/memories/$memoryId/preview'
+      fullPath: '/family/memories/$memoryId/preview'
+      preLoaderRoute: typeof FamilyMemoriesMemoryIdPreviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -204,6 +225,7 @@ const rootRouteChildren: RootRouteChildren = {
   SignupRoute: SignupRoute,
   FamilyMemoriesMemoryIdRoute: FamilyMemoriesMemoryIdRoute,
   FamilyMemoriesNewRoute: FamilyMemoriesNewRoute,
+  FamilyMemoriesMemoryIdPreviewRoute: FamilyMemoriesMemoryIdPreviewRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
