@@ -16,6 +16,8 @@ from vca.generation.steps import STEPS
 router = APIRouter()
 
 MAX_PHOTOS = 5
+# The description is the narration's only factual source: a few sentences are needed for a 60-90 s script.
+MIN_DESCRIPTION_CHARS = 200
 MemoryStatus = Literal["draft", "generating", "ready", "published", "failed"]
 
 
@@ -111,8 +113,8 @@ def create_memory(patient_id: UUID, body: MemoryIn, user_id: UserId) -> MemoryCr
         raise HTTPException(400, f"Ajoutez de 1 à {MAX_PHOTOS} photos")
     if not all(t.startswith("image/") for t in body.photos):
         raise HTTPException(400, "Seules les images sont acceptées comme photos")
-    if not body.description.strip():
-        raise HTTPException(400, "La description est obligatoire")
+    if len(body.description.strip()) < MIN_DESCRIPTION_CHARS:
+        raise HTTPException(400, f"La description doit faire au moins {MIN_DESCRIPTION_CHARS} caractères")
 
     with db.connection() as conn:
         require_member(conn, user_id, patient_id, "family")

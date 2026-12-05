@@ -13,6 +13,8 @@ import { usePatientVoiceProfiles } from '@/hooks/voice-profiles'
 import { requireSpace } from '@/lib/guards'
 
 const MAX_PHOTOS = 5
+// The description is the narration's only factual source: a few sentences are needed for a 60-90 s script.
+const MIN_DESCRIPTION_CHARS = 200
 
 export const Route = createFileRoute('/family_/memories/new')({
   beforeLoad: ({ context }) => requireSpace(context.queryClient, '/family'),
@@ -46,7 +48,9 @@ function NewMemoryForm({ patientId, patientName }: { patientId: string; patientN
   const [photos, setPhotos] = useState<{ file: File; url: string }[]>([])
 
   const voice = voiceId ?? voices?.[0]?.id ?? null
-  const ready = !!title.trim() && !!voice && photos.length > 0 && !!description.trim()
+  const descriptionChars = description.trim().length
+  const ready = !!title.trim() && !!voice && photos.length > 0 && descriptionChars >= MIN_DESCRIPTION_CHARS
+  const descriptionProgress = Math.min(100, (descriptionChars / MIN_DESCRIPTION_CHARS) * 100)
 
   function addPhotos(files: FileList | null) {
     const added = Array.from(files ?? []).map((file) => ({ file, url: URL.createObjectURL(file) }))
@@ -165,7 +169,29 @@ function NewMemoryForm({ patientId, patientName }: { patientId: string; patientN
               placeholder="Qui est sur les photos, où et quand c'était, ce que vous avez vécu ensemble…"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
+              aria-describedby="description-progress"
             />
+            <div
+              role="progressbar"
+              aria-label="Longueur du récit"
+              aria-valuemin={0}
+              aria-valuemax={MIN_DESCRIPTION_CHARS}
+              aria-valuenow={Math.min(descriptionChars, MIN_DESCRIPTION_CHARS)}
+              className="h-0.5 overflow-hidden rounded-full bg-muted"
+            >
+              <div
+                className="h-full motion-safe:transition-[width,background-color] motion-safe:duration-200"
+                style={{
+                  width: `${descriptionProgress}%`,
+                  backgroundColor: `color-mix(in oklch, var(--destructive), var(--success) ${descriptionProgress}%)`,
+                }}
+              />
+            </div>
+            <p id="description-progress" className="text-sm text-muted-foreground">
+              {descriptionChars < MIN_DESCRIPTION_CHARS
+                ? `Encore ${MIN_DESCRIPTION_CHARS - descriptionChars} caractères au minimum.`
+                : 'Longueur suffisante.'}
+            </p>
             <p className="text-sm text-muted-foreground">
               Le film ne racontera que ce que vous écrivez ici : les noms, les lieux, les dates et les anecdotes.
             </p>
