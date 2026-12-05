@@ -64,6 +64,7 @@ function GenerationPage() {
               <p className="text-hc-body text-hc-muted" aria-live="polite">
                 {status && HELP[status]}
               </p>
+              {status === 'failed' && generation?.job?.error && <p className="text-hc-meta text-destructive">{generation.job.error}</p>}
               <FormError error={generate.error} />
               {(status === 'draft' || status === 'failed') && (
                 <button type="button" className={cn(primaryButton, 'justify-self-start')} onClick={() => generate.mutate()} disabled={generate.isPending}>

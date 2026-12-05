@@ -15,7 +15,7 @@ from uuid import UUID
 from psycopg.types.json import Jsonb
 from pydantic import BaseModel
 
-from vca import db, storage
+from vca import db, photos, storage
 from vca.generation import config, steps
 from vca.generation.steps import STEPS
 
@@ -62,6 +62,7 @@ async def generate(memory_id: UUID) -> bool:
     """Runs every step not yet succeeded. True when the film and the exercise are both done."""
     cfg = config.load()  # re-read for every job: config edits apply without restarting the worker
     memory = _load_memory(memory_id)
+    memory["photos"] = await asyncio.gather(*(_normalize_photo(i, p) for i, p in enumerate(memory["photos"])))
     deps = graph(len(memory["photos"]))
     done = _succeeded_outputs(memory_id)
 
@@ -96,6 +97,25 @@ def _load_memory(memory_id: UUID) -> dict:
         ).fetchall()
     memory["photos"] = [a["path"] for a in assets]
     return memory
+
+
+async def _normalize_photo(index: int, path: str) -> str:
+    """Converts an uploaded photo to the pipeline's format (`vca.photos`) once: the `.jpg` path marks it done."""
+    if path.endswith(".jpg"):
+        return path
+    (data,) = await storage.read(path)
+    try:
+        jpeg = await asyncio.to_thread(photos.normalize, data)
+    except OSError as e:
+        raise ValueError(f"La photo {index + 1} n'est pas une image lisible") from e
+    new_path = f"{path}.jpg"
+    await storage.write(new_path, jpeg, "image/jpeg")
+    with db.connection() as conn:
+        conn.execute(
+            "update memory_assets set path = %s, content_type = 'image/jpeg' where path = %s", (new_path, path)
+        )
+    await asyncio.to_thread(storage.remove, [path])
+    return new_path
 
 
 def _succeeded_outputs(memory_id: UUID) -> dict[Key, BaseModel]:

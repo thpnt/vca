@@ -54,6 +54,18 @@ def upload(res, photo: bytes, skip: int | None = None):
             httpx.put(u["signed_url"], content=photo, headers={"content-type": "image/jpeg"}).raise_for_status()
 
 
+def test_an_unreadable_photo_fails_the_generation_with_a_clear_error(client, family):
+    headers, _, _ = family
+    res = create_memory(client, family, photos=1)
+    memory_id = res.json()["memory"]["id"]
+    upload(res, b"not an image")
+    assert client.post(f"/memories/{memory_id}/generate", headers=headers).status_code == 202
+    run_until_empty(memory_id)
+    state = client.get(f"/memories/{memory_id}/generation", headers=headers).json()
+    assert state["status"] == "failed"
+    assert state["job"]["error"] == "La photo 1 n'est pas une image lisible"
+
+
 def test_family_member_creates_generates_previews_and_publishes_a_memory(client, family, emails, photo):
     headers, patient_id, _ = family
     res = create_memory(client, family, photos=2)
@@ -135,7 +147,7 @@ def test_family_member_creates_generates_previews_and_publishes_a_memory(client,
 
     # The patient sees the memory's photo, watches the film, and never gets the right answers up front.
     (item,) = client.get(f"/patients/{patient_id}/memories", headers=patient).json()
-    assert httpx.get(item["cover_url"]).content == photo
+    assert httpx.get(item["cover_url"]).content.startswith(b"\xff\xd8\xff"), "converted to the pipeline's JPEG"
     assert (item["author_name"], item["session_count"]) == ("Alice", 0), "not opened yet"
     detail = client.get(f"/memories/{memory_id}", headers=patient).json()
     assert (detail["author_name"], detail["narrator_name"]) == ("Alice", "Alice")

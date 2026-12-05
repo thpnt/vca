@@ -99,7 +99,16 @@ function NewMemoryForm({ patientId, patientName }: { patientId: string; patientN
           <ul className="mt-4 grid grid-cols-3 gap-3 sm:grid-cols-5">
             {photos.map((p, i) => (
               <li key={p.url} className="relative">
-                <img src={p.url} alt={`Photo ${i + 1}`} className="aspect-square w-full rounded-hc-photo object-cover" />
+                {/* Browsers other than Safari cannot show HEIC: the file name shows through instead. */}
+                <span className="absolute inset-0 grid place-items-center overflow-hidden rounded-hc-photo bg-hc-paper/50 p-2 text-center text-hc-meta break-all text-hc-muted">
+                  {p.file.name}
+                </span>
+                <img
+                  src={p.url}
+                  alt={`Photo ${i + 1}`}
+                  onError={(e) => (e.currentTarget.style.visibility = 'hidden')}
+                  className="relative aspect-square w-full rounded-hc-photo object-cover"
+                />
                 <button
                   type="button"
                   aria-label={`Retirer la photo ${i + 1}`}
@@ -120,7 +129,7 @@ function NewMemoryForm({ patientId, patientName }: { patientId: string; patientN
                   </span>
                   <input
                     type="file"
-                    accept="image/*"
+                    accept="image/*,.heic,.heif"
                     multiple
                     className="sr-only"
                     onChange={(e) => {

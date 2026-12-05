@@ -1,6 +1,7 @@
 """Internal step playground: runs one step service synchronously, nothing written to the database.
 Mounted only when `PLAYGROUND_ENABLED=true`. Files go through `playground/<uuid>/` in Storage."""
 
+import asyncio
 import time
 import uuid
 
@@ -8,7 +9,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import ValidationError
 from starlette.datastructures import UploadFile
 
-from vca import storage
+from vca import photos, storage
 from vca.api.auth import current_user_id
 from vca.generation import config
 from vca.generation.steps import STEPS, mode
@@ -58,7 +59,13 @@ async def run(name: str, request: Request):
     except ValidationError as e:
         raise HTTPException(422, f"Entrées invalides : {e}") from e
     for path, upload in files.items():
-        await storage.write(path, await upload.read(), upload.content_type or "application/octet-stream")
+        data, content_type = await upload.read(), upload.content_type or "application/octet-stream"
+        if path.rpartition("/")[2].startswith("photo"):  # steps expect photos in the pipeline's format
+            try:
+                data, content_type = await asyncio.to_thread(photos.normalize, data), "image/jpeg"
+            except OSError as e:
+                raise HTTPException(422, "Photo illisible") from e
+        await storage.write(path, data, content_type)
 
     start = time.perf_counter()
     output, error = None, None

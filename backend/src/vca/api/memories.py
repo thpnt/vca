@@ -115,7 +115,8 @@ def create_memory(patient_id: UUID, body: MemoryIn, user_id: UserId) -> MemoryCr
         raise HTTPException(400, "Le titre est obligatoire")
     if not 1 <= len(body.photos) <= MAX_PHOTOS:
         raise HTTPException(400, f"Ajoutez de 1 à {MAX_PHOTOS} photos")
-    if not all(t.startswith("image/") for t in body.photos):
+    # Browsers that do not know a format (often HEIC) send no type: the worker's conversion is the real check.
+    if not all(t == "" or t.startswith("image/") for t in body.photos):
         raise HTTPException(400, "Seules les images sont acceptées comme photos")
     if len(body.description.strip()) < MIN_DESCRIPTION_CHARS:
         raise HTTPException(400, f"La description doit faire au moins {MIN_DESCRIPTION_CHARS} caractères")

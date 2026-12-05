@@ -1,4 +1,4 @@
-"""Claude provider (multimodal: photos as JPEG/PNG/WebP/GIF bytes). `CLAUDE_MODE=mock` never calls the API.
+"""Claude provider (multimodal: photos as JPEG bytes, see `vca.photos`). `CLAUDE_MODE=mock` never calls the API.
 
 Each call returns (result, provider request id or None). `cfg` is the step's TOML table (model, max_tokens, effort),
 `prompt` the system prompt. Every answer is a structured output validated by a Pydantic schema; an unusable answer
@@ -24,25 +24,13 @@ class _Text(BaseModel):
     text: str
 
 
-def _media_type(photo: bytes) -> str:
-    if photo.startswith(b"\xff\xd8\xff"):
-        return "image/jpeg"
-    if photo.startswith(b"\x89PNG"):
-        return "image/png"
-    if photo[:4] == b"RIFF" and photo[8:12] == b"WEBP":
-        return "image/webp"
-    if photo.startswith(b"GIF8"):
-        return "image/gif"
-    raise ValueError("unsupported photo format: Claude accepts JPEG, PNG, WebP or GIF")
-
-
 async def _ask[T: BaseModel](
     photos: list[bytes], text: str, prompt: str, cfg: dict, schema: type[T]
 ) -> tuple[T, str | None]:
     content: list = [
         {
             "type": "image",
-            "source": {"type": "base64", "media_type": _media_type(p), "data": base64.standard_b64encode(p).decode()},
+            "source": {"type": "base64", "media_type": "image/jpeg", "data": base64.standard_b64encode(p).decode()},
         }
         for p in photos
     ]
