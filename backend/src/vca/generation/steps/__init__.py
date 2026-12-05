@@ -18,8 +18,9 @@ STEPS: dict[str, ModuleType] = {
 
 
 def mode(step: str) -> str | None:
-    """Effective provider mode of a step right now: live if any of its providers is live; None for local steps."""
-    modes = [getattr(settings, f"{p}_mode") for p in STEPS[step].PROVIDERS]
+    """Effective provider mode of a step right now: live if any of its providers is live; None for local steps
+    (and for steps whose providers are all off, which then run locally)."""
+    modes = [m for p in STEPS[step].PROVIDERS if (m := getattr(settings, f"{p}_mode")) != "off"]
     if not modes:
         return None
     return "live" if "live" in modes else "mock"
