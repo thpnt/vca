@@ -18,7 +18,7 @@ class Settings(BaseSettings):
 
     # Provider mode: mock never calls the provider; the effective mode is stored on every generation step.
     claude_mode: Literal["mock", "live"] = "mock"
-    anthropic_api_key: str = ""
+    claude_api_key: str = ""
     higgsfield_mode: Literal["mock", "live"] = "mock"
     elevenlabs_mode: Literal["mock", "live"] = "mock"
     higgsfield_api_key_id: str = ""

@@ -47,7 +47,7 @@ async def _ask[T: BaseModel](
     ]
     content.append({"type": "text", "text": text})
     # One client per call: each job runs in its own event loop (asyncio.run), a shared async client would outlive it.
-    async with AsyncAnthropic(api_key=settings.anthropic_api_key) as client:
+    async with AsyncAnthropic(api_key=settings.claude_api_key) as client:
         try:
             res = await client.messages.parse(
                 model=cfg["model"],
