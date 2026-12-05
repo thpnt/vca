@@ -66,10 +66,12 @@ async def _ask[T: BaseModel](
 
 
 @retry
-async def write_script(photos: list[bytes], transcription: str, prompt: str, cfg: dict) -> tuple[str, str | None]:
+async def write_script(photos: list[bytes], description: str, prompt: str, cfg: dict) -> tuple[str, str | None]:
     if settings.claude_mode == "mock":
         return await mock.text_fixture("script.txt"), None
-    out, request_id = await _ask(photos, f"Transcription du message vocal :\n\n{transcription}", prompt, cfg, _Text)
+    out, request_id = await _ask(
+        photos, f"Description du souvenir par le proche :\n\n{description}", prompt, cfg, _Text
+    )
     return out.text.strip(), request_id
 
 

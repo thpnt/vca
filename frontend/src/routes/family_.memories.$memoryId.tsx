@@ -13,7 +13,6 @@ export const Route = createFileRoute('/family_/memories/$memoryId')({
 })
 
 const STEP_LABELS: Record<string, string> = {
-  transcription: 'Transcription du message',
   narration: 'Écriture du script',
   animation: 'Animation de la photo',
   tts: 'Lecture du script avec la voix choisie',

@@ -25,15 +25,15 @@ _Avoid_ : Voix, clone
 ## Souvenirs
 
 **Souvenir** :
-Ensemble formé par les photographies et l'enregistrement d'un proche, et par tout ce qui en est généré (film et exercice).
+Ensemble formé par les photographies et la description d'un proche, et par tout ce qui en est généré (film et exercice).
 _Avoid_ : Memory, contenu, story
 
-**Enregistrement** :
-Message vocal du proche décrivant le souvenir, source de la transcription.
-_Avoid_ : Audio, mémo
+**Description** :
+Texte écrit par le proche qui raconte le souvenir, seule source de faits du script narratif.
+_Avoid_ : Transcription, message, mémo
 
 **Script narratif** :
-Texte qui restitue le souvenir, fidèle à la transcription et aux photos, lu avec la voix du profil vocal choisi.
+Texte qui restitue le souvenir, fidèle à la description et aux photos, lu avec la voix du profil vocal choisi.
 _Avoid_ : Narration (désigne l'audio), histoire
 
 **Film** :
@@ -51,7 +51,7 @@ Exécution asynchrone de l'ensemble des étapes qui produisent le film et l'exer
 _Avoid_ : Pipeline (terme technique), traitement
 
 **Étape** :
-Unité de génération dont les entrées et la sortie sont définies (transcription, narration, animation, synthèse vocale, ambiance, exercice, assemblage).
+Unité de génération dont les entrées et la sortie sont définies (narration, animation, synthèse vocale, ambiance, exercice, assemblage).
 _Avoid_ : Tâche, step
 
 ## Exercices

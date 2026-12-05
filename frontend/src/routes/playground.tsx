@@ -88,7 +88,7 @@ function InputField({ field, initial }: { field: string; initial: unknown }) {
       <Label htmlFor={id}>{field}</Label>
       {isFiles || field.endsWith('_path') ? (
         <Input id={id} name={field} type="file" accept={accept} multiple={isFiles} required />
-      ) : ['prompt', 'script', 'transcription'].includes(field) ? (
+      ) : ['prompt', 'script', 'description'].includes(field) ? (
         <Textarea
           id={id}
           name={field}

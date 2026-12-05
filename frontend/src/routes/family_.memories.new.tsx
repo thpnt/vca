@@ -6,14 +6,13 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Textarea } from '@/components/ui/textarea'
 import { useCurrentPatient, useMe } from '@/hooks/accounts'
 import { useCreateMemory } from '@/hooks/memories'
-import { formatTime, useRecorder } from '@/hooks/recorder'
 import { usePatientVoiceProfiles } from '@/hooks/voice-profiles'
 import { requireSpace } from '@/lib/guards'
 
 const MAX_PHOTOS = 5
-const MAX_SECONDS = 120
 
 export const Route = createFileRoute('/family_/memories/new')({
   beforeLoad: ({ context }) => requireSpace(context.queryClient, '/family'),
@@ -41,13 +40,13 @@ function NewMemoryForm({ patientId, patientName }: { patientId: string; patientN
   const navigate = useNavigate()
   const { data: voices } = usePatientVoiceProfiles(patientId)
   const create = useCreateMemory(patientId)
-  const rec = useRecorder(MAX_SECONDS)
   const [title, setTitle] = useState('')
+  const [description, setDescription] = useState('')
   const [voiceId, setVoiceId] = useState<string | null>(null)
   const [photos, setPhotos] = useState<{ file: File; url: string }[]>([])
 
   const voice = voiceId ?? voices?.[0]?.id ?? null
-  const ready = !!title.trim() && !!voice && photos.length > 0 && !!rec.sample && !rec.recording
+  const ready = !!title.trim() && !!voice && photos.length > 0 && !!description.trim()
 
   function addPhotos(files: FileList | null) {
     const added = Array.from(files ?? []).map((file) => ({ file, url: URL.createObjectURL(file) }))
@@ -64,16 +63,16 @@ function NewMemoryForm({ patientId, patientName }: { patientId: string; patientN
       <CardHeader>
         <CardTitle>Nouveau souvenir pour {patientName}</CardTitle>
         <CardDescription>
-          Quelques photos et un message vocal où vous racontez ce souvenir. Nous en ferons un petit film et un
+          Quelques photos et un texte où vous racontez ce souvenir. Nous en ferons un petit film et un
           exercice.
         </CardDescription>
       </CardHeader>
       <form
         onSubmit={(e) => {
           e.preventDefault()
-          if (!ready || !rec.sample || !voice) return
+          if (!ready || !voice) return
           create.mutate(
-            { title, voice_profile_id: voice, photos: photos.map((p) => p.file), recording: rec.sample.blob },
+            { title, voice_profile_id: voice, photos: photos.map((p) => p.file), description },
             { onSuccess: (m) => navigate({ to: '/family/memories/$memoryId', params: { memoryId: m.id } }) },
           )
         }}
@@ -157,31 +156,21 @@ function NewMemoryForm({ patientId, patientName }: { patientId: string; patientN
           </div>
 
           <div className="grid gap-2">
-            <Label>Votre message vocal</Label>
+            <Label htmlFor="description">Votre récit du souvenir</Label>
+            <Textarea
+              id="description"
+              name="description"
+              required
+              rows={6}
+              placeholder="Qui est sur les photos, où et quand c'était, ce que vous avez vécu ensemble…"
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+            />
             <p className="text-sm text-muted-foreground">
-              Racontez le souvenir en une trentaine de secondes (2 minutes au maximum).
+              Le film ne racontera que ce que vous écrivez ici : les noms, les lieux, les dates et les anecdotes.
             </p>
-            <div className="flex items-center gap-3">
-              {rec.recording ? (
-                <Button type="button" variant="destructive" onClick={rec.stop}>
-                  Arrêter
-                </Button>
-              ) : (
-                <Button type="button" variant="outline" onClick={rec.start}>
-                  {rec.sample ? 'Recommencer' : "Démarrer l'enregistrement"}
-                </Button>
-              )}
-              {rec.recording && (
-                <span className="text-sm tabular-nums" aria-live="polite">
-                  {formatTime(rec.seconds)} / {formatTime(MAX_SECONDS)}
-                </span>
-              )}
-            </div>
-            {rec.sample && !rec.recording && (
-              <audio controls src={rec.sample.url} aria-label="Réécouter le message" className="w-full" />
-            )}
           </div>
-          <FormError error={rec.error ?? create.error} />
+          <FormError error={create.error} />
         </CardContent>
         <CardFooter className="mt-6">
           <Button type="submit" disabled={!ready || create.isPending}>

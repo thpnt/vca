@@ -23,7 +23,7 @@ class MemoryIn(BaseModel):
     title: str
     voice_profile_id: UUID
     photos: list[str]  # content type of each photo, in order
-    recording: str | None = None  # content type of the recording
+    description: str  # the family member's account of the memory, source of the script
 
 
 class Memory(BaseModel):
@@ -32,7 +32,7 @@ class Memory(BaseModel):
     voice_profile_id: UUID
     title: str
     status: MemoryStatus
-    transcription: str | None
+    description: str | None
     script: str | None
     published_at: datetime | None
     created_at: datetime
@@ -48,7 +48,7 @@ class MemoryDetail(Memory):
 
 
 class Upload(BaseModel):
-    kind: Literal["photo", "recording"]
+    kind: Literal["photo"]
     position: int
     signed_url: str  # PUT the file here, with its Content-Type
 
@@ -111,10 +111,8 @@ def create_memory(patient_id: UUID, body: MemoryIn, user_id: UserId) -> MemoryCr
         raise HTTPException(400, f"Ajoutez de 1 à {MAX_PHOTOS} photos")
     if not all(t.startswith("image/") for t in body.photos):
         raise HTTPException(400, "Seules les images sont acceptées comme photos")
-    if body.recording is None:
-        raise HTTPException(400, "L'enregistrement est obligatoire")
-    if not body.recording.startswith("audio/"):
-        raise HTTPException(400, "L'enregistrement doit être un fichier audio")
+    if not body.description.strip():
+        raise HTTPException(400, "La description est obligatoire")
 
     with db.connection() as conn:
         require_member(conn, user_id, patient_id, "family")
@@ -127,21 +125,19 @@ def create_memory(patient_id: UUID, body: MemoryIn, user_id: UserId) -> MemoryCr
         if usable is None:
             raise HTTPException(400, "Ce profil vocal n'est pas utilisable pour ce patient")
         memory = conn.execute(
-            """insert into memories (patient_id, author_id, voice_profile_id, title) values (%s, %s, %s, %s)
-               returning *""",
-            (patient_id, user_id, body.voice_profile_id, body.title.strip()),
+            """insert into memories (patient_id, author_id, voice_profile_id, title, description)
+               values (%s, %s, %s, %s, %s) returning *""",
+            (patient_id, user_id, body.voice_profile_id, body.title.strip(), body.description.strip()),
         ).fetchone()
-        files = [("photo", i, f"photo-{i}", t) for i, t in enumerate(body.photos)]
-        files.append(("recording", 0, "recording", body.recording))
         uploads = []
-        for kind, position, name, content_type in files:
-            path = storage.memory_source(memory["id"], name)
+        for position, content_type in enumerate(body.photos):
+            path = storage.memory_source(memory["id"], f"photo-{position}")
             conn.execute(
                 """insert into memory_assets (memory_id, kind, position, path, content_type)
-                   values (%s, %s, %s, %s, %s)""",
-                (memory["id"], kind, position, path, content_type),
+                   values (%s, 'photo', %s, %s, %s)""",
+                (memory["id"], position, path, content_type),
             )
-            uploads.append(Upload(kind=kind, position=position, signed_url=storage.signed_upload_url(path)))
+            uploads.append(Upload(kind="photo", position=position, signed_url=storage.signed_upload_url(path)))
     return MemoryCreated(memory=memory, uploads=uploads)
 
 
@@ -205,14 +201,10 @@ def generate(memory_id: UUID, user_id: UserId) -> Generation:
             raise HTTPException(409, "Un souvenir publié ne peut plus être relancé")
         if memory["status"] not in ("draft", "failed"):
             return _generation(conn, memory_id, memory["status"])
-        sources = conn.execute(
-            "select kind, path from memory_assets where memory_id = %s and kind in ('photo', 'recording')",
-            (memory_id,),
+        photos = conn.execute(
+            "select path from memory_assets where memory_id = %s and kind = 'photo'", (memory_id,)
         ).fetchall()
-        missing = {s["kind"] for s in sources if not storage.exists(s["path"])}
-        if "recording" in missing:
-            raise HTTPException(400, "L'enregistrement n'a pas été envoyé")
-        if "photo" in missing:
+        if not all(storage.exists(p["path"]) for p in photos):
             raise HTTPException(400, "Une photo n'a pas été envoyée")
         # The partial unique index allows one active job per memory: a concurrent click inserts nothing.
         conn.execute(
@@ -224,7 +216,7 @@ def generate(memory_id: UUID, user_id: UserId) -> Generation:
             "update generation_steps set status = 'pending', error = null where memory_id = %s and status = 'failed'",
             (memory_id,),
         )
-        plan_steps(conn, memory_id, sum(s["kind"] == "photo" for s in sources))
+        plan_steps(conn, memory_id, len(photos))
         conn.execute("update memories set status = 'generating' where id = %s", (memory_id,))
         return _generation(conn, memory_id, "generating")
 

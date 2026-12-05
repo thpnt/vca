@@ -1,4 +1,4 @@
-"""Step `narration`: photos + transcription + narration prompt → the narrative script. Provider: Claude."""
+"""Step `narration`: photos + description + narration prompt → the narrative script. Provider: Claude."""
 
 from pydantic import BaseModel
 
@@ -9,7 +9,7 @@ PROVIDERS = ("claude",)
 
 class Input(BaseModel):
     photo_paths: list[str]
-    transcription: str
+    description: str
     prompt: str
 
 
@@ -20,5 +20,5 @@ class Output(BaseModel):
 
 async def run(inp: Input, cfg: dict) -> Output:
     photos = await storage.read(*inp.photo_paths)
-    script, request_id = await claude.write_script(photos, inp.transcription, inp.prompt, cfg)
+    script, request_id = await claude.write_script(photos, inp.description, inp.prompt, cfg)
     return Output(script=script, request_id=request_id)

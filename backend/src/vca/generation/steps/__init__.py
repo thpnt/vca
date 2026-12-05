@@ -4,11 +4,10 @@ so the worker and the playground can call them alike."""
 
 from types import ModuleType
 
-from vca.generation.steps import ambience, animation, assembly, exercise, narration, transcription, tts
+from vca.generation.steps import ambience, animation, assembly, exercise, narration, tts
 from vca.settings import settings
 
 STEPS: dict[str, ModuleType] = {
-    "transcription": transcription,
     "narration": narration,
     "animation": animation,
     "tts": tts,

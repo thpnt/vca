@@ -34,29 +34,26 @@ def family(client, signup, recording):
     return alice, patient_id, voice_id
 
 
-def create_memory(client, family, photos: int = 2, recording: bool = True):
+def create_memory(client, family, photos: int = 2, description: str = "L'été 1978 à Biarritz, avec Paul."):
     headers, patient_id, voice_id = family
     body = {"title": "Vacances à Biarritz", "voice_profile_id": voice_id, "photos": ["image/jpeg"] * photos}
-    if recording:
-        body["recording"] = "audio/webm"
+    body["description"] = description
     return client.post(f"/patients/{patient_id}/memories", json=body, headers=headers)
 
 
-def upload(res, photo: bytes, recording: bytes, skip: str | None = None):
+def upload(res, photo: bytes, skip: int | None = None):
     for u in res.json()["uploads"]:
-        if u["kind"] == skip:
-            continue
-        data, ctype = (photo, "image/jpeg") if u["kind"] == "photo" else (recording, "audio/webm")
-        httpx.put(u["signed_url"], content=data, headers={"content-type": ctype}).raise_for_status()
+        if u["position"] != skip:
+            httpx.put(u["signed_url"], content=photo, headers={"content-type": "image/jpeg"}).raise_for_status()
 
 
-def test_family_member_creates_generates_previews_and_publishes_a_memory(client, family, emails, photo, recording):
+def test_family_member_creates_generates_previews_and_publishes_a_memory(client, family, emails, photo):
     headers, patient_id, _ = family
     res = create_memory(client, family, photos=2)
     assert res.status_code == 201, res.text
     memory_id = res.json()["memory"]["id"]
     assert res.json()["memory"]["status"] == "draft"
-    upload(res, photo, recording)
+    upload(res, photo)
     res = client.post(f"/memories/{memory_id}/publish", headers=headers)
     assert res.status_code == 409, "a draft cannot be published"
 
@@ -73,21 +70,22 @@ def test_family_member_creates_generates_previews_and_publishes_a_memory(client,
     assert state["job"]["status"] == "succeeded"
     steps = {(s["step"], s["item_index"]): s for s in state["steps"]}
     assert set(steps) == {
-        ("transcription", 0), ("narration", 0), ("animation", 0), ("animation", 1),
+        ("narration", 0), ("animation", 0), ("animation", 1),
         ("tts", 0), ("ambience", 0), ("exercise", 0), ("assembly", 0),
     }  # fmt: skip
     assert all(s["status"] == "succeeded" for s in steps.values())
     assert steps[("narration", 0)]["mode"] == "mock"
-    # Graph order: narration waits for the transcription, assembly for every animation and the audio.
-    assert steps[("narration", 0)]["started_at"] >= steps[("transcription", 0)]["finished_at"]
+    # Graph order: the audio and the exercise wait for the script, assembly for every animation and the audio.
+    for k in [("tts", 0), ("ambience", 0), ("exercise", 0)]:
+        assert steps[k]["started_at"] >= steps[("narration", 0)]["finished_at"], k
     assert steps[("assembly", 0)]["started_at"] >= max(
         steps[k]["finished_at"] for k in [("animation", 0), ("animation", 1), ("tts", 0), ("ambience", 0)]
     )
-    # Independent branches run in parallel: the animations overlap the transcription.
-    assert steps[("animation", 0)]["started_at"] < steps[("transcription", 0)]["finished_at"]
+    # Independent branches run in parallel: the animations overlap the narration.
+    assert steps[("animation", 0)]["started_at"] < steps[("narration", 0)]["finished_at"]
 
     memory = client.get(f"/memories/{memory_id}", headers=headers).json()
-    assert memory["transcription"] and memory["script"]
+    assert memory["description"] == "L'été 1978 à Biarritz, avec Paul." and memory["script"]
 
     film = storage.download(f"memories/{memory_id}/generated/film.mp4")
     probe = subprocess.run(
@@ -190,13 +188,11 @@ def test_family_member_creates_generates_previews_and_publishes_a_memory(client,
     assert client.get(f"/patients/{patient_id}/sessions", headers=patient).status_code == 403
 
 
-def test_a_failed_step_is_retried_then_relaunching_only_reruns_unfinished_steps(
-    client, family, photo, recording, monkeypatch
-):
+def test_a_failed_step_is_retried_then_relaunching_only_reruns_unfinished_steps(client, family, photo, monkeypatch):
     headers = family[0]
     res = create_memory(client, family, photos=1)
     memory_id = res.json()["memory"]["id"]
-    upload(res, photo, recording)
+    upload(res, photo)
     monkeypatch.setattr(settings, "mock_fail", ["exercise.json"])
 
     first = client.post(f"/memories/{memory_id}/generate", headers=headers).json()
@@ -225,13 +221,13 @@ def test_a_failed_step_is_retried_then_relaunching_only_reruns_unfinished_steps(
             assert rerun[name]["started_at"] == step["started_at"], name
 
 
-def test_a_job_whose_worker_died_is_taken_over_once_its_lease_expires(client, family, photo, recording):
+def test_a_job_whose_worker_died_is_taken_over_once_its_lease_expires(client, family, photo):
     headers = family[0]
     res = create_memory(client, family, photos=1)
     memory_id = res.json()["memory"]["id"]
-    upload(res, photo, recording)
+    upload(res, photo)
     client.post(f"/memories/{memory_id}/generate", headers=headers)
-    # A worker claimed the job, started the transcription, then crashed.
+    # A worker claimed the job, started the narration, then crashed.
     with db.connection() as conn:
         conn.execute(
             "update generation_jobs set status = 'running', locked_until = now() + interval '1 minute' "
@@ -240,7 +236,7 @@ def test_a_job_whose_worker_died_is_taken_over_once_its_lease_expires(client, fa
         )
         conn.execute(
             "update generation_steps set status = 'running', external_request_id = 'req-1' "
-            "where memory_id = %s and step = 'transcription'",
+            "where memory_id = %s and step = 'narration'",
             (memory_id,),
         )
 
@@ -259,18 +255,20 @@ def test_a_job_whose_worker_died_is_taken_over_once_its_lease_expires(client, fa
     assert all(s["status"] == "succeeded" for s in state["steps"])
 
 
-def test_a_memory_needs_one_to_five_photos_and_a_recording(client, family, photo, recording):
+def test_a_memory_needs_one_to_five_photos_and_a_description(client, family, photo):
     for photos in (0, 6):
         res = create_memory(client, family, photos=photos)
         assert res.status_code == 400
         assert "photo" in res.json()["detail"]
-    assert create_memory(client, family, recording=False).status_code == 400
+    res = create_memory(client, family, description="  ")
+    assert res.status_code == 400
+    assert "description" in res.json()["detail"]
 
     res = create_memory(client, family)
-    upload(res, photo, recording, skip="recording")
+    upload(res, photo, skip=1)
     res = client.post(f"/memories/{res.json()['memory']['id']}/generate", headers=family[0])
     assert res.status_code == 400
-    assert "enregistrement" in res.json()["detail"]
+    assert "photo" in res.json()["detail"]
 
 
 def test_only_family_members_of_the_patient_can_create_or_read_a_memory(client, family, signup, recording):
@@ -278,7 +276,7 @@ def test_only_family_members_of_the_patient_can_create_or_read_a_memory(client, 
     headers, patient_id, voice_id = family
     res = client.post(
         f"/patients/{patient_id}/memories",
-        json={"title": "x", "voice_profile_id": voice_id, "photos": ["image/jpeg"], "recording": "audio/webm"},
+        json={"title": "x", "voice_profile_id": voice_id, "photos": ["image/jpeg"], "description": "x"},
         headers=carol,
     )
     assert res.status_code == 403

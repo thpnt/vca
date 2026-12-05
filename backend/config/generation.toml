@@ -2,10 +2,6 @@
 # `prompt` is a Markdown file path, relative to this file; the loaded config holds its text instead.
 # Provider mock/live switches are environment variables (CLAUDE_MODE, ELEVENLABS_MODE, HIGGSFIELD_MODE).
 
-[transcription]
-model = "scribe_v3"
-language = "fr"
-
 [narration]
 model = "claude-opus-5-5"
 max_tokens = 4000

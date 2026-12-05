@@ -2,7 +2,7 @@
 never rerun; dependents of a failed step stay `pending` while independent branches go on.
 
 Each run is recorded in `generation_steps` (status, effective mode, input, output, error, timestamps), and outputs
-are copied where the app reads them: transcription and script on the memory, files in `memory_assets`, exercises
+are copied where the app reads them: the script on the memory, files in `memory_assets`, exercises
 as a new version.
 
 shortcut: DB writes are sync psycopg calls inside coroutines (each a few ms, they briefly block the loop);
@@ -21,7 +21,6 @@ from vca.generation.steps import STEPS
 
 Key = tuple[str, int]  # (step, item_index): item_index is the photo position for animations, 0 otherwise
 
-TRANSCRIPTION = ("transcription", 0)
 NARRATION = ("narration", 0)
 TTS = ("tts", 0)
 AMBIENCE = ("ambience", 0)
@@ -41,8 +40,7 @@ def graph(photo_count: int) -> dict[Key, list[Key]]:
     """Each step and the steps it waits for."""
     animations = [("animation", i) for i in range(photo_count)]
     return {
-        TRANSCRIPTION: [],
-        NARRATION: [TRANSCRIPTION],
+        NARRATION: [],
         **{a: [] for a in animations},
         TTS: [NARRATION],
         AMBIENCE: [NARRATION],
@@ -88,17 +86,15 @@ async def generate(memory_id: UUID) -> bool:
 def _load_memory(memory_id: UUID) -> dict:
     with db.connection() as conn:
         memory = conn.execute(
-            """select m.id, v.voice_id from memories m join voice_profiles v on v.id = m.voice_profile_id
+            """select m.id, m.description, v.voice_id from memories m join voice_profiles v on v.id = m.voice_profile_id
                where m.id = %s""",
             (memory_id,),
         ).fetchone()
         assets = conn.execute(
-            "select kind, path from memory_assets where memory_id = %s and kind in ('photo', 'recording') "
-            "order by position",
+            "select path from memory_assets where memory_id = %s and kind = 'photo' order by position",
             (memory_id,),
         ).fetchall()
-    memory["photos"] = [a["path"] for a in assets if a["kind"] == "photo"]
-    memory["recording"] = next(a["path"] for a in assets if a["kind"] == "recording")
+    memory["photos"] = [a["path"] for a in assets]
     return memory
 
 
@@ -121,10 +117,8 @@ def _input(key: Key, memory: dict, done: dict, cfg: dict) -> BaseModel:
         return storage.memory_generated(memory["id"], file)
 
     match name:
-        case "transcription":
-            return Input(recording_path=memory["recording"])
         case "narration":
-            return Input(photo_paths=photos, transcription=done[TRANSCRIPTION].text, prompt=cfg[name]["prompt"])
+            return Input(photo_paths=photos, description=memory["description"], prompt=cfg[name]["prompt"])
         case "animation":
             clip = out(f"animation-{index}.mp4")
             return Input(photo_path=photos[index], prompt=cfg[name]["prompt"], output_path=clip)
@@ -188,9 +182,7 @@ async def _run_step(memory: dict, key: Key, inp: BaseModel, cfg: dict) -> BaseMo
 
 def _persist(conn, memory_id: UUID, key: Key, output) -> None:
     name, index = key
-    if name == "transcription":
-        conn.execute("update memories set transcription = %s where id = %s", (output.text, memory_id))
-    elif name == "narration":
+    if name == "narration":
         conn.execute("update memories set script = %s where id = %s", (output.script, memory_id))
     elif name == "exercise":
         conn.execute(

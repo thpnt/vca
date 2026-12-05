@@ -28,20 +28,6 @@ def clone_voice(name: str, mp3: bytes) -> str:
 
 
 @retry
-async def transcribe(audio: bytes, cfg: dict) -> tuple[str, str | None]:
-    """Speech-to-text (Scribe) of the recording."""
-    if settings.elevenlabs_mode == "mock":
-        return await mock.text_fixture("transcription.txt"), None
-    res = await _post(
-        "/v1/speech-to-text",
-        data={"model_id": cfg["model"], "language_code": cfg["language"]},
-        files={"file": ("recording.webm", audio, "audio/webm")},
-    )
-    body = res.json()
-    return body["text"], body.get("transcription_id")
-
-
-@retry
 async def speak(text: str, voice_id: str, cfg: dict) -> tuple[bytes, str | None]:
     """Text-to-speech with the chosen voice: MP3 bytes."""
     if settings.elevenlabs_mode == "mock":

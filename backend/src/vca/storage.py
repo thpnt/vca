@@ -1,5 +1,5 @@
 """Private `media` bucket. Layout:
-memories/<id>/source/ (photos, recording), memories/<id>/generated/ (animations, audio, film),
+memories/<id>/source/ (photos), memories/<id>/generated/ (animations, audio, film),
 voice-profiles/<id>/ (samples), playground/ (temporary playground files).
 
 Functions are sync (supabase-py); `read`/`write` are the async variants for the worker.
