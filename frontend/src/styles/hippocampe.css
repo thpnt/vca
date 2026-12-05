@@ -60,13 +60,3 @@
   --shadow-hc-glass: inset 0 1px 0 rgb(255 255 255 / 65%), 0 12px 32px rgb(102 65 29 / 7%);
   --shadow-hc-action: 0 8px 18px rgb(87 57 29 / 16%);
 }
-
-/* Photo loader: three blades ticking a third of a turn, so each step lands on the same shape. */
-@media (prefers-reduced-motion: no-preference) {
-  .hc-loader { animation: hc-tick 1.2s infinite; }
-  @keyframes hc-tick { 0% { transform: rotate(0deg); animation-timing-function: cubic-bezier(.65, 0, .35, 1); } 60%, 100% { transform: rotate(120deg); } }
-}
-@media (prefers-reduced-motion: reduce) {
-  .hc-loader { animation: hc-pulse 2s ease-in-out infinite; }
-  @keyframes hc-pulse { 50% { opacity: .45; } }
-}

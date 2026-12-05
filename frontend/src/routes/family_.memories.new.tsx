@@ -2,7 +2,7 @@ import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { Check, Upload, X } from 'lucide-react'
 import { useState } from 'react'
 import { FormError } from '@/components/field'
-import { Avatar, display, FamilyShell, focusRing, glass, NoPatientYet, PageHeader, PhotoLoader, primaryButton } from '@/components/hippocampe'
+import { Avatar, display, FamilyShell, focusRing, glass, NoPatientYet, PageHeader, primaryButton } from '@/components/hippocampe'
 import { api } from '@/lib/api'
 import { useCreateMemory } from '@/hooks/memories'
 import { usePatientVoiceProfiles } from '@/hooks/voice-profiles'
@@ -86,14 +86,10 @@ function NewMemoryForm({ patientId, patientName }: { patientId: string; patientN
           <p className="mt-1 text-hc-body text-hc-muted">
             De 1 à {MAX_PHOTOS} photos. Les visages bien visibles donnent les plus beaux films.
           </p>
-          <p role="status" className="sr-only">
-            {create.isPending && 'Envoi des photos…'}
-          </p>
           <ul className="mt-4 grid grid-cols-3 gap-3 sm:grid-cols-5">
             {photos.map((p, i) => (
               <li key={p.url} className="relative">
                 <img src={p.url} alt={`Photo ${i + 1}`} className="aspect-square w-full rounded-hc-photo object-cover" />
-                {create.isPending && <PhotoLoader />}
                 <button
                   type="button"
                   aria-label={`Retirer la photo ${i + 1}`}
