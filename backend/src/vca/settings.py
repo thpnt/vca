@@ -21,6 +21,8 @@ class Settings(BaseSettings):
     anthropic_api_key: str = ""
     higgsfield_mode: Literal["mock", "live"] = "mock"
     elevenlabs_mode: Literal["mock", "live"] = "mock"
+    higgsfield_api_key_id: str = ""
+    higgsfield_api_key_secret: str = ""
     elevenlabs_api_key: str = ""
     # Mock clones return this existing premade voice ("George"), so TTS can still run live without cloning.
     elevenlabs_mock_voice_id: str = "JBFqnCBsd6RMkjVDRZzb"
