@@ -23,6 +23,8 @@ class Settings(BaseSettings):
     elevenlabs_api_key: str = ""
     # Mock clones return this existing premade voice ("George"), so TTS can still run live without cloning.
     elevenlabs_mock_voice_id: str = "JBFqnCBsd6RMkjVDRZzb"
+    # Internal step playground (/playground endpoints): never enable in production (it triggers paid calls).
+    playground_enabled: bool = False
 
 
 settings = Settings()

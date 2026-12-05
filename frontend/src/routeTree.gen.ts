@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as FamilyRouteImport } from './routes/family'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as PatientRouteImport } from './routes/patient'
+import { Route as PlaygroundRouteImport } from './routes/playground'
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as FamilyMemoriesMemoryIdRouteImport } from './routes/family_.memories.$memoryId'
 import { Route as FamilyMemoriesNewRouteImport } from './routes/family_.memories.new'
@@ -37,6 +38,11 @@ const PatientRoute = PatientRouteImport.update({
   path: '/patient',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PlaygroundRoute = PlaygroundRouteImport.update({
+  id: '/playground',
+  path: '/playground',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SignupRoute = SignupRouteImport.update({
   id: '/signup',
   path: '/signup',
@@ -58,6 +64,7 @@ export interface FileRoutesByFullPath {
   '/family': typeof FamilyRoute
   '/login': typeof LoginRoute
   '/patient': typeof PatientRoute
+  '/playground': typeof PlaygroundRoute
   '/signup': typeof SignupRoute
   '/family/memories/$memoryId': typeof FamilyMemoriesMemoryIdRoute
   '/family/memories/new': typeof FamilyMemoriesNewRoute
@@ -67,6 +74,7 @@ export interface FileRoutesByTo {
   '/family': typeof FamilyRoute
   '/login': typeof LoginRoute
   '/patient': typeof PatientRoute
+  '/playground': typeof PlaygroundRoute
   '/signup': typeof SignupRoute
   '/family/memories/$memoryId': typeof FamilyMemoriesMemoryIdRoute
   '/family/memories/new': typeof FamilyMemoriesNewRoute
@@ -77,6 +85,7 @@ export interface FileRoutesById {
   '/family': typeof FamilyRoute
   '/login': typeof LoginRoute
   '/patient': typeof PatientRoute
+  '/playground': typeof PlaygroundRoute
   '/signup': typeof SignupRoute
   '/family_/memories/$memoryId': typeof FamilyMemoriesMemoryIdRoute
   '/family_/memories/new': typeof FamilyMemoriesNewRoute
@@ -88,6 +97,7 @@ export interface FileRouteTypes {
     | '/family'
     | '/login'
     | '/patient'
+    | '/playground'
     | '/signup'
     | '/family/memories/$memoryId'
     | '/family/memories/new'
@@ -97,6 +107,7 @@ export interface FileRouteTypes {
     | '/family'
     | '/login'
     | '/patient'
+    | '/playground'
     | '/signup'
     | '/family/memories/$memoryId'
     | '/family/memories/new'
@@ -106,6 +117,7 @@ export interface FileRouteTypes {
     | '/family'
     | '/login'
     | '/patient'
+    | '/playground'
     | '/signup'
     | '/family_/memories/$memoryId'
     | '/family_/memories/new'
@@ -116,6 +128,7 @@ export interface RootRouteChildren {
   FamilyRoute: typeof FamilyRoute
   LoginRoute: typeof LoginRoute
   PatientRoute: typeof PatientRoute
+  PlaygroundRoute: typeof PlaygroundRoute
   SignupRoute: typeof SignupRoute
   FamilyMemoriesMemoryIdRoute: typeof FamilyMemoriesMemoryIdRoute
   FamilyMemoriesNewRoute: typeof FamilyMemoriesNewRoute
@@ -151,6 +164,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PatientRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/playground': {
+      id: '/playground'
+      path: '/playground'
+      fullPath: '/playground'
+      preLoaderRoute: typeof PlaygroundRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/signup': {
       id: '/signup'
       path: '/signup'
@@ -180,6 +200,7 @@ const rootRouteChildren: RootRouteChildren = {
   FamilyRoute: FamilyRoute,
   LoginRoute: LoginRoute,
   PatientRoute: PatientRoute,
+  PlaygroundRoute: PlaygroundRoute,
   SignupRoute: SignupRoute,
   FamilyMemoriesMemoryIdRoute: FamilyMemoriesMemoryIdRoute,
   FamilyMemoriesNewRoute: FamilyMemoriesNewRoute,
