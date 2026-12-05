@@ -18,6 +18,7 @@ model = "kling-video/v2.5-turbo/standard/image-to-video"
 duration = 5
 cfg_scale = 0.5
 poll_interval_seconds = 5
+max_poll_seconds = 600  # the step fails if the clip is not ready by then
 prompt = "prompts/animation.md"
 
 [tts]

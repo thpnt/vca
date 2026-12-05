@@ -22,6 +22,8 @@ class Settings(BaseSettings):
     elevenlabs_mode: Literal["mock", "live"] = "mock"
     # Mock fixtures to fail on every attempt (e.g. MOCK_FAIL='["exercise.json"]'), to exercise retries and relaunch.
     mock_fail: list[str] = []
+    higgsfield_api_key_id: str = ""
+    higgsfield_api_key_secret: str = ""
     elevenlabs_api_key: str = ""
     # Mock clones return this existing premade voice ("George"), so TTS can still run live without cloning.
     elevenlabs_mock_voice_id: str = "JBFqnCBsd6RMkjVDRZzb"
