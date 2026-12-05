@@ -36,9 +36,13 @@ class Memory(BaseModel):
     created_at: datetime
 
 
+class LibraryMemory(Memory):
+    cover_url: str  # the first photo, signed, valid 1 h
+
+
 class MemoryDetail(Memory):
     film_url: str | None  # signed, valid 1 h
-    exercise: Exercise | None  # latest version, with the right answers
+    exercise: Exercise | None  # latest version, with the right answers; None for the patient
 
 
 class Upload(BaseModel):
@@ -140,21 +144,28 @@ def create_memory(patient_id: UUID, body: MemoryIn, user_id: UserId) -> MemoryCr
 
 
 @router.get("/patients/{patient_id}/memories")
-def list_memories(patient_id: UUID, user_id: UserId) -> list[Memory]:
+def list_memories(patient_id: UUID, user_id: UserId) -> list[LibraryMemory]:
     """The library: every memory for the family, only the published ones for the patient."""
     with db.connection() as conn:
         role = require_member(conn, user_id, patient_id)
-        return conn.execute(
-            """select * from memories where patient_id = %s and (%s = 'family' or status = 'published')
-               order by created_at desc""",
+        rows = conn.execute(
+            """select m.*, a.path as cover_path from memories m
+               join memory_assets a on a.memory_id = m.id and a.kind = 'photo' and a.position = 0
+               where m.patient_id = %s and (%s = 'family' or m.status = 'published')
+               order by m.created_at desc""",
             (patient_id, role),
         ).fetchall()
+    return [LibraryMemory(**r, cover_url=storage.signed_url(r["cover_path"])) for r in rows]
 
 
 @router.get("/memories/{memory_id}")
 def get_memory(memory_id: UUID, user_id: UserId) -> MemoryDetail:
+    """The family's preview; the patient gets a published memory without its exercise (answers stay hidden)."""
     with db.connection() as conn:
-        memory = _memory(conn, user_id, memory_id)
+        memory = conn.execute("select * from memories where id = %s", (memory_id,)).fetchone()
+        role = memory and require_member(conn, user_id, memory["patient_id"])
+        if memory is None or (role == "patient" and memory["status"] != "published"):
+            raise HTTPException(404, "Souvenir introuvable")
         film = conn.execute(
             "select path from memory_assets where memory_id = %s and kind = 'film'", (memory_id,)
         ).fetchone()
@@ -164,7 +175,7 @@ def get_memory(memory_id: UUID, user_id: UserId) -> MemoryDetail:
     return MemoryDetail(
         **memory,
         film_url=film and storage.signed_url(film["path"]),
-        exercise=exercise and exercise["content"],
+        exercise=exercise["content"] if exercise and role == "family" else None,
     )
 
 

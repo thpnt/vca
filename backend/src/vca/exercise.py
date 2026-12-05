@@ -1,5 +1,7 @@
 """The exercise format (MCQ), defined here only. Stored as JSON in `exercises.content`."""
 
+from collections.abc import Mapping
+
 from pydantic import BaseModel, Field, model_validator
 
 
@@ -8,10 +10,19 @@ class Option(BaseModel):
     text: str
 
 
-class Question(BaseModel):
+class PatientQuestion(BaseModel):
+    """A question as the patient sees it: never the right answer."""
+
     id: str
     prompt: str
     options: list[Option] = Field(min_length=4, max_length=4)
+
+
+class PatientExercise(BaseModel):
+    questions: list[PatientQuestion]
+
+
+class Question(PatientQuestion):
     answer_id: str
 
     @model_validator(mode="after")
@@ -33,3 +44,11 @@ class Exercise(BaseModel):
         if len(set(ids)) != len(ids):
             raise ValueError("question ids must be unique")
         return self
+
+
+def grade(exercise: Exercise, answers: Mapping[str, str]) -> int:
+    """Number of right answers in `answers` (question id -> chosen option id). Unknown question -> ValueError."""
+    key = {q.id: q.answer_id for q in exercise.questions}
+    if unknown := sorted(answers.keys() - key.keys()):
+        raise ValueError(f"unknown question: {', '.join(unknown)}")
+    return sum(key[q] == o for q, o in answers.items())

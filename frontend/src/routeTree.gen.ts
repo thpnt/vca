@@ -17,7 +17,9 @@ import { Route as PlaygroundRouteImport } from './routes/playground'
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as FamilyMemoriesMemoryIdRouteImport } from './routes/family_.memories.$memoryId'
 import { Route as FamilyMemoriesNewRouteImport } from './routes/family_.memories.new'
+import { Route as PatientMemoriesMemoryIdRouteImport } from './routes/patient_.memories.$memoryId'
 import { Route as FamilyMemoriesMemoryIdPreviewRouteImport } from './routes/family_.memories.$memoryId_.preview'
+import { Route as PatientMemoriesMemoryIdExerciseRouteImport } from './routes/patient_.memories.$memoryId_.exercise'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -59,10 +61,21 @@ const FamilyMemoriesNewRoute = FamilyMemoriesNewRouteImport.update({
   path: '/family/memories/new',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PatientMemoriesMemoryIdRoute = PatientMemoriesMemoryIdRouteImport.update({
+  id: '/patient_/memories/$memoryId',
+  path: '/patient/memories/$memoryId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const FamilyMemoriesMemoryIdPreviewRoute =
   FamilyMemoriesMemoryIdPreviewRouteImport.update({
     id: '/family_/memories/$memoryId_/preview',
     path: '/family/memories/$memoryId/preview',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const PatientMemoriesMemoryIdExerciseRoute =
+  PatientMemoriesMemoryIdExerciseRouteImport.update({
+    id: '/patient_/memories/$memoryId_/exercise',
+    path: '/patient/memories/$memoryId/exercise',
     getParentRoute: () => rootRouteImport,
   } as any)
 
@@ -75,7 +88,9 @@ export interface FileRoutesByFullPath {
   '/signup': typeof SignupRoute
   '/family/memories/$memoryId': typeof FamilyMemoriesMemoryIdRoute
   '/family/memories/new': typeof FamilyMemoriesNewRoute
+  '/patient/memories/$memoryId': typeof PatientMemoriesMemoryIdRoute
   '/family/memories/$memoryId/preview': typeof FamilyMemoriesMemoryIdPreviewRoute
+  '/patient/memories/$memoryId/exercise': typeof PatientMemoriesMemoryIdExerciseRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -86,7 +101,9 @@ export interface FileRoutesByTo {
   '/signup': typeof SignupRoute
   '/family/memories/$memoryId': typeof FamilyMemoriesMemoryIdRoute
   '/family/memories/new': typeof FamilyMemoriesNewRoute
+  '/patient/memories/$memoryId': typeof PatientMemoriesMemoryIdRoute
   '/family/memories/$memoryId/preview': typeof FamilyMemoriesMemoryIdPreviewRoute
+  '/patient/memories/$memoryId/exercise': typeof PatientMemoriesMemoryIdExerciseRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -98,7 +115,9 @@ export interface FileRoutesById {
   '/signup': typeof SignupRoute
   '/family_/memories/$memoryId': typeof FamilyMemoriesMemoryIdRoute
   '/family_/memories/new': typeof FamilyMemoriesNewRoute
+  '/patient_/memories/$memoryId': typeof PatientMemoriesMemoryIdRoute
   '/family_/memories/$memoryId_/preview': typeof FamilyMemoriesMemoryIdPreviewRoute
+  '/patient_/memories/$memoryId_/exercise': typeof PatientMemoriesMemoryIdExerciseRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -111,7 +130,9 @@ export interface FileRouteTypes {
     | '/signup'
     | '/family/memories/$memoryId'
     | '/family/memories/new'
+    | '/patient/memories/$memoryId'
     | '/family/memories/$memoryId/preview'
+    | '/patient/memories/$memoryId/exercise'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -122,7 +143,9 @@ export interface FileRouteTypes {
     | '/signup'
     | '/family/memories/$memoryId'
     | '/family/memories/new'
+    | '/patient/memories/$memoryId'
     | '/family/memories/$memoryId/preview'
+    | '/patient/memories/$memoryId/exercise'
   id:
     | '__root__'
     | '/'
@@ -133,7 +156,9 @@ export interface FileRouteTypes {
     | '/signup'
     | '/family_/memories/$memoryId'
     | '/family_/memories/new'
+    | '/patient_/memories/$memoryId'
     | '/family_/memories/$memoryId_/preview'
+    | '/patient_/memories/$memoryId_/exercise'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -145,7 +170,9 @@ export interface RootRouteChildren {
   SignupRoute: typeof SignupRoute
   FamilyMemoriesMemoryIdRoute: typeof FamilyMemoriesMemoryIdRoute
   FamilyMemoriesNewRoute: typeof FamilyMemoriesNewRoute
+  PatientMemoriesMemoryIdRoute: typeof PatientMemoriesMemoryIdRoute
   FamilyMemoriesMemoryIdPreviewRoute: typeof FamilyMemoriesMemoryIdPreviewRoute
+  PatientMemoriesMemoryIdExerciseRoute: typeof PatientMemoriesMemoryIdExerciseRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -206,11 +233,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FamilyMemoriesNewRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/patient_/memories/$memoryId': {
+      id: '/patient_/memories/$memoryId'
+      path: '/patient/memories/$memoryId'
+      fullPath: '/patient/memories/$memoryId'
+      preLoaderRoute: typeof PatientMemoriesMemoryIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/family_/memories/$memoryId_/preview': {
       id: '/family_/memories/$memoryId_/preview'
       path: '/family/memories/$memoryId/preview'
       fullPath: '/family/memories/$memoryId/preview'
       preLoaderRoute: typeof FamilyMemoriesMemoryIdPreviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/patient_/memories/$memoryId_/exercise': {
+      id: '/patient_/memories/$memoryId_/exercise'
+      path: '/patient/memories/$memoryId/exercise'
+      fullPath: '/patient/memories/$memoryId/exercise'
+      preLoaderRoute: typeof PatientMemoriesMemoryIdExerciseRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -225,7 +266,9 @@ const rootRouteChildren: RootRouteChildren = {
   SignupRoute: SignupRoute,
   FamilyMemoriesMemoryIdRoute: FamilyMemoriesMemoryIdRoute,
   FamilyMemoriesNewRoute: FamilyMemoriesNewRoute,
+  PatientMemoriesMemoryIdRoute: PatientMemoriesMemoryIdRoute,
   FamilyMemoriesMemoryIdPreviewRoute: FamilyMemoriesMemoryIdPreviewRoute,
+  PatientMemoriesMemoryIdExerciseRoute: PatientMemoriesMemoryIdExerciseRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

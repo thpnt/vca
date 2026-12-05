@@ -111,6 +111,8 @@ def test_family_member_creates_generates_previews_and_publishes_a_memory(client,
     library = client.get(f"/patients/{patient_id}/memories", headers=headers).json()
     assert [(m["id"], m["status"]) for m in library] == [(memory_id, "ready")]
     assert client.get(f"/patients/{patient_id}/memories", headers=patient).json() == []
+    assert client.get(f"/memories/{memory_id}", headers=patient).status_code == 404
+    assert client.post(f"/memories/{memory_id}/sessions", headers=patient).status_code == 404
 
     published = client.post(f"/memories/{memory_id}/publish", headers=headers)
     assert published.status_code == 200, published.text
@@ -124,6 +126,46 @@ def test_family_member_creates_generates_previews_and_publishes_a_memory(client,
     assert res.status_code == 409
     state = client.get(f"/memories/{memory_id}/generation", headers=headers).json()
     assert state["status"] == "published" and state["job"]["id"] == first.json()["job"]["id"]
+
+    # The patient sees the memory's photo, watches the film, and never gets the right answers up front.
+    (item,) = client.get(f"/patients/{patient_id}/memories", headers=patient).json()
+    assert httpx.get(item["cover_url"]).content == photo
+    detail = client.get(f"/memories/{memory_id}", headers=patient).json()
+    assert httpx.get(detail["film_url"]).content == film
+    assert detail["exercise"] is None
+    assert client.post(f"/memories/{memory_id}/sessions", headers=headers).status_code == 403
+
+    res = client.post(f"/memories/{memory_id}/sessions", headers=patient)
+    assert res.status_code == 201, res.text
+    assert "answer_id" not in res.text
+    session = res.json()
+    assert (session["status"], session["question_count"], session["score"]) == ("in_progress", 5, None)
+    right = {q["id"]: q["answer_id"] for q in memory["exercise"]["questions"]}
+    questions = session["exercise"]["questions"]
+    assert [q["id"] for q in questions] == list(right)
+
+    # One question at a time: the first answer is wrong, the others right; each reveals the right answer.
+    for i, q in enumerate(questions):
+        wrong = next(o["id"] for o in q["options"] if o["id"] != right[q["id"]])
+        answer = {"question_id": q["id"], "option_id": right[q["id"]] if i else wrong, "response_ms": 1200 + i}
+        res = client.post(f"/sessions/{session['id']}/answers", json=answer, headers=patient)
+        assert res.status_code == 200, res.text
+        assert (res.json()["correct"], res.json()["answer_id"]) == (i > 0, right[q["id"]])
+        if i == 0:
+            again = client.post(f"/sessions/{session['id']}/answers", json=answer, headers=patient)
+            assert again.status_code == 409, "a question takes one answer per session"
+            assert res.json()["session"]["status"] == "in_progress"
+    done = res.json()["session"]
+    assert (done["status"], done["score"]) == ("completed", 4) and done["finished_at"]
+
+    # Redo: a new session, which "Quitter" abandons.
+    redo = client.post(f"/memories/{memory_id}/sessions", headers=patient).json()
+    assert redo["id"] != session["id"]
+    res = client.post(f"/sessions/{redo['id']}/quit", headers=patient)
+    assert res.status_code == 200, res.text
+    assert res.json()["status"] == "abandoned" and res.json()["score"] is None
+    late = {"question_id": questions[0]["id"], "option_id": right[questions[0]["id"]], "response_ms": 900}
+    assert client.post(f"/sessions/{redo['id']}/answers", json=late, headers=patient).status_code == 409
 
 
 def test_a_memory_needs_one_to_five_photos_and_a_recording(client, family, photo, recording):
