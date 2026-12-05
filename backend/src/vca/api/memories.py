@@ -1,4 +1,4 @@
-"""Memories: create a draft with direct-to-Storage uploads, start its generation, follow its progress."""
+"""Memories: create a draft with direct-to-Storage uploads, generate, follow progress, preview and publish."""
 
 from datetime import datetime
 from uuid import UUID
@@ -8,6 +8,7 @@ from pydantic import BaseModel
 
 from vca import db, storage
 from vca.api.auth import UserId, require_member
+from vca.exercise import Exercise
 from vca.generation.orchestrator import plan_steps
 
 router = APIRouter()
@@ -31,7 +32,13 @@ class Memory(BaseModel):
     status: str
     transcription: str | None
     script: str | None
+    published_at: datetime | None
     created_at: datetime
+
+
+class MemoryDetail(Memory):
+    film_url: str | None  # signed, valid 1 h
+    exercise: Exercise | None  # latest version, with the right answers
 
 
 class Upload(BaseModel):
@@ -132,10 +139,48 @@ def create_memory(patient_id: UUID, body: MemoryIn, user_id: UserId) -> MemoryCr
     return MemoryCreated(memory=memory, uploads=uploads)
 
 
-@router.get("/memories/{memory_id}")
-def get_memory(memory_id: UUID, user_id: UserId) -> Memory:
+@router.get("/patients/{patient_id}/memories")
+def list_memories(patient_id: UUID, user_id: UserId) -> list[Memory]:
+    """The library: every memory for the family, only the published ones for the patient."""
     with db.connection() as conn:
-        return _memory(conn, user_id, memory_id)
+        role = require_member(conn, user_id, patient_id)
+        return conn.execute(
+            """select * from memories where patient_id = %s and (%s = 'family' or status = 'published')
+               order by created_at desc""",
+            (patient_id, role),
+        ).fetchall()
+
+
+@router.get("/memories/{memory_id}")
+def get_memory(memory_id: UUID, user_id: UserId) -> MemoryDetail:
+    with db.connection() as conn:
+        memory = _memory(conn, user_id, memory_id)
+        film = conn.execute(
+            "select path from memory_assets where memory_id = %s and kind = 'film'", (memory_id,)
+        ).fetchone()
+        exercise = conn.execute(
+            "select content from exercises where memory_id = %s order by version desc limit 1", (memory_id,)
+        ).fetchone()
+    return MemoryDetail(
+        **memory,
+        film_url=film and storage.signed_url(film["path"]),
+        exercise=exercise and exercise["content"],
+    )
+
+
+@router.post("/memories/{memory_id}/publish")
+def publish(memory_id: UUID, user_id: UserId) -> Memory:
+    """Ready → published, for good: a published memory never changes."""
+    with db.connection() as conn:
+        _memory(conn, user_id, memory_id)
+        row = conn.execute(
+            """update memories set status = 'published', published_at = now()
+               where id = %s and status = 'ready' returning *""",
+            (memory_id,),
+        ).fetchone()
+        if row is None:
+            raise HTTPException(409, "Seul un souvenir prêt peut être publié")
+        return row
 
 
 @router.post("/memories/{memory_id}/generate", status_code=202)
@@ -143,6 +188,8 @@ def generate(memory_id: UUID, user_id: UserId) -> Generation:
     """Queues a job for a draft or failed memory; otherwise (already queued, running or done) returns the state."""
     with db.connection() as conn:
         memory = _memory(conn, user_id, memory_id)
+        if memory["status"] == "published":
+            raise HTTPException(409, "Un souvenir publié ne peut plus être relancé")
         if memory["status"] not in ("draft", "failed"):
             return _generation(conn, memory_id, memory["status"])
         sources = conn.execute(

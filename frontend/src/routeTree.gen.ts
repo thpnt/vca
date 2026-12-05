@@ -13,9 +13,11 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as FamilyRouteImport } from './routes/family'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as PatientRouteImport } from './routes/patient'
+import { Route as PlaygroundRouteImport } from './routes/playground'
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as FamilyMemoriesMemoryIdRouteImport } from './routes/family_.memories.$memoryId'
 import { Route as FamilyMemoriesNewRouteImport } from './routes/family_.memories.new'
+import { Route as FamilyMemoriesMemoryIdPreviewRouteImport } from './routes/family_.memories.$memoryId_.preview'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -37,6 +39,11 @@ const PatientRoute = PatientRouteImport.update({
   path: '/patient',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PlaygroundRoute = PlaygroundRouteImport.update({
+  id: '/playground',
+  path: '/playground',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SignupRoute = SignupRouteImport.update({
   id: '/signup',
   path: '/signup',
@@ -52,24 +59,34 @@ const FamilyMemoriesNewRoute = FamilyMemoriesNewRouteImport.update({
   path: '/family/memories/new',
   getParentRoute: () => rootRouteImport,
 } as any)
+const FamilyMemoriesMemoryIdPreviewRoute =
+  FamilyMemoriesMemoryIdPreviewRouteImport.update({
+    id: '/family_/memories/$memoryId_/preview',
+    path: '/family/memories/$memoryId/preview',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/family': typeof FamilyRoute
   '/login': typeof LoginRoute
   '/patient': typeof PatientRoute
+  '/playground': typeof PlaygroundRoute
   '/signup': typeof SignupRoute
   '/family/memories/$memoryId': typeof FamilyMemoriesMemoryIdRoute
   '/family/memories/new': typeof FamilyMemoriesNewRoute
+  '/family/memories/$memoryId/preview': typeof FamilyMemoriesMemoryIdPreviewRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/family': typeof FamilyRoute
   '/login': typeof LoginRoute
   '/patient': typeof PatientRoute
+  '/playground': typeof PlaygroundRoute
   '/signup': typeof SignupRoute
   '/family/memories/$memoryId': typeof FamilyMemoriesMemoryIdRoute
   '/family/memories/new': typeof FamilyMemoriesNewRoute
+  '/family/memories/$memoryId/preview': typeof FamilyMemoriesMemoryIdPreviewRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -77,9 +94,11 @@ export interface FileRoutesById {
   '/family': typeof FamilyRoute
   '/login': typeof LoginRoute
   '/patient': typeof PatientRoute
+  '/playground': typeof PlaygroundRoute
   '/signup': typeof SignupRoute
   '/family_/memories/$memoryId': typeof FamilyMemoriesMemoryIdRoute
   '/family_/memories/new': typeof FamilyMemoriesNewRoute
+  '/family_/memories/$memoryId_/preview': typeof FamilyMemoriesMemoryIdPreviewRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -88,27 +107,33 @@ export interface FileRouteTypes {
     | '/family'
     | '/login'
     | '/patient'
+    | '/playground'
     | '/signup'
     | '/family/memories/$memoryId'
     | '/family/memories/new'
+    | '/family/memories/$memoryId/preview'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/family'
     | '/login'
     | '/patient'
+    | '/playground'
     | '/signup'
     | '/family/memories/$memoryId'
     | '/family/memories/new'
+    | '/family/memories/$memoryId/preview'
   id:
     | '__root__'
     | '/'
     | '/family'
     | '/login'
     | '/patient'
+    | '/playground'
     | '/signup'
     | '/family_/memories/$memoryId'
     | '/family_/memories/new'
+    | '/family_/memories/$memoryId_/preview'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -116,9 +141,11 @@ export interface RootRouteChildren {
   FamilyRoute: typeof FamilyRoute
   LoginRoute: typeof LoginRoute
   PatientRoute: typeof PatientRoute
+  PlaygroundRoute: typeof PlaygroundRoute
   SignupRoute: typeof SignupRoute
   FamilyMemoriesMemoryIdRoute: typeof FamilyMemoriesMemoryIdRoute
   FamilyMemoriesNewRoute: typeof FamilyMemoriesNewRoute
+  FamilyMemoriesMemoryIdPreviewRoute: typeof FamilyMemoriesMemoryIdPreviewRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -151,6 +178,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PatientRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/playground': {
+      id: '/playground'
+      path: '/playground'
+      fullPath: '/playground'
+      preLoaderRoute: typeof PlaygroundRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/signup': {
       id: '/signup'
       path: '/signup'
@@ -172,6 +206,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FamilyMemoriesNewRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/family_/memories/$memoryId_/preview': {
+      id: '/family_/memories/$memoryId_/preview'
+      path: '/family/memories/$memoryId/preview'
+      fullPath: '/family/memories/$memoryId/preview'
+      preLoaderRoute: typeof FamilyMemoriesMemoryIdPreviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -180,9 +221,11 @@ const rootRouteChildren: RootRouteChildren = {
   FamilyRoute: FamilyRoute,
   LoginRoute: LoginRoute,
   PatientRoute: PatientRoute,
+  PlaygroundRoute: PlaygroundRoute,
   SignupRoute: SignupRoute,
   FamilyMemoriesMemoryIdRoute: FamilyMemoriesMemoryIdRoute,
   FamilyMemoriesNewRoute: FamilyMemoriesNewRoute,
+  FamilyMemoriesMemoryIdPreviewRoute: FamilyMemoriesMemoryIdPreviewRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -2,6 +2,7 @@ import subprocess
 
 import httpx
 import pytest
+from conftest import sign_in
 from test_voice_profiles import create_voice
 
 from vca import storage
@@ -48,13 +49,15 @@ def upload(res, photo: bytes, recording: bytes, skip: str | None = None):
         httpx.put(u["signed_url"], content=data, headers={"content-type": ctype}).raise_for_status()
 
 
-def test_family_member_creates_a_memory_and_the_worker_generates_it_until_ready(client, family, photo, recording):
-    headers = family[0]
+def test_family_member_creates_generates_previews_and_publishes_a_memory(client, family, emails, photo, recording):
+    headers, patient_id, _ = family
     res = create_memory(client, family, photos=2)
     assert res.status_code == 201, res.text
     memory_id = res.json()["memory"]["id"]
     assert res.json()["memory"]["status"] == "draft"
     upload(res, photo, recording)
+    res = client.post(f"/memories/{memory_id}/publish", headers=headers)
+    assert res.status_code == 409, "a draft cannot be published"
 
     first = client.post(f"/memories/{memory_id}/generate", headers=headers)
     assert first.status_code == 202, first.text
@@ -93,6 +96,34 @@ def test_family_member_creates_a_memory_and_the_worker_generates_it_until_ready(
         check=True,
     )
     assert set(probe.stdout.decode().split()) == {"video", "audio"}
+
+    # Preview: the film through a signed URL, the script, the questions with their right answers.
+    assert memory["film_url"] and "token=" in memory["film_url"]
+    assert httpx.get(memory["film_url"]).content == film
+    assert len(memory["exercise"]["questions"]) == 5
+    assert all(q["answer_id"] for q in memory["exercise"]["questions"])
+
+    # The patient's library only holds published memories; the family's holds them all.
+    patient_email = emails("patient")
+    account = {"email": patient_email, "password": "p-pass-123456"}
+    client.post(f"/patients/{patient_id}/account", json=account, headers=headers)
+    patient = sign_in(patient_email, "p-pass-123456")
+    library = client.get(f"/patients/{patient_id}/memories", headers=headers).json()
+    assert [(m["id"], m["status"]) for m in library] == [(memory_id, "ready")]
+    assert client.get(f"/patients/{patient_id}/memories", headers=patient).json() == []
+
+    published = client.post(f"/memories/{memory_id}/publish", headers=headers)
+    assert published.status_code == 200, published.text
+    assert published.json()["status"] == "published" and published.json()["published_at"]
+    assert [m["id"] for m in client.get(f"/patients/{patient_id}/memories", headers=patient).json()] == [memory_id]
+    assert client.post(f"/memories/{memory_id}/publish", headers=headers).status_code == 409
+    assert client.post(f"/memories/{memory_id}/publish", headers=patient).status_code == 403
+
+    # A published memory never changes: it cannot be generated again.
+    res = client.post(f"/memories/{memory_id}/generate", headers=headers)
+    assert res.status_code == 409
+    state = client.get(f"/memories/{memory_id}/generation", headers=headers).json()
+    assert state["status"] == "published" and state["job"]["id"] == first.json()["job"]["id"]
 
 
 def test_a_memory_needs_one_to_five_photos_and_a_recording(client, family, photo, recording):
