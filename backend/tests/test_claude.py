@@ -9,7 +9,7 @@ from vca import claude, retry
 from vca.exercise import Exercise
 
 JPEG = b"\xff\xd8\xff\xe0fake"
-CFG = {"model": "claude-opus-5-5", "max_tokens": 1000, "effort": "low"}
+CFG = {"model": "claude-sonnet-5-5", "max_tokens": 1000, "effort": "low"}
 
 
 def _exercise(n: int) -> Exercise:
