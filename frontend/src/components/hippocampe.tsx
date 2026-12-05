@@ -133,6 +133,23 @@ export function FamilyShell({
   )
 }
 
+// Three blades centred on their hole so the mark turns in place (see .hc-loader in hippocampe.css).
+const loaderMark =
+  'M0 -28.8 C1.8 -28.8 3.1 -28 3.9 -26.2 C5.1 -23.4 7 -19.2 8.2 -16.2 C9.4 -13.2 9 -10.9 7.7 -8.3 C7 -6.9 7.9103 -6.299 8.6603 -5 C9.4103 -3.701 9.4756 -2.6122 11.038 -2.5184 C13.9397 -2.3442 16.1315 -1.5406 18.1296 0.9986 C20.1277 3.5378 22.815 7.2833 24.6399 9.7225 C25.7987 11.3153 25.8415 12.8412 24.9415 14.4 C24.0415 15.9588 22.6987 16.6847 20.7399 16.4775 C17.715 16.1167 13.1277 15.6622 9.9296 15.2014 C6.7315 14.7406 4.9397 13.2442 3.338 10.8184 C2.4756 9.5122 1.5 10 0 10 C-1.5 10 -2.4756 9.5122 -3.338 10.8184 C-4.9397 13.2442 -6.7315 14.7406 -9.9296 15.2014 C-13.1277 15.6622 -17.715 16.1167 -20.7399 16.4775 C-22.6987 16.6847 -24.0415 15.9588 -24.9415 14.4 C-25.8415 12.8412 -25.7987 11.3153 -24.6399 9.7225 C-22.815 7.2833 -20.1277 3.5378 -18.1296 0.9986 C-16.1315 -1.5406 -13.9397 -2.3442 -11.038 -2.5184 C-9.4756 -2.6122 -9.4103 -3.701 -8.6603 -5 C-7.9103 -6.299 -7 -6.9 -7.7 -8.3 C-9 -10.9 -9.4 -13.2 -8.2 -16.2 C-7 -19.2 -5.1 -23.4 -3.9 -26.2 C-3.1 -28 -1.8 -28.8 0 -28.8Z M4.05 0 A4.05 4.05 0 1 0 -4.05 0 A4.05 4.05 0 1 0 4.05 0Z'
+
+/** Overlay for a photo still being processed. Decorative: the page's status text says what is happening. */
+export function PhotoLoader({ size = 24 }: { size?: number }) {
+  return (
+    <span aria-hidden className="absolute inset-0 grid place-items-center">
+      <span className="grid place-items-center rounded-full bg-hc-media-label p-2 text-hc-paper">
+        <svg className="hc-loader" width={size} height={size} viewBox="-30 -30 60 60">
+          <path fill="currentColor" fillRule="evenodd" d={loaderMark} />
+        </svg>
+      </span>
+    </span>
+  )
+}
+
 /** Shown by family pages that need a patient before there is one. */
 export function NoPatientYet() {
   return (

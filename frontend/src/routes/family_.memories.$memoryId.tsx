@@ -2,7 +2,7 @@ import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { Check, LoaderCircle, X } from 'lucide-react'
 import { useEffect } from 'react'
 import { FormError } from '@/components/field'
-import { FamilyShell, glass, PageHeader, primaryButton } from '@/components/hippocampe'
+import { FamilyShell, glass, PageHeader, PhotoLoader, primaryButton } from '@/components/hippocampe'
 import { type MemoryStatus, type Step, useGenerate, useGeneration, useMemory, usePatientMemories } from '@/hooks/memories'
 import { requireSpace } from '@/lib/guards'
 import { cn } from '@/lib/utils'
@@ -113,10 +113,9 @@ function Cover({ patientId, memoryId, generating }: { patientId: string; memoryI
   const cover = memories?.find((m) => m.id === memoryId)?.cover_url
   if (!cover) return null
   return (
-    <img
-      src={cover}
-      alt=""
-      className={cn('aspect-[3/2] w-full rounded-hc-photo object-cover', generating && 'animate-pulse motion-reduce:animate-none')}
-    />
+    <div className="relative">
+      <img src={cover} alt="" className="aspect-[3/2] w-full rounded-hc-photo object-cover" />
+      {generating && <PhotoLoader size={32} />}
+    </div>
   )
 }
