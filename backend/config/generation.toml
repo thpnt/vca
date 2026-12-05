@@ -1,0 +1,48 @@
+# Generation config: one table per step. Re-read at the start of every job (no worker restart).
+# `prompt` is a Markdown file path, relative to this file; the loaded config holds its text instead.
+# Provider mock/live switches are environment variables (CLAUDE_MODE, ELEVENLABS_MODE, HIGGSFIELD_MODE).
+
+[transcription]
+model = "scribe_v3"
+language = "fr"
+
+[narration]
+model = "claude-opus-5-5"
+max_tokens = 4000
+effort = "medium"
+prompt = "prompts/narration.md"
+
+[animation]
+# Higgsfield endpoint path: changing the model only changes this path.
+model = "kling-video/v2.5-turbo/standard/image-to-video"
+duration = 5
+cfg_scale = 0.5
+poll_interval_seconds = 5
+prompt = "prompts/animation.md"
+
+[tts]
+model = "eleven_multilingual_v2"
+output_format = "mp3_44100_128"
+stability = 0.5
+similarity_boost = 0.75
+
+[ambience]
+# Claude writes a sound prompt from the photos and script, then ElevenLabs Sound Effects renders it.
+model = "claude-opus-5-5"
+sound_model = "eleven_text_to_sound_v2"
+duration_seconds = 30
+loop = true
+prompt_influence = 0.3
+prompt = "prompts/sound_design.md"
+
+[exercise]
+model = "claude-opus-5-5"
+max_tokens = 8000
+effort = "medium"
+question_count = 5
+prompt = "prompts/exercise.md"
+
+[assembly]
+width = 1280
+height = 720
+fps = 30

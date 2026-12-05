@@ -1,0 +1,128 @@
+import subprocess
+
+import httpx
+import pytest
+from test_voice_profiles import create_voice
+
+from vca import storage
+from vca.worker import run_until_empty
+
+
+def ffmpeg(*args: str) -> bytes:
+    cmd = ["ffmpeg", "-hide_banner", "-loglevel", "error", *args, "pipe:1"]
+    return subprocess.run(cmd, capture_output=True, check=True).stdout
+
+
+@pytest.fixture(scope="module")
+def photo() -> bytes:
+    return ffmpeg("-f", "lavfi", "-i", "color=c=orange:s=64x48", "-frames:v", "1", "-f", "mjpeg")
+
+
+@pytest.fixture(scope="module")
+def recording() -> bytes:
+    return ffmpeg("-f", "lavfi", "-i", "sine=frequency=330:duration=2", "-c:a", "libopus", "-f", "webm")
+
+
+@pytest.fixture
+def family(client, signup, recording):
+    """A family member with a patient and a voice profile: (headers, patient_id, voice_profile_id)."""
+    _, alice = signup("alice", "Alice")
+    patient_id = client.post("/patients", json={"display_name": "Mamie"}, headers=alice).json()["id"]
+    voice_id = create_voice(client, alice, recording).json()["id"]
+    return alice, patient_id, voice_id
+
+
+def create_memory(client, family, photos: int = 2, recording: bool = True):
+    headers, patient_id, voice_id = family
+    body = {"title": "Vacances à Biarritz", "voice_profile_id": voice_id, "photos": ["image/jpeg"] * photos}
+    if recording:
+        body["recording"] = "audio/webm"
+    return client.post(f"/patients/{patient_id}/memories", json=body, headers=headers)
+
+
+def upload(res, photo: bytes, recording: bytes, skip: str | None = None):
+    for u in res.json()["uploads"]:
+        if u["kind"] == skip:
+            continue
+        data, ctype = (photo, "image/jpeg") if u["kind"] == "photo" else (recording, "audio/webm")
+        httpx.put(u["signed_url"], content=data, headers={"content-type": ctype}).raise_for_status()
+
+
+def test_family_member_creates_a_memory_and_the_worker_generates_it_until_ready(client, family, photo, recording):
+    headers = family[0]
+    res = create_memory(client, family, photos=2)
+    assert res.status_code == 201, res.text
+    memory_id = res.json()["memory"]["id"]
+    assert res.json()["memory"]["status"] == "draft"
+    upload(res, photo, recording)
+
+    first = client.post(f"/memories/{memory_id}/generate", headers=headers)
+    assert first.status_code == 202, first.text
+    assert first.json()["status"] == "generating"
+    again = client.post(f"/memories/{memory_id}/generate", headers=headers)
+    assert again.json()["job"]["id"] == first.json()["job"]["id"]
+
+    run_until_empty()
+
+    state = client.get(f"/memories/{memory_id}/generation", headers=headers).json()
+    assert state["status"] == "ready", state
+    assert state["job"]["status"] == "succeeded"
+    steps = {(s["step"], s["item_index"]): s for s in state["steps"]}
+    assert set(steps) == {
+        ("transcription", 0), ("narration", 0), ("animation", 0), ("animation", 1),
+        ("tts", 0), ("ambience", 0), ("exercise", 0), ("assembly", 0),
+    }  # fmt: skip
+    assert all(s["status"] == "succeeded" for s in steps.values())
+    assert steps[("narration", 0)]["mode"] == "mock"
+    # Graph order: narration waits for the transcription, assembly for every animation and the audio.
+    assert steps[("narration", 0)]["started_at"] >= steps[("transcription", 0)]["finished_at"]
+    assert steps[("assembly", 0)]["started_at"] >= max(
+        steps[k]["finished_at"] for k in [("animation", 0), ("animation", 1), ("tts", 0), ("ambience", 0)]
+    )
+    # Independent branches run in parallel: the animations overlap the transcription.
+    assert steps[("animation", 0)]["started_at"] < steps[("transcription", 0)]["finished_at"]
+
+    memory = client.get(f"/memories/{memory_id}", headers=headers).json()
+    assert memory["transcription"] and memory["script"]
+
+    film = storage.download(f"memories/{memory_id}/generated/film.mp4")
+    probe = subprocess.run(
+        ["ffprobe", "-v", "error", "-show_entries", "stream=codec_type", "-of", "csv=p=0", "-"],
+        input=film,
+        capture_output=True,
+        check=True,
+    )
+    assert set(probe.stdout.decode().split()) == {"video", "audio"}
+
+
+def test_a_memory_needs_one_to_five_photos_and_a_recording(client, family, photo, recording):
+    for photos in (0, 6):
+        res = create_memory(client, family, photos=photos)
+        assert res.status_code == 400
+        assert "photo" in res.json()["detail"]
+    assert create_memory(client, family, recording=False).status_code == 400
+
+    res = create_memory(client, family)
+    upload(res, photo, recording, skip="recording")
+    res = client.post(f"/memories/{res.json()['memory']['id']}/generate", headers=family[0])
+    assert res.status_code == 400
+    assert "enregistrement" in res.json()["detail"]
+
+
+def test_only_family_members_of_the_patient_can_create_or_read_a_memory(client, family, signup, recording):
+    _, carol = signup("carol")
+    headers, patient_id, voice_id = family
+    res = client.post(
+        f"/patients/{patient_id}/memories",
+        json={"title": "x", "voice_profile_id": voice_id, "photos": ["image/jpeg"], "recording": "audio/webm"},
+        headers=carol,
+    )
+    assert res.status_code == 403
+    memory_id = create_memory(client, family).json()["memory"]["id"]
+    assert client.get(f"/memories/{memory_id}/generation", headers=carol).status_code == 403
+
+    # Carol's voice cannot narrate a memory of a patient she is not linked to.
+    carol_voice = create_voice(client, carol, recording).json()["id"]
+    res = create_memory(client, (headers, patient_id, carol_voice))
+    assert res.status_code == 400
+    assert "profil vocal" in res.json()["detail"]

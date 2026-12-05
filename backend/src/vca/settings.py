@@ -16,6 +16,9 @@ class Settings(BaseSettings):
     vite_supabase_key: str = ""  # publishable key, only used by tests to sign in
     cors_origins: list[str] = ["http://localhost:5173"]
 
+    # Provider mode: mock never calls the provider; the effective mode is stored on every generation step.
+    claude_mode: Literal["mock", "live"] = "mock"
+    higgsfield_mode: Literal["mock", "live"] = "mock"
     elevenlabs_mode: Literal["mock", "live"] = "mock"
     elevenlabs_api_key: str = ""
     # Mock clones return this existing premade voice ("George"), so TTS can still run live without cloning.

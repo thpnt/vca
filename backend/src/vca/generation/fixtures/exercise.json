@@ -1,0 +1,14 @@
+{
+  "questions": [
+    {"id": "q1", "prompt": "Dans quelle ville se passe ce souvenir ?", "answer_id": "a",
+     "options": [{"id": "a", "text": "Biarritz"}, {"id": "b", "text": "Nice"}, {"id": "c", "text": "Brest"}, {"id": "d", "text": "Lyon"}]},
+    {"id": "q2", "prompt": "En quelle année ?", "answer_id": "c",
+     "options": [{"id": "a", "text": "1965"}, {"id": "b", "text": "1972"}, {"id": "c", "text": "1978"}, {"id": "d", "text": "1990"}]},
+    {"id": "q3", "prompt": "Qui était présent avec les enfants ?", "answer_id": "b",
+     "options": [{"id": "a", "text": "Marie"}, {"id": "b", "text": "Hélène"}, {"id": "c", "text": "Jacques"}, {"id": "d", "text": "Louise"}]},
+    {"id": "q4", "prompt": "Qu'alliez-vous chercher le matin ?", "answer_id": "d",
+     "options": [{"id": "a", "text": "Le journal"}, {"id": "b", "text": "Du poisson"}, {"id": "c", "text": "Des fleurs"}, {"id": "d", "text": "Des croissants"}]},
+    {"id": "q5", "prompt": "Où passiez-vous l'après-midi ?", "answer_id": "a",
+     "options": [{"id": "a", "text": "Sur la Grande Plage"}, {"id": "b", "text": "En forêt"}, {"id": "c", "text": "Au musée"}, {"id": "d", "text": "Au port"}]}
+  ]
+}

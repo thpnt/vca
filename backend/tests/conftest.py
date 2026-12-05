@@ -6,7 +6,7 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
-from vca import db
+from vca import db, storage
 from vca.api.main import app
 from vca.settings import settings
 from vca.supabase_admin import admin
@@ -33,6 +33,12 @@ def emails():
     with db.connection() as conn:
         rows = conn.execute("select id from profiles where email = any(%s)", (created,)).fetchall()
         ids = [r["id"] for r in rows]
+        paths = conn.execute(
+            """select a.path from memory_assets a join memories m on m.id = a.memory_id
+               join patients p on p.id = m.patient_id where p.created_by = any(%s)""",
+            (ids,),
+        ).fetchall()
+        storage.remove([r["path"] for r in paths])
         conn.execute("delete from patients where created_by = any(%s)", (ids,))
     for user_id in ids:
         admin().auth.admin.delete_user(str(user_id))

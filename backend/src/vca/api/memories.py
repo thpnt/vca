@@ -1,0 +1,176 @@
+"""Memories: create a draft with direct-to-Storage uploads, start its generation, follow its progress."""
+
+from datetime import datetime
+from uuid import UUID
+
+from fastapi import APIRouter, HTTPException
+from pydantic import BaseModel
+
+from vca import db, storage
+from vca.api.auth import UserId, require_member
+from vca.generation.orchestrator import plan_steps
+
+router = APIRouter()
+
+MAX_PHOTOS = 5
+_STEP_ORDER = "array['transcription', 'narration', 'animation', 'tts', 'ambience', 'exercise', 'assembly']"
+
+
+class MemoryIn(BaseModel):
+    title: str
+    voice_profile_id: UUID
+    photos: list[str]  # content type of each photo, in order
+    recording: str | None = None  # content type of the recording
+
+
+class Memory(BaseModel):
+    id: UUID
+    patient_id: UUID
+    voice_profile_id: UUID
+    title: str
+    status: str
+    transcription: str | None
+    script: str | None
+    created_at: datetime
+
+
+class Upload(BaseModel):
+    kind: str
+    position: int
+    signed_url: str  # PUT the file here, with its Content-Type
+
+
+class MemoryCreated(BaseModel):
+    memory: Memory
+    uploads: list[Upload]
+
+
+class Job(BaseModel):
+    id: UUID
+    status: str
+    error: str | None
+    created_at: datetime
+    started_at: datetime | None
+    finished_at: datetime | None
+
+
+class Step(BaseModel):
+    step: str
+    item_index: int
+    status: str
+    mode: str | None
+    error: str | None
+    started_at: datetime | None
+    finished_at: datetime | None
+
+
+class Generation(BaseModel):
+    status: str  # the memory's status
+    job: Job | None  # the latest job
+    steps: list[Step]
+
+
+def _memory(conn, user_id: UUID, memory_id: UUID) -> dict:
+    row = conn.execute("select * from memories where id = %s", (memory_id,)).fetchone()
+    if row is None:
+        raise HTTPException(404, "Souvenir introuvable")
+    require_member(conn, user_id, row["patient_id"], "family")
+    return row
+
+
+def _generation(conn, memory_id: UUID, status: str) -> Generation:
+    job = conn.execute(
+        "select * from generation_jobs where memory_id = %s order by created_at desc limit 1", (memory_id,)
+    ).fetchone()
+    steps = conn.execute(
+        f"""select * from generation_steps where memory_id = %s
+            order by array_position({_STEP_ORDER}, step), item_index""",
+        (memory_id,),
+    ).fetchall()
+    return Generation(status=status, job=job, steps=steps)
+
+
+@router.post("/patients/{patient_id}/memories", status_code=201)
+def create_memory(patient_id: UUID, body: MemoryIn, user_id: UserId) -> MemoryCreated:
+    if not body.title.strip():
+        raise HTTPException(400, "Le titre est obligatoire")
+    if not 1 <= len(body.photos) <= MAX_PHOTOS:
+        raise HTTPException(400, f"Ajoutez de 1 à {MAX_PHOTOS} photos")
+    if not all(t.startswith("image/") for t in body.photos):
+        raise HTTPException(400, "Seules les images sont acceptées comme photos")
+    if body.recording is None:
+        raise HTTPException(400, "L'enregistrement est obligatoire")
+    if not body.recording.startswith("audio/"):
+        raise HTTPException(400, "L'enregistrement doit être un fichier audio")
+
+    with db.connection() as conn:
+        require_member(conn, user_id, patient_id, "family")
+        usable = conn.execute(
+            """select 1 from voice_profiles v
+               join patient_members m on m.profile_id = v.profile_id and m.patient_id = %s and m.role = 'family'
+               where v.id = %s""",
+            (patient_id, body.voice_profile_id),
+        ).fetchone()
+        if usable is None:
+            raise HTTPException(400, "Ce profil vocal n'est pas utilisable pour ce patient")
+        memory = conn.execute(
+            """insert into memories (patient_id, author_id, voice_profile_id, title) values (%s, %s, %s, %s)
+               returning *""",
+            (patient_id, user_id, body.voice_profile_id, body.title.strip()),
+        ).fetchone()
+        files = [("photo", i, f"photo-{i}", t) for i, t in enumerate(body.photos)]
+        files.append(("recording", 0, "recording", body.recording))
+        uploads = []
+        for kind, position, name, content_type in files:
+            path = storage.memory_source(memory["id"], name)
+            conn.execute(
+                """insert into memory_assets (memory_id, kind, position, path, content_type)
+                   values (%s, %s, %s, %s, %s)""",
+                (memory["id"], kind, position, path, content_type),
+            )
+            uploads.append(Upload(kind=kind, position=position, signed_url=storage.signed_upload_url(path)))
+    return MemoryCreated(memory=memory, uploads=uploads)
+
+
+@router.get("/memories/{memory_id}")
+def get_memory(memory_id: UUID, user_id: UserId) -> Memory:
+    with db.connection() as conn:
+        return _memory(conn, user_id, memory_id)
+
+
+@router.post("/memories/{memory_id}/generate", status_code=202)
+def generate(memory_id: UUID, user_id: UserId) -> Generation:
+    """Queues a job for a draft or failed memory; otherwise (already queued, running or done) returns the state."""
+    with db.connection() as conn:
+        memory = _memory(conn, user_id, memory_id)
+        if memory["status"] not in ("draft", "failed"):
+            return _generation(conn, memory_id, memory["status"])
+        sources = conn.execute(
+            "select kind, path from memory_assets where memory_id = %s and kind in ('photo', 'recording')",
+            (memory_id,),
+        ).fetchall()
+        missing = {s["kind"] for s in sources if not storage.exists(s["path"])}
+        if "recording" in missing:
+            raise HTTPException(400, "L'enregistrement n'a pas été envoyé")
+        if "photo" in missing:
+            raise HTTPException(400, "Une photo n'a pas été envoyée")
+        # The partial unique index allows one active job per memory: a concurrent click inserts nothing.
+        conn.execute(
+            """insert into generation_jobs (memory_id) values (%s)
+               on conflict (memory_id) where status in ('queued', 'running') do nothing""",
+            (memory_id,),
+        )
+        conn.execute(
+            "update generation_steps set status = 'pending', error = null where memory_id = %s and status = 'failed'",
+            (memory_id,),
+        )
+        plan_steps(conn, memory_id, sum(s["kind"] == "photo" for s in sources))
+        conn.execute("update memories set status = 'generating' where id = %s", (memory_id,))
+        return _generation(conn, memory_id, "generating")
+
+
+@router.get("/memories/{memory_id}/generation")
+def get_generation(memory_id: UUID, user_id: UserId) -> Generation:
+    with db.connection() as conn:
+        memory = _memory(conn, user_id, memory_id)
+        return _generation(conn, memory_id, memory["status"])

@@ -1,0 +1,1 @@
+Gentle, subtle motion bringing the photo to life. Preserve every face, identity, clothing and the original setting exactly. Slow camera push-in, soft natural movement (hair, leaves, water, light). No new people or objects, no morphing, no text.
