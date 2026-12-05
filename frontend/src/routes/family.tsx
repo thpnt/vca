@@ -15,6 +15,7 @@ import {
   useMe,
   usePatient,
 } from '@/hooks/accounts'
+import { MEMORY_STATUS_LABELS, usePatientMemories } from '@/hooks/memories'
 import { requireSpace } from '@/lib/guards'
 
 export const Route = createFileRoute('/family')({
@@ -57,6 +58,7 @@ function FamilySpace() {
         </div>
         {patient && (
           <>
+            <LibraryCard key={`l-${patient.id}`} patientId={patient.id} />
             <MembersCard key={`m-${patient.id}`} patient={patient} />
             {!patient.members.some((m) => m.role === 'patient') && <PatientAccountCard key={`a-${patient.id}`} patientId={patient.id} />}
             <AddFamilyMemberCard key={`f-${patient.id}`} patientId={patient.id} />
@@ -68,6 +70,38 @@ function FamilySpace() {
         <CreatePatientCard first={patients.length === 0} onCreated={select} />
       </div>
     </>
+  )
+}
+
+function LibraryCard({ patientId }: { patientId: string }) {
+  const { data: memories } = usePatientMemories(patientId)
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Souvenirs</CardTitle>
+        <CardDescription>
+          {memories?.length === 0 ? 'Aucun souvenir pour le moment.' : 'Les souvenirs préparés pour ce patient.'}
+        </CardDescription>
+      </CardHeader>
+      {!!memories?.length && (
+        <CardContent>
+          <ul className="divide-y">
+            {memories.map((m) => (
+              <li key={m.id}>
+                <Link
+                  to={m.status === 'ready' || m.status === 'published' ? '/family/memories/$memoryId/preview' : '/family/memories/$memoryId'}
+                  params={{ memoryId: m.id }}
+                  className="flex justify-between gap-4 py-2 text-sm hover:underline"
+                >
+                  <span>{m.title}</span>
+                  <span className="text-muted-foreground">{MEMORY_STATUS_LABELS[m.status]}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </CardContent>
+      )}
+    </Card>
   )
 }
 
