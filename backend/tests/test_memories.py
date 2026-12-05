@@ -62,7 +62,7 @@ def test_family_member_creates_a_memory_and_the_worker_generates_it_until_ready(
     again = client.post(f"/memories/{memory_id}/generate", headers=headers)
     assert again.json()["job"]["id"] == first.json()["job"]["id"]
 
-    run_until_empty()
+    run_until_empty(memory_id)
 
     state = client.get(f"/memories/{memory_id}/generation", headers=headers).json()
     assert state["status"] == "ready", state

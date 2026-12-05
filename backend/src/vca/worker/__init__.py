@@ -15,14 +15,16 @@ from vca.generation.orchestrator import generate
 log = logging.getLogger("vca.worker")
 
 
-def claim_job() -> dict | None:
-    """Takes the oldest queued job, or None. SKIP LOCKED keeps two workers from taking the same job."""
+def claim_job(memory_id: str | None = None) -> dict | None:
+    """Takes the oldest queued job (of `memory_id` if given), or None. SKIP LOCKED keeps two workers apart."""
     with db.connection() as conn:
         return conn.execute(
             """update generation_jobs set status = 'running', started_at = now()
-               where id = (select id from generation_jobs where status = 'queued'
+               where id = (select id from generation_jobs
+                           where status = 'queued' and (%(m)s::uuid is null or memory_id = %(m)s::uuid)
                            order by created_at for update skip locked limit 1)
-               returning id, memory_id"""
+               returning id, memory_id""",
+            {"m": memory_id},
         ).fetchone()
 
 
@@ -43,8 +45,9 @@ def run_job(job: dict) -> None:
         conn.execute("update memories set status = %s where id = %s", ("ready" if ok else "failed", job["memory_id"]))
 
 
-def run_until_empty() -> None:
-    while job := claim_job():
+def run_until_empty(memory_id: str) -> None:
+    """Test hook, scoped to one memory so parallel test runs on the shared database don't steal jobs."""
+    while job := claim_job(memory_id):
         run_job(job)
 
 
