@@ -1,6 +1,7 @@
 """Private `media` bucket. Layout:
 memories/<id>/source/ (photos), memories/<id>/generated/ (animations, audio, film),
-voice-profiles/<id>/ (samples), playground/ (temporary playground files).
+voice-profiles/<id>/ (samples), patients/<id>/messages/ (patient voice messages),
+playground/ (temporary playground files).
 
 Functions are sync (supabase-py); `read`/`write` are the async variants for the worker.
 """
@@ -30,6 +31,10 @@ def memory_source(memory_id, name: str) -> str:
 
 def memory_generated(memory_id, name: str) -> str:
     return f"memories/{memory_id}/generated/{name}"
+
+
+def patient_message(patient_id, name: str) -> str:
+    return f"patients/{patient_id}/messages/{name}"
 
 
 def signed_upload_url(path: str) -> str:

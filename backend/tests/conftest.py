@@ -38,6 +38,11 @@ def emails():
                join patients p on p.id = m.patient_id where p.created_by = any(%s)""",
             (ids,),
         ).fetchall()
+        paths += conn.execute(
+            """select n.audio_path as path from patient_messages n join patients p on p.id = n.patient_id
+               where p.created_by = any(%s) and n.audio_path is not null""",
+            (ids,),
+        ).fetchall()
         storage.remove([r["path"] for r in paths])
         conn.execute("delete from patients where created_by = any(%s)", (ids,))
     for user_id in ids:

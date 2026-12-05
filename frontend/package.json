@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "prototype": "VITE_SUPABASE_URL=http://localhost:54321 VITE_SUPABASE_KEY=prototype vite --port 5199 --open /prototype/ecrans"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

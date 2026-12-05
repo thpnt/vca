@@ -1,0 +1,60 @@
+/* Tailwind v4 publie aussi chaque valeur comme variable CSS. */
+@theme static {
+  --color-hc-canvas: #fbf4ea;
+  --color-hc-sun: #f8cf73;
+  --color-hc-sun-soft: #f8d585;
+  --color-hc-ink: #1a1612;
+  --color-hc-muted: #5e554c;
+  --color-hc-paper: #ffffff;
+  --color-hc-glass: rgb(255 255 255 / 28%);
+  --color-hc-glass-edge: rgb(255 255 255 / 82%);
+  --color-hc-nav-active: rgb(255 255 255 / 72%);
+  --color-hc-media-label: rgb(26 22 18 / 58%);
+  --color-hc-audio-track: rgb(26 22 18 / 22%);
+  --color-hc-avatar-peach: #d9a47a;
+  --color-hc-avatar-sage: #b7c4a0;
+  --color-hc-chart-alone: #3b2a1c;
+  --color-hc-chart-hint: #b07a45;
+  --color-hc-chart-missed: #e3d2bd;
+
+  --background-image-hc-family: radial-gradient(ellipse 115% 48% at 9% 0%, var(--color-hc-sun) 35%, transparent 100%), linear-gradient(var(--color-hc-canvas), var(--color-hc-canvas));
+  --background-image-hc-desktop: radial-gradient(ellipse 51% 81% at 12% 2%, var(--color-hc-sun-soft) 32%, transparent 100%), radial-gradient(ellipse 34% 50% at 93% 96%, var(--color-hc-sun-soft), transparent 100%), linear-gradient(var(--color-hc-canvas), var(--color-hc-canvas));
+  --background-image-hc-session: radial-gradient(ellipse 61% 73% at 8% 6%, var(--color-hc-sun) 58%, transparent 100%), radial-gradient(ellipse 42% 51% at 98% 103%, var(--color-hc-sun) 35%, transparent 100%), linear-gradient(var(--color-hc-canvas), var(--color-hc-canvas));
+  --background-image-hc-caption: linear-gradient(to top, rgb(26 22 18 / 80%), transparent);
+
+  --font-hc-display: "Times New Roman", Times, serif;
+  --font-hc-ui: "Geist Variable", system-ui, sans-serif;
+  --tracking-hc-display: -0.055em;
+  --text-hc-meta: 0.8125rem;
+  --text-hc-meta--line-height: 1.4;
+  --text-hc-body: 1rem;
+  --text-hc-body--line-height: 1.45;
+  --text-hc-lead: 1.125rem;
+  --text-hc-lead--line-height: 1.4;
+  --text-hc-step: 2rem;
+  --text-hc-step--line-height: 1.08;
+  --text-hc-title: 3rem;
+  --text-hc-title--line-height: 1.04;
+  --text-hc-desktop-title: 4.25rem;
+  --text-hc-desktop-title--line-height: 1;
+  --text-hc-session-body: 1.75rem;
+  --text-hc-session-body--line-height: 1.35;
+  --text-hc-question: 3.75rem;
+  --text-hc-question--line-height: 1.06;
+  --text-hc-greeting: 6rem;
+  --text-hc-greeting--line-height: 1;
+
+  --spacing-hc-gutter: 1.25rem;
+  --spacing-hc-desktop-gap: 1.5rem;
+  --spacing-hc-panel: 1.75rem;
+  --spacing-hc-rail: 15.5rem;
+  --spacing-hc-touch: 2.75rem;
+  --spacing-hc-action: 3.375rem;
+  --spacing-hc-session-action: 6rem;
+  --radius-hc-card: 0.625rem;
+  --radius-hc-photo: 0.75rem;
+  --radius-hc-pill: 9999px;
+  --blur-hc-glass: 1rem;
+  --shadow-hc-glass: inset 0 1px 0 rgb(255 255 255 / 65%), 0 12px 32px rgb(102 65 29 / 7%);
+  --shadow-hc-action: 0 8px 18px rgb(87 57 29 / 16%);
+}

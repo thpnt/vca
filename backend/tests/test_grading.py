@@ -1,6 +1,6 @@
 import pytest
 
-from vca.exercise import Exercise, grade
+from vca.exercise import Exercise, grade, hint
 
 EXERCISE = Exercise(
     questions=[
@@ -25,3 +25,8 @@ def test_partial_answers_score_only_the_right_ones():
 def test_an_unknown_question_is_rejected():
     with pytest.raises(ValueError, match="q9"):
         grade(EXERCISE, {"q1": "b", "q9": "b"})
+
+
+def test_a_hint_keeps_the_right_option_and_another_wrong_one_in_order():
+    assert hint(EXERCISE.questions[0], "a") == ["b", "c"]
+    assert hint(EXERCISE.questions[0], "c") == ["a", "b"]

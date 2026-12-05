@@ -1,14 +1,13 @@
-import { createFileRoute, Link } from '@tanstack/react-router'
+import { createFileRoute } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 import { Bar, BarChart, CartesianGrid, Cell, Line, LineChart, Pie, PieChart, XAxis, YAxis } from 'recharts'
-import { AppHeader } from '@/components/app-header'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { display, FamilyShell, glass, NoPatientYet, PageHeader } from '@/components/hippocampe'
 import { type ChartConfig, ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
-import { useCurrentPatient, useMe } from '@/hooks/accounts'
 import { useDashboard } from '@/hooks/dashboard'
 import type { Dashboard, DashboardSession } from '@/lib/dashboard'
 import { requireSpace } from '@/lib/guards'
+import { cn } from '@/lib/utils'
 
 export const Route = createFileRoute('/family_/dashboard')({
   beforeLoad: ({ context }) => requireSpace(context.queryClient, '/family'),
@@ -30,36 +29,36 @@ function duration(ms: number | null) {
 }
 
 function DashboardPage() {
-  const { data: me } = useMe()
-  const { current } = useCurrentPatient(me)
-
   return (
-    <>
-      <AppHeader>
-        <Link to="/family" className="text-sm text-muted-foreground hover:text-foreground">
-          ← Espace famille
-        </Link>
-      </AppHeader>
-      <div className="mx-auto grid max-w-4xl gap-6 px-6 py-10">
-        <h1 className="text-2xl font-medium">Suivi des sessions{current && ` de ${current.display_name}`}</h1>
-        <p role="note" className="rounded-md border bg-muted px-4 py-3 text-sm">
-          Ces indicateurs décrivent l'utilisation des exercices. Ils ne mesurent pas l'évolution de la maladie et ne
-          remplacent pas un avis médical.
-        </p>
-        {current && <DashboardContent key={current.id} patientId={current.id} />}
-      </div>
-    </>
+    <FamilyShell active="/family/dashboard">
+      {(patient) =>
+        patient ? (
+          <>
+            <PageHeader above="Séances sur la tablette" title={`Suivi de ${patient.display_name}`} />
+            <div className="grid gap-hc-desktop-gap">
+              <p role="note" className={cn(glass, 'px-hc-panel py-4 text-hc-body text-hc-muted')}>
+                Ces indicateurs décrivent l'utilisation des exercices. Ils ne mesurent pas l'évolution de la maladie et ne
+                remplacent pas un avis médical.
+              </p>
+              <DashboardContent key={patient.id} patientId={patient.id} />
+            </div>
+          </>
+        ) : (
+          <NoPatientYet />
+        )
+      }
+    </FamilyShell>
   )
 }
 
 function DashboardContent({ patientId }: { patientId: string }) {
   const { data, error } = useDashboard(patientId)
-  if (error) return <p className="text-sm text-destructive">{error.message}</p>
+  if (error) return <p className="text-hc-body text-destructive">{error.message}</p>
   if (!data) return null
-  if (!data.history.length) return <p className="text-muted-foreground">Aucune session pour le moment.</p>
+  if (!data.history.length) return <p className={cn(glass, 'p-hc-panel text-hc-lead text-hc-muted')}>Aucune séance pour le moment.</p>
   return (
     <>
-      <div className="grid gap-6 md:grid-cols-2">
+      <div className="grid gap-hc-desktop-gap md:grid-cols-2">
         <ScoreChart data={data} />
         <ResponseTimeChart data={data} />
         <PerWeekChart data={data} />
@@ -72,21 +71,19 @@ function DashboardContent({ patientId }: { patientId: string }) {
 
 function ChartCard({ title, description, children }: { title: string; description: string; children: ReactNode }) {
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{title}</CardTitle>
-        <CardDescription>{description}</CardDescription>
-      </CardHeader>
-      <CardContent>{children}</CardContent>
-    </Card>
+    <section className={cn(glass, 'p-hc-panel')}>
+      <h2 className={cn(display, 'text-hc-step')}>{title}</h2>
+      <p className="mt-1 mb-4 text-hc-meta text-hc-muted">{description}</p>
+      {children}
+    </section>
   )
 }
 
-const scoreConfig = { score: { label: 'Score (%)', color: 'var(--chart-2)' } } satisfies ChartConfig
+const scoreConfig = { score: { label: 'Trouvées seule (%)', color: 'var(--color-hc-chart-alone)' } } satisfies ChartConfig
 
 function ScoreChart({ data }: { data: Dashboard }) {
   return (
-    <ChartCard title="Évolution du score" description="Part de bonnes réponses par session terminée.">
+    <ChartCard title="Évolution du score" description="Part des questions trouvées du premier coup, sans indice, par séance terminée.">
       <ChartContainer config={scoreConfig}>
         <LineChart data={data.scores} accessibilityLayer>
           <CartesianGrid vertical={false} />
@@ -100,11 +97,11 @@ function ScoreChart({ data }: { data: Dashboard }) {
   )
 }
 
-const responseConfig = { seconds: { label: 'Temps moyen (s)', color: 'var(--chart-2)' } } satisfies ChartConfig
+const responseConfig = { seconds: { label: 'Temps moyen (s)', color: 'var(--color-hc-chart-hint)' } } satisfies ChartConfig
 
 function ResponseTimeChart({ data }: { data: Dashboard }) {
   return (
-    <ChartCard title="Temps de réponse moyen" description="En secondes, par session.">
+    <ChartCard title="Temps de réponse moyen" description="En secondes, par séance.">
       <ChartContainer config={responseConfig}>
         <LineChart data={data.responseTimes} accessibilityLayer>
           <CartesianGrid vertical={false} />
@@ -120,11 +117,11 @@ function ResponseTimeChart({ data }: { data: Dashboard }) {
   )
 }
 
-const weekConfig = { sessions: { label: 'Sessions', color: 'var(--chart-2)' } } satisfies ChartConfig
+const weekConfig = { sessions: { label: 'Séances', color: 'var(--color-hc-chart-alone)' } } satisfies ChartConfig
 
 function PerWeekChart({ data }: { data: Dashboard }) {
   return (
-    <ChartCard title="Sessions par semaine" description="Toutes les sessions commencées, semaine du lundi.">
+    <ChartCard title="Séances par semaine" description="Toutes les séances commencées, semaine du lundi.">
       <ChartContainer config={weekConfig}>
         <BarChart data={data.perWeek} accessibilityLayer>
           <CartesianGrid vertical={false} />
@@ -139,8 +136,8 @@ function PerWeekChart({ data }: { data: Dashboard }) {
 }
 
 const completionConfig = {
-  completed: { label: 'Terminées', color: 'var(--chart-2)' },
-  abandoned: { label: 'Abandonnées', color: 'var(--chart-4)' },
+  completed: { label: 'Terminées', color: 'var(--color-hc-chart-alone)' },
+  abandoned: { label: 'Abandonnées', color: 'var(--color-hc-chart-missed)' },
 } satisfies ChartConfig
 
 function CompletionChart({ data }: { data: Dashboard }) {
@@ -154,8 +151,8 @@ function CompletionChart({ data }: { data: Dashboard }) {
       title="Taux de complétion"
       description={
         rate === null
-          ? 'Aucune session finie pour le moment.'
-          : `${rate} % des sessions finies sont terminées (${completed} terminées, ${abandoned} abandonnées).`
+          ? 'Aucune séance finie pour le moment.'
+          : `${rate} % des séances finies sont terminées (${completed} terminées, ${abandoned} abandonnées).`
       }
     >
       <ChartContainer config={completionConfig}>
@@ -174,17 +171,16 @@ function CompletionChart({ data }: { data: Dashboard }) {
 
 function HistoryCard({ data }: { data: Dashboard }) {
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Historique des sessions</CardTitle>
-      </CardHeader>
-      <CardContent>
+    <section className={cn(glass, 'p-hc-panel')}>
+      <h2 className={cn(display, 'mb-4 text-hc-step')}>Historique des séances</h2>
+      <div className="text-hc-body">
         <Table>
           <TableHeader>
             <TableRow>
               <TableHead>Date</TableHead>
               <TableHead>Souvenir</TableHead>
-              <TableHead className="text-right">Score</TableHead>
+              <TableHead className="text-right">Trouvées seule</TableHead>
+              <TableHead className="text-right">Avec un indice</TableHead>
               <TableHead className="text-right">Durée</TableHead>
               <TableHead>Statut</TableHead>
             </TableRow>
@@ -199,13 +195,16 @@ function HistoryCard({ data }: { data: Dashboard }) {
                 <TableCell className="text-right tabular-nums">
                   {s.score === null ? '—' : `${s.score} / ${s.question_count}`}
                 </TableCell>
+                <TableCell className="text-right tabular-nums">
+                  {s.answers.filter((a) => a.attempt === 2 && a.correct).length}
+                </TableCell>
                 <TableCell className="text-right tabular-nums">{duration(s.duration_ms)}</TableCell>
                 <TableCell>{STATUS_LABELS[s.status]}</TableCell>
               </TableRow>
             ))}
           </TableBody>
         </Table>
-      </CardContent>
-    </Card>
+      </div>
+    </section>
   )
 }

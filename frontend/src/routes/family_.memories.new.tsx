@@ -1,16 +1,13 @@
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
+import { Check, Upload, X } from 'lucide-react'
 import { useState } from 'react'
-import { AppHeader } from '@/components/app-header'
-import { Field, FormError } from '@/components/field'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
-import { Label } from '@/components/ui/label'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Textarea } from '@/components/ui/textarea'
-import { useCurrentPatient, useMe } from '@/hooks/accounts'
+import { FormError } from '@/components/field'
+import { Avatar, display, FamilyShell, focusRing, glass, NoPatientYet, PageHeader, primaryButton } from '@/components/hippocampe'
+import { api } from '@/lib/api'
 import { useCreateMemory } from '@/hooks/memories'
 import { usePatientVoiceProfiles } from '@/hooks/voice-profiles'
 import { requireSpace } from '@/lib/guards'
+import { cn } from '@/lib/utils'
 
 const MAX_PHOTOS = 5
 
@@ -20,21 +17,23 @@ export const Route = createFileRoute('/family_/memories/new')({
 })
 
 function NewMemoryPage() {
-  const { data: me } = useMe()
-  const { current } = useCurrentPatient(me)
   return (
-    <>
-      <AppHeader>
-        <Link to="/family" className="text-sm text-muted-foreground hover:text-foreground">
-          ← Espace famille
-        </Link>
-      </AppHeader>
-      <div className="mx-auto grid max-w-2xl gap-6 px-6 py-10">
-        {current && <NewMemoryForm patientId={current.id} patientName={current.display_name} />}
-      </div>
-    </>
+    <FamilyShell active="/family/memories/new">
+      {(patient) =>
+        patient ? (
+          <>
+            <PageHeader above={`Pour ${patient.display_name}`} title="Créer un souvenir" />
+            <NewMemoryForm key={patient.id} patientId={patient.id} patientName={patient.display_name} />
+          </>
+        ) : (
+          <NoPatientYet />
+        )
+      }
+    </FamilyShell>
   )
 }
+
+const field = cn('w-full rounded-hc-card border border-hc-glass-edge bg-hc-paper/80 p-4 text-hc-body', focusRing)
 
 function NewMemoryForm({ patientId, patientName }: { patientId: string; patientName: string }) {
   const navigate = useNavigate()
@@ -59,125 +58,136 @@ function NewMemoryForm({ patientId, patientName }: { patientId: string; patientN
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Nouveau souvenir pour {patientName}</CardTitle>
-        <CardDescription>
-          Quelques photos et un texte où vous racontez ce souvenir. Nous en ferons un petit film et un
-          exercice.
-        </CardDescription>
-      </CardHeader>
-      <form
-        onSubmit={(e) => {
-          e.preventDefault()
-          if (!ready || !voice) return
-          create.mutate(
-            { title, voice_profile_id: voice, photos: photos.map((p) => p.file), description },
-            { onSuccess: (m) => navigate({ to: '/family/memories/$memoryId', params: { memoryId: m.id } }) },
-          )
-        }}
-      >
-        <CardContent className="grid gap-6">
-          <Field
-            id="title"
-            label="Titre"
-            placeholder="Vacances à Biarritz, été 1978"
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-          />
-
-          <div className="grid gap-2">
-            <Label>Voix de la narration</Label>
-            {voices?.length === 0 ? (
-              <p className="text-sm text-muted-foreground">
-                Aucun profil vocal pour ce patient.{' '}
-                <Link to="/family" className="underline">
-                  Créez d'abord un profil vocal
-                </Link>
-                .
-              </p>
-            ) : (
-              <Select
-                value={voice}
-                onValueChange={(id) => id && setVoiceId(id)}
-                items={(voices ?? []).map((v) => ({ value: v.id, label: `${v.name} · ${v.owner_name}` }))}
-              >
-                <SelectTrigger aria-label="Voix de la narration" className="w-full">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {voices?.map((v) => (
-                    <SelectItem key={v.id} value={v.id}>
-                      {v.name} · {v.owner_name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            )}
-          </div>
-
-          <div className="grid gap-2">
-            <Label htmlFor="photos">
-              Photos ({photos.length} / {MAX_PHOTOS})
-            </Label>
-            {photos.length > 0 && (
-              <ul className="grid grid-cols-5 gap-2">
-                {photos.map((p, i) => (
-                  <li key={p.url} className="relative">
-                    <img src={p.url} alt={`Photo ${i + 1}`} className="aspect-square w-full rounded-md object-cover" />
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="secondary"
-                      className="absolute right-1 bottom-1 h-6 px-2 text-xs"
-                      onClick={() => removePhoto(i)}
-                      aria-label={`Retirer la photo ${i + 1}`}
-                    >
-                      Retirer
-                    </Button>
-                  </li>
-                ))}
-              </ul>
-            )}
+    <form
+      className="grid gap-hc-desktop-gap lg:grid-cols-[3fr_2fr]"
+      onSubmit={(e) => {
+        e.preventDefault()
+        if (!ready || !voice) return
+        create.mutate(
+          { title, voice_profile_id: voice, photos: photos.map((p) => p.file), description },
+          {
+            // The draft is saved: start its generation right away. If that call fails, the memory stays
+            // a draft and the generation page shows its own "Générer" button and error.
+            onSuccess: async (m) => {
+              await api(`/memories/${m.id}/generate`, { method: 'POST' }).catch(() => undefined)
+              navigate({ to: '/family/memories/$memoryId', params: { memoryId: m.id } })
+            },
+          },
+        )
+      }}
+    >
+      <div className="grid content-start gap-hc-desktop-gap">
+        <section className={cn(glass, 'p-hc-panel')}>
+          <h2 className={cn(display, 'text-hc-step')}>Les photos</h2>
+          <p className="mt-1 text-hc-body text-hc-muted">
+            De 1 à {MAX_PHOTOS} photos. Les visages bien visibles donnent les plus beaux films.
+          </p>
+          <ul className="mt-4 grid grid-cols-3 gap-3 sm:grid-cols-5">
+            {photos.map((p, i) => (
+              <li key={p.url} className="relative">
+                <img src={p.url} alt={`Photo ${i + 1}`} className="aspect-square w-full rounded-hc-photo object-cover" />
+                <button
+                  type="button"
+                  aria-label={`Retirer la photo ${i + 1}`}
+                  onClick={() => removePhoto(i)}
+                  className={cn('absolute top-0 right-0 grid size-hc-touch place-items-center', focusRing)}
+                >
+                  <span className="grid size-7 place-items-center rounded-full bg-hc-media-label text-hc-paper">
+                    <X className="size-4" aria-hidden />
+                  </span>
+                </button>
+              </li>
+            ))}
             {photos.length < MAX_PHOTOS && (
-              <input
-                id="photos"
-                type="file"
-                accept="image/*"
-                multiple
-                className="text-sm file:mr-3 file:rounded-md file:border file:bg-background file:px-3 file:py-1.5"
-                onChange={(e) => {
-                  addPhotos(e.target.files)
-                  e.target.value = ''
-                }}
-              />
+              <li>
+                <label className="grid aspect-square cursor-pointer place-items-center rounded-hc-photo border border-dashed border-hc-muted/40 bg-hc-paper/50 text-hc-meta text-hc-muted focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-hc-ink">
+                  <span className="grid justify-items-center gap-1">
+                    <Upload className="size-5" aria-hidden /> Ajouter
+                  </span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    multiple
+                    className="sr-only"
+                    onChange={(e) => {
+                      addPhotos(e.target.files)
+                      e.target.value = ''
+                    }}
+                  />
+                </label>
+              </li>
             )}
-            <p className="text-sm text-muted-foreground">De 1 à {MAX_PHOTOS} photos.</p>
-          </div>
-
-          <div className="grid gap-2">
-            <Label htmlFor="description">Votre récit du souvenir</Label>
-            <Textarea
-              id="description"
-              name="description"
-              required
-              rows={6}
-              placeholder="Qui est sur les photos, où et quand c'était, ce que vous avez vécu ensemble…"
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-            />
-            <p className="text-sm text-muted-foreground">
-              Le film ne racontera que ce que vous écrivez ici : les noms, les lieux, les dates et les anecdotes.
+          </ul>
+        </section>
+        <section className={cn(glass, 'grid gap-4 p-hc-panel')}>
+          <h2 className={cn(display, 'text-hc-step')}>La scène</h2>
+          <label className="grid gap-2 text-hc-body font-medium">
+            Titre
+            <input className={cn(field, 'font-normal')} placeholder="Vacances à Biarritz, été 1978" value={title} onChange={(e) => setTitle(e.target.value)} required />
+          </label>
+          <label className="grid gap-2 text-hc-body font-medium">
+            Votre récit
+            <span className="font-normal text-hc-muted">
+              Qui est sur les photos, où, quand, ce que vous avez vécu. Le film ne racontera que ce que vous écrivez.
+            </span>
+            <textarea rows={7} className={cn(field, 'resize-y font-normal')} value={description} onChange={(e) => setDescription(e.target.value)} required />
+          </label>
+        </section>
+      </div>
+      <div className="grid content-start gap-hc-desktop-gap">
+        <fieldset className={cn(glass, 'p-hc-panel')}>
+          <legend className="sr-only">Voix de la narration</legend>
+          <p aria-hidden className={cn(display, 'text-hc-step')}>
+            La voix
+          </p>
+          {voices?.length === 0 ? (
+            <p className="mt-3 text-hc-body text-hc-muted">
+              Aucune voix enregistrée pour le moment.{' '}
+              <Link to="/family/proches" className={cn('text-hc-ink underline underline-offset-4', focusRing)}>
+                Enregistrez la vôtre
+              </Link>{' '}
+              avant de créer un souvenir.
             </p>
-          </div>
+          ) : (
+            <div className="mt-4 grid gap-3">
+              {voices?.map((v) => (
+                <label
+                  key={v.id}
+                  className={cn(
+                    'flex min-h-hc-action cursor-pointer items-center gap-3 rounded-hc-card border px-4 py-3 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-hc-ink',
+                    voice === v.id ? 'border-hc-ink bg-hc-paper' : 'border-hc-glass-edge bg-hc-paper/40',
+                  )}
+                >
+                  <input type="radio" name="voice" value={v.id} checked={voice === v.id} onChange={() => setVoiceId(v.id)} className="sr-only" />
+                  <Avatar name={v.owner_name} />
+                  <span className="flex-1">
+                    <span className="block text-hc-body font-medium">{v.owner_name}</span>
+                    <span className="block text-hc-meta text-hc-muted">
+                      {v.name}, enregistrée le {new Date(v.created_at).toLocaleDateString('fr-FR')}
+                    </span>
+                  </span>
+                  <span
+                    aria-hidden
+                    className={cn('grid size-6 place-items-center rounded-full border', voice === v.id ? 'border-hc-ink bg-hc-ink text-hc-paper' : 'border-hc-muted/40')}
+                  >
+                    {voice === v.id && <Check className="size-4" />}
+                  </span>
+                </label>
+              ))}
+            </div>
+          )}
+        </fieldset>
+        <section className={cn(glass, 'grid gap-4 p-hc-panel')}>
+          <p className="text-hc-body text-hc-muted">
+            La génération dure quelques minutes. Vous verrez un aperçu du film et des questions avant de l'envoyer à{' '}
+            {patientName}.
+          </p>
           <FormError error={create.error} />
-        </CardContent>
-        <CardFooter className="mt-6">
-          <Button type="submit" disabled={!ready || create.isPending}>
-            {create.isPending ? 'Envoi en cours…' : 'Enregistrer le souvenir'}
-          </Button>
-        </CardFooter>
-      </form>
-    </Card>
+          <button type="submit" disabled={!ready || create.isPending} className={cn(primaryButton, 'w-full')}>
+            {create.isPending ? 'Envoi des photos…' : 'Générer le souvenir'}
+          </button>
+        </section>
+      </div>
+    </form>
   )
 }

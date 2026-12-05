@@ -40,9 +40,13 @@ class Memory(BaseModel):
 
 class LibraryMemory(Memory):
     cover_url: str  # the first photo, signed, valid 1 h
+    author_name: str
+    session_count: int  # exercise sessions started on it: 0 means the patient has not opened it yet
 
 
 class MemoryDetail(Memory):
+    author_name: str
+    narrator_name: str  # owner of the voice profile reading the script
     film_url: str | None  # signed, valid 1 h
     exercise: Exercise | None  # latest version, with the right answers; None for the patient
 
@@ -147,8 +151,12 @@ def list_memories(patient_id: UUID, user_id: UserId) -> list[LibraryMemory]:
     with db.connection() as conn:
         role = require_member(conn, user_id, patient_id)
         rows = conn.execute(
-            """select m.*, a.path as cover_path from memories m
+            """select m.*, a.path as cover_path, au.display_name as author_name,
+                      (select count(*) from exercise_sessions s join exercises e on e.id = s.exercise_id
+                       where e.memory_id = m.id)::int as session_count
+               from memories m
                join memory_assets a on a.memory_id = m.id and a.kind = 'photo' and a.position = 0
+               join profiles au on au.id = m.author_id
                where m.patient_id = %s and (%s = 'family' or m.status = 'published')
                order by m.created_at desc""",
             (patient_id, role),
@@ -160,7 +168,13 @@ def list_memories(patient_id: UUID, user_id: UserId) -> list[LibraryMemory]:
 def get_memory(memory_id: UUID, user_id: UserId) -> MemoryDetail:
     """The family's preview; the patient gets a published memory without its exercise (answers stay hidden)."""
     with db.connection() as conn:
-        memory = conn.execute("select * from memories where id = %s", (memory_id,)).fetchone()
+        memory = conn.execute(
+            """select m.*, au.display_name as author_name, np.display_name as narrator_name from memories m
+               join profiles au on au.id = m.author_id
+               join voice_profiles v on v.id = m.voice_profile_id join profiles np on np.id = v.profile_id
+               where m.id = %s""",
+            (memory_id,),
+        ).fetchone()
         role = memory and require_member(conn, user_id, memory["patient_id"])
         if memory is None or (role == "patient" and memory["status"] != "published"):
             raise HTTPException(404, "Souvenir introuvable")

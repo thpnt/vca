@@ -32,10 +32,21 @@ export type Question = {
 }
 
 /** A library entry, with its first photo (signed URL, 1 h). */
-export type LibraryMemory = Memory & { cover_url: string }
+export type LibraryMemory = Memory & {
+  cover_url: string
+  author_name: string
+  /** Exercise sessions started on it: 0 means the patient has not opened it yet. */
+  session_count: number
+}
 
 /** A memory with its preview: signed film URL (1 h) and latest exercise, right answers included (null for the patient). */
-export type MemoryDetail = Memory & { film_url: string | null; exercise: { questions: Question[] } | null }
+export type MemoryDetail = Memory & {
+  author_name: string
+  /** Owner of the voice reading the script. */
+  narrator_name: string
+  film_url: string | null
+  exercise: { questions: Question[] } | null
+}
 
 export type Step = {
   step: string

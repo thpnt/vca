@@ -16,6 +16,9 @@ import { Route as PatientRouteImport } from './routes/patient'
 import { Route as PlaygroundRouteImport } from './routes/playground'
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as FamilyDashboardRouteImport } from './routes/family_.dashboard'
+import { Route as FamilyProchesRouteImport } from './routes/family_.proches'
+import { Route as PrototypeEcransRouteImport } from './routes/prototype.ecrans'
+import { Route as FamilyMemoriesIndexRouteImport } from './routes/family_.memories.index'
 import { Route as FamilyMemoriesMemoryIdRouteImport } from './routes/family_.memories.$memoryId'
 import { Route as FamilyMemoriesNewRouteImport } from './routes/family_.memories.new'
 import { Route as PatientMemoriesMemoryIdRouteImport } from './routes/patient_.memories.$memoryId'
@@ -57,6 +60,21 @@ const FamilyDashboardRoute = FamilyDashboardRouteImport.update({
   path: '/family/dashboard',
   getParentRoute: () => rootRouteImport,
 } as any)
+const FamilyProchesRoute = FamilyProchesRouteImport.update({
+  id: '/family_/proches',
+  path: '/family/proches',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrototypeEcransRoute = PrototypeEcransRouteImport.update({
+  id: '/prototype/ecrans',
+  path: '/prototype/ecrans',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FamilyMemoriesIndexRoute = FamilyMemoriesIndexRouteImport.update({
+  id: '/family_/memories/',
+  path: '/family/memories/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const FamilyMemoriesMemoryIdRoute = FamilyMemoriesMemoryIdRouteImport.update({
   id: '/family_/memories/$memoryId',
   path: '/family/memories/$memoryId',
@@ -93,9 +111,12 @@ export interface FileRoutesByFullPath {
   '/playground': typeof PlaygroundRoute
   '/signup': typeof SignupRoute
   '/family/dashboard': typeof FamilyDashboardRoute
+  '/family/proches': typeof FamilyProchesRoute
+  '/prototype/ecrans': typeof PrototypeEcransRoute
   '/family/memories/$memoryId': typeof FamilyMemoriesMemoryIdRoute
   '/family/memories/new': typeof FamilyMemoriesNewRoute
   '/patient/memories/$memoryId': typeof PatientMemoriesMemoryIdRoute
+  '/family/memories/': typeof FamilyMemoriesIndexRoute
   '/family/memories/$memoryId/preview': typeof FamilyMemoriesMemoryIdPreviewRoute
   '/patient/memories/$memoryId/exercise': typeof PatientMemoriesMemoryIdExerciseRoute
 }
@@ -107,9 +128,12 @@ export interface FileRoutesByTo {
   '/playground': typeof PlaygroundRoute
   '/signup': typeof SignupRoute
   '/family/dashboard': typeof FamilyDashboardRoute
+  '/family/proches': typeof FamilyProchesRoute
+  '/prototype/ecrans': typeof PrototypeEcransRoute
   '/family/memories/$memoryId': typeof FamilyMemoriesMemoryIdRoute
   '/family/memories/new': typeof FamilyMemoriesNewRoute
   '/patient/memories/$memoryId': typeof PatientMemoriesMemoryIdRoute
+  '/family/memories': typeof FamilyMemoriesIndexRoute
   '/family/memories/$memoryId/preview': typeof FamilyMemoriesMemoryIdPreviewRoute
   '/patient/memories/$memoryId/exercise': typeof PatientMemoriesMemoryIdExerciseRoute
 }
@@ -122,9 +146,12 @@ export interface FileRoutesById {
   '/playground': typeof PlaygroundRoute
   '/signup': typeof SignupRoute
   '/family_/dashboard': typeof FamilyDashboardRoute
+  '/family_/proches': typeof FamilyProchesRoute
+  '/prototype/ecrans': typeof PrototypeEcransRoute
   '/family_/memories/$memoryId': typeof FamilyMemoriesMemoryIdRoute
   '/family_/memories/new': typeof FamilyMemoriesNewRoute
   '/patient_/memories/$memoryId': typeof PatientMemoriesMemoryIdRoute
+  '/family_/memories/': typeof FamilyMemoriesIndexRoute
   '/family_/memories/$memoryId_/preview': typeof FamilyMemoriesMemoryIdPreviewRoute
   '/patient_/memories/$memoryId_/exercise': typeof PatientMemoriesMemoryIdExerciseRoute
 }
@@ -138,9 +165,12 @@ export interface FileRouteTypes {
     | '/playground'
     | '/signup'
     | '/family/dashboard'
+    | '/family/proches'
+    | '/prototype/ecrans'
     | '/family/memories/$memoryId'
     | '/family/memories/new'
     | '/patient/memories/$memoryId'
+    | '/family/memories/'
     | '/family/memories/$memoryId/preview'
     | '/patient/memories/$memoryId/exercise'
   fileRoutesByTo: FileRoutesByTo
@@ -152,9 +182,12 @@ export interface FileRouteTypes {
     | '/playground'
     | '/signup'
     | '/family/dashboard'
+    | '/family/proches'
+    | '/prototype/ecrans'
     | '/family/memories/$memoryId'
     | '/family/memories/new'
     | '/patient/memories/$memoryId'
+    | '/family/memories'
     | '/family/memories/$memoryId/preview'
     | '/patient/memories/$memoryId/exercise'
   id:
@@ -166,9 +199,12 @@ export interface FileRouteTypes {
     | '/playground'
     | '/signup'
     | '/family_/dashboard'
+    | '/family_/proches'
+    | '/prototype/ecrans'
     | '/family_/memories/$memoryId'
     | '/family_/memories/new'
     | '/patient_/memories/$memoryId'
+    | '/family_/memories/'
     | '/family_/memories/$memoryId_/preview'
     | '/patient_/memories/$memoryId_/exercise'
   fileRoutesById: FileRoutesById
@@ -181,9 +217,12 @@ export interface RootRouteChildren {
   PlaygroundRoute: typeof PlaygroundRoute
   SignupRoute: typeof SignupRoute
   FamilyDashboardRoute: typeof FamilyDashboardRoute
+  FamilyProchesRoute: typeof FamilyProchesRoute
+  PrototypeEcransRoute: typeof PrototypeEcransRoute
   FamilyMemoriesMemoryIdRoute: typeof FamilyMemoriesMemoryIdRoute
   FamilyMemoriesNewRoute: typeof FamilyMemoriesNewRoute
   PatientMemoriesMemoryIdRoute: typeof PatientMemoriesMemoryIdRoute
+  FamilyMemoriesIndexRoute: typeof FamilyMemoriesIndexRoute
   FamilyMemoriesMemoryIdPreviewRoute: typeof FamilyMemoriesMemoryIdPreviewRoute
   PatientMemoriesMemoryIdExerciseRoute: typeof PatientMemoriesMemoryIdExerciseRoute
 }
@@ -239,6 +278,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FamilyDashboardRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/family_/proches': {
+      id: '/family_/proches'
+      path: '/family/proches'
+      fullPath: '/family/proches'
+      preLoaderRoute: typeof FamilyProchesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/prototype/ecrans': {
+      id: '/prototype/ecrans'
+      path: '/prototype/ecrans'
+      fullPath: '/prototype/ecrans'
+      preLoaderRoute: typeof PrototypeEcransRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/family_/memories/': {
+      id: '/family_/memories/'
+      path: '/family/memories'
+      fullPath: '/family/memories/'
+      preLoaderRoute: typeof FamilyMemoriesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/family_/memories/$memoryId': {
       id: '/family_/memories/$memoryId'
       path: '/family/memories/$memoryId'
@@ -285,9 +345,12 @@ const rootRouteChildren: RootRouteChildren = {
   PlaygroundRoute: PlaygroundRoute,
   SignupRoute: SignupRoute,
   FamilyDashboardRoute: FamilyDashboardRoute,
+  FamilyProchesRoute: FamilyProchesRoute,
+  PrototypeEcransRoute: PrototypeEcransRoute,
   FamilyMemoriesMemoryIdRoute: FamilyMemoriesMemoryIdRoute,
   FamilyMemoriesNewRoute: FamilyMemoriesNewRoute,
   PatientMemoriesMemoryIdRoute: PatientMemoriesMemoryIdRoute,
+  FamilyMemoriesIndexRoute: FamilyMemoriesIndexRoute,
   FamilyMemoriesMemoryIdPreviewRoute: FamilyMemoriesMemoryIdPreviewRoute,
   PatientMemoriesMemoryIdExerciseRoute: PatientMemoriesMemoryIdExerciseRoute,
 }
