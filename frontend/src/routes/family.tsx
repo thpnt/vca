@@ -4,6 +4,7 @@ import { AppHeader } from '@/components/app-header'
 import { Field, FormError, formValues } from '@/components/field'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
+import { VoiceProfilesCard } from '@/components/voice-profiles-card'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import {
   type Patient,
@@ -56,6 +57,9 @@ function FamilySpace() {
             <MembersCard key={`m-${patient.id}`} patient={patient} />
             {!patient.members.some((m) => m.role === 'patient') && <PatientAccountCard key={`a-${patient.id}`} patientId={patient.id} />}
             <AddFamilyMemberCard key={`f-${patient.id}`} patientId={patient.id} />
+            {me && (
+              <VoiceProfilesCard key={`v-${patient.id}`} patientId={patient.id} defaultName={me.profile.display_name} />
+            )}
           </>
         )}
         <CreatePatientCard first={patients.length === 0} onCreated={select} />

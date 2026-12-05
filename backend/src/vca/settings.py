@@ -1,4 +1,5 @@
 from pathlib import Path
+from typing import Literal
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -14,6 +15,11 @@ class Settings(BaseSettings):
     database_url: str
     vite_supabase_key: str = ""  # publishable key, only used by tests to sign in
     cors_origins: list[str] = ["http://localhost:5173"]
+
+    elevenlabs_mode: Literal["mock", "live"] = "mock"
+    elevenlabs_api_key: str = ""
+    # Mock clones return this existing premade voice ("George"), so TTS can still run live without cloning.
+    elevenlabs_mock_voice_id: str = "JBFqnCBsd6RMkjVDRZzb"
 
 
 settings = Settings()
