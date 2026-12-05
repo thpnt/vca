@@ -5,7 +5,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from vca import claude
+from vca import claude, retry
 from vca.exercise import Exercise
 
 JPEG = b"\xff\xd8\xff\xe0fake"
@@ -39,6 +39,7 @@ def fake(monkeypatch):
             return reply
 
     monkeypatch.setattr(claude.settings, "claude_mode", "live")
+    monkeypatch.setattr(retry, "BACKOFF", 0)
     monkeypatch.setattr(claude, "AsyncAnthropic", Client)
     return sent, reply
 
@@ -56,12 +57,12 @@ def test_exercise_with_wrong_question_count_fails(fake):
     _, reply = fake
     reply.parsed_output = _exercise(3)
     assert asyncio.run(claude.write_exercise([JPEG], "s", "p", 3, CFG))[0] == reply.parsed_output
-    with pytest.raises(claude.ClaudeOutputError):
+    with pytest.raises(RuntimeError, match="3 tentatives"):  # ClaudeOutputError is retried, then gives up
         asyncio.run(claude.write_exercise([JPEG], "s", "p", 5, CFG))
 
 
 def test_refusal_or_truncation_fails(fake):
     _, reply = fake
     reply.stop_reason = "max_tokens"
-    with pytest.raises(claude.ClaudeOutputError):
+    with pytest.raises(RuntimeError, match="3 tentatives"):  # ClaudeOutputError is retried, then gives up
         asyncio.run(claude.write_sound_prompt([JPEG], "s", "p", CFG))
