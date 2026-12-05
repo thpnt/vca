@@ -12,6 +12,15 @@ import { cn } from '@/lib/utils'
 const MAX_PHOTOS = 5
 // The description is the narration's only factual source: a few sentences are needed for a 60-90 s script.
 const MIN_DESCRIPTION_CHARS = 200
+// First match wins: [characters typed, encouragement], highest threshold first.
+const ENCOURAGEMENTS = [
+  [MIN_DESCRIPTION_CHARS, 'Parfait, votre récit est assez détaillé. Ajoutez ce que vous voulez encore.'],
+  [170, 'Un dernier petit effort…'],
+  [120, 'Vous y êtes presque. Qu’avez-vous ressenti ?'],
+  [70, 'Encore un peu de détail… Où était-ce, et quand ?'],
+  [1, 'Beau début ! Qui voit-on sur les photos ?'],
+  [0, 'Racontez-nous ce moment, avec vos mots.'],
+] as const
 
 export const Route = createFileRoute('/family_/memories/new')({
   beforeLoad: ({ context }) => requireSpace(context.queryClient, '/family'),
@@ -48,6 +57,7 @@ function NewMemoryForm({ patientId, patientName }: { patientId: string; patientN
 
   const descriptionChars = description.trim().length
   const descriptionProgress = Math.min(100, (descriptionChars / MIN_DESCRIPTION_CHARS) * 100)
+  const encouragement = ENCOURAGEMENTS.find(([min]) => descriptionChars >= min)![1]
   const voice = voiceId ?? voices?.[0]?.id ?? null
   const ready = !!title.trim() && !!voice && photos.length > 0 && descriptionChars >= MIN_DESCRIPTION_CHARS
 
@@ -160,10 +170,8 @@ function NewMemoryForm({ patientId, patientName }: { patientId: string; patientN
                 }}
               />
             </div>
-            <p id="description-progress" className="text-hc-meta text-hc-muted">
-              {descriptionChars < MIN_DESCRIPTION_CHARS
-                ? `Encore ${MIN_DESCRIPTION_CHARS - descriptionChars} caractères au minimum.`
-                : 'Longueur suffisante.'}
+            <p id="description-progress" aria-live="polite" className="text-hc-meta text-hc-muted">
+              {encouragement}
             </p>
           </div>
         </section>
