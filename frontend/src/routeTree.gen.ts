@@ -15,6 +15,7 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as PatientRouteImport } from './routes/patient'
 import { Route as PlaygroundRouteImport } from './routes/playground'
 import { Route as SignupRouteImport } from './routes/signup'
+import { Route as FamilyDashboardRouteImport } from './routes/family_.dashboard'
 import { Route as FamilyMemoriesMemoryIdRouteImport } from './routes/family_.memories.$memoryId'
 import { Route as FamilyMemoriesNewRouteImport } from './routes/family_.memories.new'
 import { Route as PatientMemoriesMemoryIdRouteImport } from './routes/patient_.memories.$memoryId'
@@ -49,6 +50,11 @@ const PlaygroundRoute = PlaygroundRouteImport.update({
 const SignupRoute = SignupRouteImport.update({
   id: '/signup',
   path: '/signup',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FamilyDashboardRoute = FamilyDashboardRouteImport.update({
+  id: '/family_/dashboard',
+  path: '/family/dashboard',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FamilyMemoriesMemoryIdRoute = FamilyMemoriesMemoryIdRouteImport.update({
@@ -86,6 +92,7 @@ export interface FileRoutesByFullPath {
   '/patient': typeof PatientRoute
   '/playground': typeof PlaygroundRoute
   '/signup': typeof SignupRoute
+  '/family/dashboard': typeof FamilyDashboardRoute
   '/family/memories/$memoryId': typeof FamilyMemoriesMemoryIdRoute
   '/family/memories/new': typeof FamilyMemoriesNewRoute
   '/patient/memories/$memoryId': typeof PatientMemoriesMemoryIdRoute
@@ -99,6 +106,7 @@ export interface FileRoutesByTo {
   '/patient': typeof PatientRoute
   '/playground': typeof PlaygroundRoute
   '/signup': typeof SignupRoute
+  '/family/dashboard': typeof FamilyDashboardRoute
   '/family/memories/$memoryId': typeof FamilyMemoriesMemoryIdRoute
   '/family/memories/new': typeof FamilyMemoriesNewRoute
   '/patient/memories/$memoryId': typeof PatientMemoriesMemoryIdRoute
@@ -113,6 +121,7 @@ export interface FileRoutesById {
   '/patient': typeof PatientRoute
   '/playground': typeof PlaygroundRoute
   '/signup': typeof SignupRoute
+  '/family_/dashboard': typeof FamilyDashboardRoute
   '/family_/memories/$memoryId': typeof FamilyMemoriesMemoryIdRoute
   '/family_/memories/new': typeof FamilyMemoriesNewRoute
   '/patient_/memories/$memoryId': typeof PatientMemoriesMemoryIdRoute
@@ -128,6 +137,7 @@ export interface FileRouteTypes {
     | '/patient'
     | '/playground'
     | '/signup'
+    | '/family/dashboard'
     | '/family/memories/$memoryId'
     | '/family/memories/new'
     | '/patient/memories/$memoryId'
@@ -141,6 +151,7 @@ export interface FileRouteTypes {
     | '/patient'
     | '/playground'
     | '/signup'
+    | '/family/dashboard'
     | '/family/memories/$memoryId'
     | '/family/memories/new'
     | '/patient/memories/$memoryId'
@@ -154,6 +165,7 @@ export interface FileRouteTypes {
     | '/patient'
     | '/playground'
     | '/signup'
+    | '/family_/dashboard'
     | '/family_/memories/$memoryId'
     | '/family_/memories/new'
     | '/patient_/memories/$memoryId'
@@ -168,6 +180,7 @@ export interface RootRouteChildren {
   PatientRoute: typeof PatientRoute
   PlaygroundRoute: typeof PlaygroundRoute
   SignupRoute: typeof SignupRoute
+  FamilyDashboardRoute: typeof FamilyDashboardRoute
   FamilyMemoriesMemoryIdRoute: typeof FamilyMemoriesMemoryIdRoute
   FamilyMemoriesNewRoute: typeof FamilyMemoriesNewRoute
   PatientMemoriesMemoryIdRoute: typeof PatientMemoriesMemoryIdRoute
@@ -219,6 +232,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SignupRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/family_/dashboard': {
+      id: '/family_/dashboard'
+      path: '/family/dashboard'
+      fullPath: '/family/dashboard'
+      preLoaderRoute: typeof FamilyDashboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/family_/memories/$memoryId': {
       id: '/family_/memories/$memoryId'
       path: '/family/memories/$memoryId'
@@ -264,6 +284,7 @@ const rootRouteChildren: RootRouteChildren = {
   PatientRoute: PatientRoute,
   PlaygroundRoute: PlaygroundRoute,
   SignupRoute: SignupRoute,
+  FamilyDashboardRoute: FamilyDashboardRoute,
   FamilyMemoriesMemoryIdRoute: FamilyMemoriesMemoryIdRoute,
   FamilyMemoriesNewRoute: FamilyMemoriesNewRoute,
   PatientMemoriesMemoryIdRoute: PatientMemoriesMemoryIdRoute,

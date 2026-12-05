@@ -5,7 +5,7 @@ import pytest
 from conftest import sign_in
 from test_voice_profiles import create_voice
 
-from vca import storage
+from vca import db, storage
 from vca.worker import run_until_empty
 
 
@@ -167,6 +167,26 @@ def test_family_member_creates_generates_previews_and_publishes_a_memory(client,
     late = {"question_id": questions[0]["id"], "option_id": right[questions[0]["id"]], "response_ms": 900}
     assert client.post(f"/sessions/{redo['id']}/answers", json=late, headers=patient).status_code == 409
 
+    # A session left in progress for over an hour reads as abandoned; a recent one stays in progress.
+    stale = client.post(f"/memories/{memory_id}/sessions", headers=patient).json()
+    fresh = client.post(f"/memories/{memory_id}/sessions", headers=patient).json()
+    with db.connection() as conn:
+        conn.execute(
+            "update exercise_sessions set started_at = now() - interval '61 minutes' where id = %s", (stale["id"],)
+        )
+
+    # Dashboard: the family reads every session of the patient with its answers and the memory title.
+    res = client.get(f"/patients/{patient_id}/sessions", headers=headers)
+    assert res.status_code == 200, res.text
+    sessions = {s["id"]: s for s in res.json()}
+    assert (sessions[session["id"]]["status"], sessions[session["id"]]["score"]) == ("completed", 4)
+    assert sessions[session["id"]]["memory_title"] == "Vacances à Biarritz"
+    answers = sessions[session["id"]]["answers"]
+    assert sorted(a["response_ms"] for a in answers) == [1200, 1201, 1202, 1203, 1204]
+    assert [a["correct"] for a in answers].count(True) == 4
+    assert [sessions[s["id"]]["status"] for s in (redo, stale, fresh)] == ["abandoned", "abandoned", "in_progress"]
+    assert client.get(f"/patients/{patient_id}/sessions", headers=patient).status_code == 403
+
 
 def test_a_memory_needs_one_to_five_photos_and_a_recording(client, family, photo, recording):
     for photos in (0, 6):
@@ -193,6 +213,7 @@ def test_only_family_members_of_the_patient_can_create_or_read_a_memory(client, 
     assert res.status_code == 403
     memory_id = create_memory(client, family).json()["memory"]["id"]
     assert client.get(f"/memories/{memory_id}/generation", headers=carol).status_code == 403
+    assert client.get(f"/patients/{patient_id}/sessions", headers=carol).status_code == 403
 
     # Carol's voice cannot narrate a memory of a patient she is not linked to.
     carol_voice = create_voice(client, carol, recording).json()["id"]

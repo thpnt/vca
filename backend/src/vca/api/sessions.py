@@ -116,3 +116,36 @@ def quit_session(session_id: UUID, user_id: UserId) -> Session:
             "update exercise_sessions set status = 'abandoned', finished_at = now() where id = %s returning *",
             (session_id,),
         ).fetchone()
+
+
+class DashboardAnswer(BaseModel):
+    question_id: str
+    correct: bool
+    response_ms: int
+    answered_at: datetime
+
+
+class DashboardSession(Session):
+    memory_id: UUID
+    memory_title: str
+    answers: list[DashboardAnswer]
+
+
+@router.get("/patients/{patient_id}/sessions")
+def dashboard(patient_id: UUID, user_id: UserId) -> list[DashboardSession]:
+    """Every session of the patient, oldest first, with its answers; the family computes the aggregates."""
+    with db.connection() as conn:
+        require_member(conn, user_id, patient_id, "family")
+        return conn.execute(
+            """select s.id, s.exercise_id, s.patient_id, s.started_at, s.finished_at, s.score, s.question_count,
+                      case when s.status = 'in_progress' and s.started_at < now() - interval '1 hour'
+                           then 'abandoned' else s.status end as status,
+                      m.id as memory_id, m.title as memory_title,
+                      coalesce((select json_agg(json_build_object('question_id', a.question_id, 'correct', a.correct,
+                                  'response_ms', a.response_ms, 'answered_at', a.answered_at) order by a.answered_at)
+                                from exercise_answers a where a.session_id = s.id), '[]') as answers
+               from exercise_sessions s join exercises e on e.id = s.exercise_id
+               join memories m on m.id = e.memory_id
+               where s.patient_id = %s order by s.started_at""",
+            (patient_id,),
+        ).fetchall()
