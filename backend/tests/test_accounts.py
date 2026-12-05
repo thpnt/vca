@@ -1,4 +1,12 @@
+from contextlib import nullcontext
+from unittest.mock import Mock
+from uuid import uuid4
+
 from conftest import sign_in
+
+from vca import db
+from vca.api.auth import current_user_id
+from vca.api.main import app
 
 
 def test_family_creates_patient_account_and_links_another_family_member(client, signup, emails):
@@ -59,3 +67,15 @@ def test_requests_on_a_patient_the_user_is_not_linked_to_are_refused(client, sig
     )
     assert res.status_code == 403
     assert client.get("/me").status_code == 401
+
+
+def test_me_rejects_a_session_without_a_profile(client, monkeypatch):
+    conn = Mock()
+    conn.execute.return_value.fetchone.return_value = None
+    monkeypatch.setattr(db, "connection", lambda: nullcontext(conn))
+    monkeypatch.setitem(app.dependency_overrides, current_user_id, uuid4)
+
+    response = client.get("/me")
+
+    assert response.status_code == 401
+    assert response.json() == {"detail": "Session invalide. Veuillez vous reconnecter."}

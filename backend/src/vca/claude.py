@@ -67,13 +67,14 @@ async def write_script(photos: list[bytes], description: str, prompt: str, cfg: 
 async def write_exercise(
     photos: list[bytes], script: str, prompt: str, question_count: int, cfg: dict
 ) -> tuple[Exercise, str | None]:
+    max_questions = min(question_count, 3)
     if settings.claude_mode == "mock":
         exercise = Exercise.model_validate_json(await mock.fixture("exercise.json"))
-        return Exercise(questions=exercise.questions[:question_count]), None
-    text = f"Script narratif :\n\n{script}\n\nNombre de questions : {question_count}"
+        return Exercise(questions=exercise.questions[:max_questions]), None
+    text = f"Script narratif :\n\n{script}\n\nNombre maximal de questions : {max_questions}"
     exercise, request_id = await _ask(photos, text, prompt, cfg, Exercise)
-    if len(exercise.questions) != question_count:
-        raise ClaudeOutputError(f"expected {question_count} questions, got {len(exercise.questions)}")
+    if len(exercise.questions) > max_questions:
+        raise ClaudeOutputError(f"expected at most {max_questions} questions, got {len(exercise.questions)}")
     return exercise, request_id
 
 

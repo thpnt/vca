@@ -29,7 +29,7 @@ cd backend && uv run vca-seed [MEDIA_DIR]                # demo data (re-runnabl
 ```
 
 The demo seed creates fictional data only: a family account and a patient account (credentials printed at the end), a
-voice profile, 3 published memories and about 4 weeks of exercise sessions. Media come from the mock fixtures, or from
+voice profile, 3 published memories and about 4 weeks of exercise sessions. Each memory has a fictional family photo, description, narrated film and matching exercise. Media come from the bundled demo, or from
 `MEDIA_DIR` (results of a live generation): one folder per memory, `1/`, `2/`, `3/`, each with `photo.jpg`, `film.mp4`
 and `exercise.json`.
 

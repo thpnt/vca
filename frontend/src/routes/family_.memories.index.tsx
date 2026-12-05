@@ -44,6 +44,7 @@ function Library({ patientId, name }: { patientId: string; name: string }) {
             >
               <img src={m.cover_url} alt="" className="aspect-[3/2] w-full rounded-hc-photo object-cover" />
               <span className={cn(display, 'mt-3 block text-hc-step')}>{m.title}</span>
+              {m.description && <p className="mt-2 text-hc-body">{m.description}</p>}
               <span className="mt-1 block text-hc-meta text-hc-muted">
                 {MEMORY_STATUS_LABELS[m.status]}
                 {m.status === 'published' && m.session_count > 0 && ` · ouvert ${m.session_count} fois`}

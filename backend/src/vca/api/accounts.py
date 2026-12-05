@@ -87,6 +87,8 @@ def signup(body: SignupIn) -> None:
 def me(user_id: UserId) -> Me:
     with db.connection() as conn:
         profile = conn.execute("select id, email, display_name from profiles where id = %s", (user_id,)).fetchone()
+        if profile is None:
+            raise HTTPException(401, "Session invalide. Veuillez vous reconnecter.")
         patients = conn.execute(
             """select p.id, p.display_name, m.role from patient_members m
                join patients p on p.id = m.patient_id

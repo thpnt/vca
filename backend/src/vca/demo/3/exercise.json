@@ -1,0 +1,49 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "prompt": "Que cueillaient Jeanne et Claire ?",
+      "answer_id": "b",
+      "options": [
+        {
+          "id": "a",
+          "text": "Des cerises"
+        },
+        {
+          "id": "b",
+          "text": "Des tomates"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "prompt": "Dans quoi Claire mettait-elle la récolte ?",
+      "answer_id": "a",
+      "options": [
+        {
+          "id": "a",
+          "text": "Un panier en osier"
+        },
+        {
+          "id": "b",
+          "text": "Un seau en métal"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "prompt": "Où poussaient les premières tomates mûres ?",
+      "answer_id": "b",
+      "options": [
+        {
+          "id": "a",
+          "text": "Près du portail"
+        },
+        {
+          "id": "b",
+          "text": "Contre le mur de briques"
+        }
+      ]
+    }
+  ]
+}

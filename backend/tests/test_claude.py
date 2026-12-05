@@ -53,12 +53,20 @@ def test_script_request_and_answer(fake):
     assert image["source"]["media_type"] == "image/jpeg" and "La plage" in text["text"]
 
 
-def test_exercise_with_wrong_question_count_fails(fake):
-    _, reply = fake
-    reply.parsed_output = _exercise(3)
+@pytest.mark.parametrize("count", [1, 2, 3])
+def test_exercise_accepts_up_to_the_maximum_question_count(fake, count):
+    sent, reply = fake
+    reply.parsed_output = _exercise(count)
     assert asyncio.run(claude.write_exercise([JPEG], "s", "p", 3, CFG))[0] == reply.parsed_output
+    assert sent["output_format"] is Exercise
+    assert "Nombre maximal de questions : 3" in sent["messages"][0]["content"][-1]["text"]
+
+
+def test_exercise_above_the_maximum_question_count_fails(fake):
+    _, reply = fake
+    reply.parsed_output = _exercise(4)
     with pytest.raises(RuntimeError, match="3 tentatives"):  # ClaudeOutputError is retried, then gives up
-        asyncio.run(claude.write_exercise([JPEG], "s", "p", 5, CFG))
+        asyncio.run(claude.write_exercise([JPEG], "s", "p", 3, CFG))
 
 
 def test_refusal_or_truncation_fails(fake):

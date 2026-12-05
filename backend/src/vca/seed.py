@@ -4,12 +4,11 @@ The demo data is everything owned by the DEMO_* accounts: they are deleted (with
 sessions and Storage files) and recreated. Nothing else is touched.
 
 MEDIA_DIR (optional) holds the results of a one-time live generation, one folder per memory (`1/`, `2/`, `3/`),
-each with `photo.jpg`, `film.mp4` and `exercise.json`. Without it, the mock fixtures are used.
+each with `photo.jpg`, `film.mp4` and `exercise.json`. Without it, the illustrated family demo is used.
 """
 
 import json
 import random
-import subprocess
 import sys
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -19,14 +18,13 @@ from psycopg.types.json import Jsonb
 from vca import db, storage
 from vca.api.accounts import _create_auth_user
 from vca.exercise import Exercise, grade
-from vca.mock import FIXTURES
 from vca.settings import settings
 from vca.supabase_admin import admin
 
 DEMO_FAMILY = "demo-proche@vca-demo.dev"
 DEMO_PATIENT = "demo-patient@vca-demo.dev"
 DEMO_PASSWORD = "demo-vca-2026"  # fictional, demo accounts only
-TITLES = ["Vacances à Biarritz", "Le mariage de Paul et Hélène", "Le jardin de la rue des Lilas"]
+DEMO_DIR = Path(__file__).with_name("demo")
 
 
 def _clear() -> None:
@@ -47,26 +45,6 @@ def _clear() -> None:
         # Memories cascade with the patient; voice profiles cascade with the profile.
     for user_id in ids:
         admin().auth.admin.delete_user(str(user_id))
-
-
-def _media(media_dir: Path | None, n: int) -> tuple[bytes, bytes, dict]:
-    """(photo jpeg, film mp4, exercise) of the n-th memory (1-based)."""
-    if media_dir:
-        folder = media_dir / str(n)
-        return (
-            (folder / "photo.jpg").read_bytes(),
-            (folder / "film.mp4").read_bytes(),
-            json.loads((folder / "exercise.json").read_text()),
-        )
-    film = (FIXTURES / "clip.mp4").read_bytes()
-    # The cover is a frame of the mock clip, so no extra fixture is needed.
-    photo = subprocess.run(
-        ["ffmpeg", "-hide_banner", "-loglevel", "error", "-i", "pipe:0", "-frames:v", "1", "-f", "mjpeg", "pipe:1"],
-        input=film,
-        capture_output=True,
-        check=True,
-    ).stdout
-    return photo, film, json.loads((FIXTURES / "exercise.json").read_text())
 
 
 def _sessions(conn, patient_id, exercises: list[tuple]) -> int:
@@ -134,17 +112,28 @@ def seed(media_dir: Path | None) -> None:
                returning id""",
             (family_id, settings.elevenlabs_mock_voice_id),
         ).fetchone()["id"]
-        script = (FIXTURES / "script.txt").read_text().strip()
         exercises = []
-        for n, title in enumerate(TITLES, start=1):
-            photo, film, content = _media(media_dir, n)
-            exercise = Exercise.model_validate(content)
-            created = datetime.now(UTC) - timedelta(days=35 - n)
+        for folder in sorted(DEMO_DIR.iterdir()):
+            story = json.loads((folder / "memory.json").read_text())
+            media = media_dir / folder.name if media_dir else folder
+            photo = (media / "photo.jpg").read_bytes()
+            film = (media / "film.mp4").read_bytes()
+            exercise = Exercise.model_validate_json((media / "exercise.json").read_bytes())
+            created = datetime.now(UTC) - timedelta(days=35 - int(folder.name))
             memory_id = conn.execute(
-                """insert into memories (patient_id, author_id, voice_profile_id, title, status, script,
+                """insert into memories (patient_id, author_id, voice_profile_id, title, description, status, script,
                                          published_at, created_at)
-                   values (%s, %s, %s, %s, 'published', %s, %s, %s) returning id""",
-                (patient_id, family_id, voice_id, title, script, created, created),
+                   values (%s, %s, %s, %s, %s, 'published', %s, %s, %s) returning id""",
+                (
+                    patient_id,
+                    family_id,
+                    voice_id,
+                    story["title"],
+                    story["description"],
+                    story["script"],
+                    created,
+                    created,
+                ),
             ).fetchone()["id"]
             for kind, path, data, ctype in [
                 ("photo", storage.memory_source(memory_id, "photo-0"), photo, "image/jpeg"),
@@ -161,7 +150,7 @@ def seed(media_dir: Path | None) -> None:
             ).fetchone()["id"]
             exercises.append((exercise_id, exercise))
         sessions = _sessions(conn, patient_id, exercises)
-    print(f"Démo prête : {len(TITLES)} souvenirs publiés, {sessions} sessions sur 4 semaines.")
+    print(f"Démo prête : {len(exercises)} souvenirs publiés, {sessions} sessions sur 4 semaines.")
     print(f"  Proche  : {DEMO_FAMILY} / {DEMO_PASSWORD}")
     print(f"  Patient : {DEMO_PATIENT} / {DEMO_PASSWORD}")
 
