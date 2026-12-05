@@ -226,3 +226,6 @@ __marimo__/
 node_modules/
 !frontend/src/lib/
 .playwright-cli/
+
+# Supabase CLI link state
+supabase/.temp/
