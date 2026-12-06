@@ -216,7 +216,7 @@ function VoiceMessage({ url }: { url: string }) {
 
 function NextMemory({ memories }: { memories?: LibraryMemory[] }) {
   const scheduled = memories
-    ?.filter((m) => m.scheduled_for && Date.parse(m.scheduled_for) > Date.now())
+    ?.filter((m) => m.upcoming)
     .sort((a, b) => Date.parse(a.scheduled_for!) - Date.parse(b.scheduled_for!))[0]
   const next = scheduled ?? memories?.find((m) => m.status === 'ready') ?? memories?.find((m) => m.status !== 'published')
   if (!next)

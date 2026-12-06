@@ -68,7 +68,7 @@ function Library({ patientId, name }: { patientId: string; name: string }) {
             (m) =>
               filter === 'Tous' ||
               (filter === 'Regardés' && m.session_count > 0) ||
-              (filter === 'Programmés' && !!m.scheduled_for && Date.parse(m.scheduled_for) > Date.now()) ||
+              (filter === 'Programmés' && m.upcoming) ||
               (filter === 'Prêts' && m.status === 'ready') ||
               (filter === 'Brouillons' && m.status === 'draft'),
           )
@@ -99,7 +99,7 @@ function MemoryCard({ memory: m, patientId, name }: { memory: LibraryMemory; pat
         <h4>{m.title}</h4>
         <small>Raconté par {m.narrator_name}</small>
         <span className="mt-1 block text-hc-meta text-hc-muted">
-          {m.scheduled_for && Date.parse(m.scheduled_for) > Date.now()
+          {m.upcoming && m.scheduled_for
             ? 'Programmé ' + new Date(m.scheduled_for).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })
             : MEMORY_STATUS_LABELS[m.status]}
           {m.status === 'published' && m.session_count > 0 && ` · ouvert ${m.session_count} fois`}

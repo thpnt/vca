@@ -34,6 +34,7 @@ export type Question = {
 
 /** A library entry, with its first photo (signed URL, 1 h). */
 export type LibraryMemory = Memory & {
+  upcoming: boolean
   cover_url: string
   author_name: string
   narrator_name: string

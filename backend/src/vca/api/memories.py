@@ -42,6 +42,7 @@ class Memory(BaseModel):
 
 
 class LibraryMemory(Memory):
+    upcoming: bool
     cover_url: str  # the first photo, signed, valid 1 h
     author_name: str
     narrator_name: str
@@ -157,6 +158,7 @@ def list_memories(patient_id: UUID, user_id: UserId) -> list[LibraryMemory]:
         role = require_member(conn, user_id, patient_id)
         rows = conn.execute(
             """select m.*, a.path as cover_path, au.display_name as author_name, np.display_name as narrator_name,
+                      coalesce(m.scheduled_for > now(), false) as upcoming,
                       (select count(*) from exercise_sessions s join exercises e on e.id = s.exercise_id
                        where e.memory_id = m.id)::int as session_count
                from memories m
