@@ -1,0 +1,52 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "prompt": "Qui jardine avec toi ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Inès"
+        },
+        {
+          "id": "b",
+          "text": "Léa"
+        }
+      ],
+      "answer_id": "b",
+      "category": "person"
+    },
+    {
+      "id": "q2",
+      "prompt": "Où êtes-vous toutes les deux ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Dans le potager"
+        },
+        {
+          "id": "b",
+          "text": "Au bord de la mer"
+        }
+      ],
+      "answer_id": "a",
+      "category": "place"
+    },
+    {
+      "id": "q3",
+      "prompt": "Quand Léa venait-elle jardiner ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Pendant les vacances d’hiver"
+        },
+        {
+          "id": "b",
+          "text": "Pendant les grandes vacances d’été"
+        }
+      ],
+      "answer_id": "b",
+      "category": "date"
+    }
+  ]
+}

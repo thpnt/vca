@@ -6,8 +6,18 @@ import { supabase } from '@/lib/supabase'
 export type Role = 'family' | 'patient'
 export type PatientRole = { id: string; display_name: string; role: Role }
 export type Me = { profile: { id: string; email: string; display_name: string }; patients: PatientRole[] }
-export type Member = { profile_id: string; email: string; display_name: string; role: Role }
-export type Patient = { id: string; display_name: string; members: Member[] }
+export type Member = {
+  profile_id: string
+  email: string
+  display_name: string
+  role: Role
+  relationship: string | null
+  nickname: string | null
+  about: string | null
+  traits: string[]
+  portrait_url: string | null
+}
+export type Patient = { id: string; display_name: string; session_rhythm: string | null; members: Member[] }
 
 export const meQuery = queryOptions({ queryKey: ['me'], queryFn: () => api<Me>('/me') })
 

@@ -9,6 +9,7 @@ export type PatientMessage = {
   memory_title: string | null
   kind: 'bisou' | 'voice'
   audio_url: string | null
+  transcript: string | null
   created_at: string
 }
 

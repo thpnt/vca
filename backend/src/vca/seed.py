@@ -1,160 +1,184 @@
-"""Demo seed: `uv run vca-seed [MEDIA_DIR]`. Fictional data only; re-running replaces it.
-
-The demo data is everything owned by the DEMO_* accounts: they are deleted (with their patient, memories,
-sessions and Storage files) and recreated. Nothing else is touched.
-
-MEDIA_DIR (optional) holds the results of a one-time live generation, one folder per memory (`1/`, `2/`, `3/`),
-each with `photo.jpg`, `film.mp4` and `exercise.json`. Without it, the illustrated family demo is used.
-"""
+"""Populate the two authenticated demo accounts. Run with `uv run vca-seed [MEDIA_DIR]`."""
 
 import json
-import random
 import sys
-from datetime import UTC, datetime, timedelta
+from datetime import datetime, time, timedelta
 from pathlib import Path
+from uuid import UUID, uuid4
+from zoneinfo import ZoneInfo
 
 from psycopg.types.json import Jsonb
 
 from vca import db, storage
 from vca.api.accounts import _create_auth_user
-from vca.exercise import Exercise, grade
-from vca.settings import settings
+from vca.exercise import Exercise
+from vca.seed_family import EXTRA_EMAILS, seed_family
+from vca.seed_sessions import seed_sessions
 from vca.supabase_admin import admin
 
 DEMO_FAMILY = "demo-proche@vca-demo.dev"
 DEMO_PATIENT = "demo-patient@vca-demo.dev"
-DEMO_PASSWORD = "demo-vca-2026"  # fictional, demo accounts only
+DEMO_PASSWORD = "demo-vca-2026"
 DEMO_DIR = Path(__file__).with_name("demo")
+PARIS = ZoneInfo("Europe/Paris")
+
+# Author, narrator, state, days before the latest demo session.
+STORIES = {
+    "wimereux": ("Tom", "Tom", "published", 1),
+    "mariage": ("Marc", "Marc", "published", 6),
+    "anniversaire": ("Léa", "Léa", "published", 13),
+    "enfance": ("Tom", "Tom", "published", 38),
+    "naissance": ("Marc", "Tom", "ready", 20),
+    "potager": ("Léa", "Léa", "draft", 2),
+    "mamie-lea": ("Léa", "Léa", "published", 323),
+    "fou-rire": ("Inès", "Inès", "published", 190),
+}
 
 
-def _clear() -> None:
-    with db.connection() as conn:
-        ids = [
-            r["id"]
-            for r in conn.execute(
-                "select id from profiles where email = any(%s)", ([DEMO_FAMILY, DEMO_PATIENT],)
-            ).fetchall()
-        ]
+def _account(conn, email: str, name: str) -> UUID:
+    profile = conn.execute("select id, display_name from profiles where email = %s", (email,)).fetchone()
+    if not profile:
+        return _create_auth_user(email, DEMO_PASSWORD, name)
+    if profile["display_name"] != name:
+        admin().auth.admin.update_user_by_id(str(profile["id"]), {"user_metadata": {"display_name": name}})
+        conn.execute("update profiles set display_name = %s where id = %s", (name, profile["id"]))
+    return profile["id"]
+
+
+def _replace_patient_data(conn, family_id, login_id, obsolete):
+    # The login identifies the fixture patient even if the demo family has created another patient.
+    patient = conn.execute(
+        """select p.id from patients p join patient_members m on m.patient_id = p.id
+           where p.created_by = %s and m.profile_id = %s and m.role = 'patient'""",
+        (family_id, login_id),
+    ).fetchone()
+    if patient:
+        patient_id = patient["id"]
         paths = conn.execute(
-            """select a.path from memory_assets a join memories m on m.id = a.memory_id
-               join patients p on p.id = m.patient_id where p.created_by = any(%s)""",
-            (ids,),
+            """select a.path from memory_assets a join memories m on m.id = a.memory_id where m.patient_id = %s
+               union all select audio_path from patient_messages where patient_id = %s and audio_path is not null""",
+            (patient_id, patient_id),
         ).fetchall()
-        storage.remove([r["path"] for r in paths])
-        conn.execute("delete from patients where created_by = any(%s)", (ids,))
-        # Memories cascade with the patient; voice profiles cascade with the profile.
-    for user_id in ids:
-        admin().auth.admin.delete_user(str(user_id))
+        obsolete.extend(row["path"] for row in paths)
+        conn.execute("delete from patient_messages where patient_id = %s", (patient_id,))
+        conn.execute("delete from memories where patient_id = %s", (patient_id,))
+        conn.execute("delete from patient_members where patient_id = %s", (patient_id,))
+    else:
+        patient_id = conn.execute(
+            "insert into patients (display_name, created_by) values ('Claire Martin', %s) returning id", (family_id,)
+        ).fetchone()["id"]
+    conn.execute(
+        """update patients set display_name = 'Claire Martin',
+                  session_rhythm = '3 fois par semaine, à 16 h. Mardi, jeudi et dimanche.'
+           where id = %s""",
+        (patient_id,),
+    )
+    conn.execute(
+        """delete from voice_profiles v using profiles p
+           where p.id = v.profile_id and p.email = any(%s) and v.mode = 'mock'
+             and v.consent_text in ('Consentement fictif (données de démonstration).',
+                                    'Voix synthétique de démonstration.')
+             and not exists (select 1 from memories m where m.voice_profile_id = v.id)""",
+        ([DEMO_FAMILY, *EXTRA_EMAILS],),
+    )
+    return patient_id
 
 
-def _sessions(conn, patient_id, exercises: list[tuple]) -> int:
-    """About 4 weeks of sessions, a few per week, mostly completed, with scores and speed improving slowly."""
-    rng = random.Random(42)  # same history on every run
-    afternoon = datetime.now(UTC).replace(hour=14, minute=0, second=0, microsecond=0)
-    count = 0
-    for day in range(28, 0, -1):
-        if rng.random() > 0.7:
-            continue
-        exercise_id, exercise = rng.choice(exercises)
-        progress = (28 - day) / 28
-        started = afternoon - timedelta(days=day) + timedelta(minutes=rng.randint(-180, 180))
-        questions = exercise.questions
-        abandoned = rng.random() < 0.2
-        answered = questions[: rng.randint(1, len(questions) - 1)] if abandoned else questions
-        at, answers = started, {}
-        rows = []
-        for q in answered:
-            response_ms = int(rng.uniform(4000, 14000) * (1 - 0.4 * progress))
-            right = rng.random() < 0.45 + 0.4 * progress
-            option = q.answer_id if right else next(o.id for o in q.options if o.id != q.answer_id)
-            at += timedelta(milliseconds=response_ms)
-            answers[q.id] = option
-            rows.append((q.id, option, right, response_ms, at))
-        finished = at + timedelta(seconds=rng.randint(5, 40))
-        session_id = conn.execute(
-            """insert into exercise_sessions (exercise_id, patient_id, status, started_at, finished_at, score,
-                                              question_count)
-               values (%s, %s, %s, %s, %s, %s, %s) returning id""",
+def _populate(conn, media_dir, now, uploaded, obsolete):
+    family_id = _account(conn, DEMO_FAMILY, "Léa Martin")
+    login_id = _account(conn, DEMO_PATIENT, "Claire Martin")
+    patient_id = _replace_patient_data(conn, family_id, login_id, obsolete)
+    friday = now.date() - timedelta(days=(now.weekday() - 4) % 7)
+    if now < datetime.combine(friday, time(16, 8), PARIS):
+        friday -= timedelta(weeks=1)
+    sunday = datetime.combine(friday + timedelta(days=2), time(16), PARIS)
+    if sunday <= now:
+        sunday += timedelta(weeks=1)
+    members, voices = seed_family(
+        conn, patient_id, family_id, login_id, datetime.combine(friday - timedelta(days=2), time(12), PARIS)
+    )
+
+    def upload(path, data, content_type):
+        uploaded.append(path)
+        storage.upload(path, data, content_type)
+
+    exercises = {}
+    memory_ids = {}
+    for slug, (author, narrator, status, days_ago) in STORIES.items():
+        folder = DEMO_DIR / slug
+        media = media_dir / slug if media_dir else folder
+        story = json.loads((folder / "memory.json").read_text())
+        created = datetime.combine(friday - timedelta(days=days_ago), time(10), PARIS)
+        published = (sunday if slug == "wimereux" else created) if status == "published" else None
+        memory_id = conn.execute(
+            """insert into memories (patient_id, author_id, voice_profile_id, title, description, status, script,
+                                     published_at, scheduled_for, created_at)
+               values (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s) returning id""",
             (
-                exercise_id,
                 patient_id,
-                "abandoned" if abandoned else "completed",
-                started,
-                finished,
-                None if abandoned else grade(exercise, answers),
-                len(questions),
+                members[author],
+                voices[narrator],
+                story["title"],
+                story["description"],
+                status,
+                story["script"],
+                published,
+                sunday if slug == "wimereux" else None,
+                created,
             ),
         ).fetchone()["id"]
-        conn.cursor().executemany(
-            """insert into exercise_answers (session_id, question_id, option_id, correct, response_ms, answered_at)
-               values (%s, %s, %s, %s, %s, %s)""",
-            [(session_id, *r) for r in rows],
-        )
-        count += 1
+        memory_ids[slug] = memory_id
+        assets = [("photo", storage.memory_source(memory_id, "photo-0"), "photo.jpg", "image/jpeg")]
+        if status != "draft":
+            assets.append(("film", storage.memory_generated(memory_id, "film.mp4"), "film.mp4", "video/mp4"))
+        for kind, path, filename, content_type in assets:
+            upload(path, (media / filename).read_bytes(), content_type)
+            conn.execute(
+                "insert into memory_assets (memory_id, kind, path, content_type) values (%s, %s, %s, %s)",
+                (memory_id, kind, path, content_type),
+            )
+        if status == "draft":
+            continue
+        exercise = Exercise.model_validate_json((media / "exercise.json").read_bytes())
+        exercise_id = conn.execute(
+            "insert into exercises (memory_id, version, content) values (%s, 1, %s) returning id",
+            (memory_id, Jsonb(exercise.model_dump())),
+        ).fetchone()["id"]
+        exercises[slug] = (exercise_id, exercise)
+
+    count = seed_sessions(conn, patient_id, exercises, friday)
+    path = storage.patient_message(patient_id, f"{uuid4()}.mp3")
+    upload(path, (DEMO_DIR / "reply.mp3").read_bytes(), "audio/mpeg")
+    conn.execute(
+        """insert into patient_messages (patient_id, memory_id, kind, audio_path, transcript, created_at)
+           values (%s, %s, 'voice', %s, %s, %s)""",
+        (
+            patient_id,
+            memory_ids["anniversaire"],
+            path,
+            "On a tellement ri ce soir-là. Bisous ma Léa.",
+            datetime.combine(friday, time(16, 5), PARIS),
+        ),
+    )
     return count
 
 
 def seed(media_dir: Path | None) -> None:
-    _clear()
-    family_id = _create_auth_user(DEMO_FAMILY, DEMO_PASSWORD, "Claire Martin")
-    patient_account_id = _create_auth_user(DEMO_PATIENT, DEMO_PASSWORD, "Jeanne Martin")
-    with db.connection() as conn:
-        patient_id = conn.execute(
-            "insert into patients (display_name, created_by) values ('Jeanne Martin', %s) returning id", (family_id,)
-        ).fetchone()["id"]
-        conn.execute(
-            "insert into patient_members (patient_id, profile_id, role) values (%s, %s, 'family'), (%s, %s, 'patient')",
-            (patient_id, family_id, patient_id, patient_account_id),
-        )
-        voice_id = conn.execute(
-            """insert into voice_profiles (profile_id, name, voice_id, consent_text, consented_at, mode)
-               values (%s, 'Voix de Claire', %s, 'Consentement fictif (données de démonstration).', now(), 'mock')
-               returning id""",
-            (family_id, settings.elevenlabs_mock_voice_id),
-        ).fetchone()["id"]
-        exercises = []
-        for folder in sorted(DEMO_DIR.iterdir()):
-            story = json.loads((folder / "memory.json").read_text())
-            media = media_dir / folder.name if media_dir else folder
-            photo = (media / "photo.jpg").read_bytes()
-            film = (media / "film.mp4").read_bytes()
-            exercise = Exercise.model_validate_json((media / "exercise.json").read_bytes())
-            created = datetime.now(UTC) - timedelta(days=35 - int(folder.name))
-            memory_id = conn.execute(
-                """insert into memories (patient_id, author_id, voice_profile_id, title, description, status, script,
-                                         published_at, created_at)
-                   values (%s, %s, %s, %s, %s, 'published', %s, %s, %s) returning id""",
-                (
-                    patient_id,
-                    family_id,
-                    voice_id,
-                    story["title"],
-                    story["description"],
-                    story["script"],
-                    created,
-                    created,
-                ),
-            ).fetchone()["id"]
-            for kind, path, data, ctype in [
-                ("photo", storage.memory_source(memory_id, "photo-0"), photo, "image/jpeg"),
-                ("film", storage.memory_generated(memory_id, "film.mp4"), film, "video/mp4"),
-            ]:
-                storage.upload(path, data, ctype)
-                conn.execute(
-                    "insert into memory_assets (memory_id, kind, path, content_type) values (%s, %s, %s, %s)",
-                    (memory_id, kind, path, ctype),
-                )
-            exercise_id = conn.execute(
-                "insert into exercises (memory_id, version, content) values (%s, 1, %s) returning id",
-                (memory_id, Jsonb(exercise.model_dump())),
-            ).fetchone()["id"]
-            exercises.append((exercise_id, exercise))
-        sessions = _sessions(conn, patient_id, exercises)
-    print(f"Démo prête : {len(exercises)} souvenirs publiés, {sessions} sessions sur 4 semaines.")
-    print(f"  Proche  : {DEMO_FAMILY} / {DEMO_PASSWORD}")
-    print(f"  Patient : {DEMO_PATIENT} / {DEMO_PASSWORD}")
+    uploaded, obsolete = [], []
+    try:
+        with db.connection() as conn:
+            conn.execute("select pg_advisory_xact_lock(hashtext('vca-seed'))")
+            count = _populate(conn, media_dir, datetime.now(PARIS), uploaded, obsolete)
+    except Exception:
+        storage.remove(uploaded)
+        raise
+    storage.remove(obsolete)
+    print(f"Démo prête : {len(STORIES)} souvenirs, {count} séances.\n  Léa : {DEMO_FAMILY}\n  Claire : {DEMO_PATIENT}")
+    print(f"  Mot de passe : {DEMO_PASSWORD}")
 
 
 def main() -> None:
-    seed(Path(sys.argv[1]) if len(sys.argv) > 1 else None)
-    db.pool.close()
+    try:
+        seed(Path(sys.argv[1]) if len(sys.argv) > 1 else None)
+    finally:
+        db.pool.close()

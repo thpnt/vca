@@ -1,0 +1,52 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "prompt": "Qui porte la robe de mariée ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Claire"
+        },
+        {
+          "id": "b",
+          "text": "Selma"
+        }
+      ],
+      "answer_id": "a",
+      "category": "person"
+    },
+    {
+      "id": "q2",
+      "prompt": "D’où sortez-vous tous les deux ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "De la gare"
+        },
+        {
+          "id": "b",
+          "text": "De la petite église"
+        }
+      ],
+      "answer_id": "b",
+      "category": "place"
+    },
+    {
+      "id": "q3",
+      "prompt": "Quand a eu lieu le mariage ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "En juin 1968"
+        },
+        {
+          "id": "b",
+          "text": "En août 1988"
+        }
+      ],
+      "answer_id": "a",
+      "category": "date"
+    }
+  ]
+}

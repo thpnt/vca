@@ -38,11 +38,14 @@ class Memory(BaseModel):
     script: str | None
     published_at: datetime | None
     created_at: datetime
+    scheduled_for: datetime | None
 
 
 class LibraryMemory(Memory):
+    upcoming: bool
     cover_url: str  # the first photo, signed, valid 1 h
     author_name: str
+    narrator_name: str
     session_count: int  # exercise sessions started on it: 0 means the patient has not opened it yet
 
 
@@ -154,13 +157,15 @@ def list_memories(patient_id: UUID, user_id: UserId) -> list[LibraryMemory]:
     with db.connection() as conn:
         role = require_member(conn, user_id, patient_id)
         rows = conn.execute(
-            """select m.*, a.path as cover_path, au.display_name as author_name,
+            """select m.*, a.path as cover_path, au.display_name as author_name, np.display_name as narrator_name,
+                      coalesce(m.scheduled_for > now(), false) as upcoming,
                       (select count(*) from exercise_sessions s join exercises e on e.id = s.exercise_id
                        where e.memory_id = m.id)::int as session_count
                from memories m
                join memory_assets a on a.memory_id = m.id and a.kind = 'photo' and a.position = 0
                join profiles au on au.id = m.author_id
-               where m.patient_id = %s and (%s = 'family' or m.status = 'published')
+               join voice_profiles v on v.id = m.voice_profile_id join profiles np on np.id = v.profile_id
+               where m.patient_id = %s and (%s = 'family' or (m.status = 'published' and m.published_at <= now()))
                order by m.created_at desc""",
             (patient_id, role),
         ).fetchall()
@@ -172,14 +177,15 @@ def get_memory(memory_id: UUID, user_id: UserId) -> MemoryDetail:
     """The family's preview; the patient gets a published memory without its exercise (answers stay hidden)."""
     with db.connection() as conn:
         memory = conn.execute(
-            """select m.*, au.display_name as author_name, np.display_name as narrator_name from memories m
+            """select m.*, au.display_name as author_name, np.display_name as narrator_name,
+                      (m.status = 'published' and m.published_at <= now()) as available from memories m
                join profiles au on au.id = m.author_id
                join voice_profiles v on v.id = m.voice_profile_id join profiles np on np.id = v.profile_id
                where m.id = %s""",
             (memory_id,),
         ).fetchone()
         role = memory and require_member(conn, user_id, memory["patient_id"])
-        if memory is None or (role == "patient" and memory["status"] != "published"):
+        if memory is None or (role == "patient" and not memory["available"]):
             raise HTTPException(404, "Souvenir introuvable")
         film = conn.execute(
             "select path from memory_assets where memory_id = %s and kind = 'film'", (memory_id,)

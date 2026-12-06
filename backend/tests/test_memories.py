@@ -139,6 +139,16 @@ def test_family_member_creates_generates_previews_and_publishes_a_memory(client,
     assert client.post(f"/memories/{memory_id}/publish", headers=headers).status_code == 409
     assert client.post(f"/memories/{memory_id}/publish", headers=patient).status_code == 403
 
+    # A premiere is immediately visible to its family, and unlocks for the patient at publication time.
+    with db.connection() as conn:
+        conn.execute("update memories set published_at = now() + interval '1 day' where id = %s", (memory_id,))
+    assert client.get(f"/patients/{patient_id}/memories", headers=patient).json() == []
+    assert client.get(f"/memories/{memory_id}", headers=headers).status_code == 200
+    assert client.get(f"/memories/{memory_id}", headers=patient).status_code == 404
+    assert client.post(f"/memories/{memory_id}/sessions", headers=patient).status_code == 404
+    with db.connection() as conn:
+        conn.execute("update memories set published_at = now() where id = %s", (memory_id,))
+
     # A published memory never changes: it cannot be generated again.
     res = client.post(f"/memories/{memory_id}/generate", headers=headers)
     assert res.status_code == 409
@@ -203,6 +213,9 @@ def test_family_member_creates_generates_previews_and_publishes_a_memory(client,
     answers = sessions[session["id"]]["answers"]
     assert sorted(a["response_ms"] for a in answers) == [1200, 1201, 1202]
     assert [a["correct"] for a in answers].count(True) == 2
+    questions = {q["id"]: q for q in memory["exercise"]["questions"]}
+    assert all(a["prompt"] == questions[a["question_id"]]["prompt"] for a in answers)
+    assert all(not a["with_hint"] and a["category"] == questions[a["question_id"]].get("category") for a in answers)
     texts = {(q["id"], o["id"]): o["text"] for q in memory["exercise"]["questions"] for o in q["options"]}
     assert all(a["answer_text"] == texts[a["question_id"], right[a["question_id"]]] for a in answers)
     assert [sessions[s["id"]]["status"] for s in (redo, stale, fresh)] == ["abandoned", "abandoned", "in_progress"]

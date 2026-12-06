@@ -99,7 +99,10 @@ function Questions({ memory, onDone }: { memory: MemoryDetail; onDone: () => voi
         </div>
         {question && (
           <>
-            <h1 aria-live="polite">{question.prompt}</h1>
+            {/* The h1 stays as the live region; the keyed span remounts so each new question replays its entrance. */}
+            <h1 aria-live="polite">
+              <span key={question.id}>{question.prompt}</span>
+            </h1>
             {answered ? (
               <div className="mamie-feedback">
                 <p role="status">{answered.correct ? 'Oui, c’est ça !' : 'C’était : ' + rightText + '.'}</p>
@@ -156,7 +159,7 @@ function End({ memory }: { memory: MemoryDetail }) {
       : `${author} pense à toi.`
 
   return (
-    <div className="mamie-end">
+    <div className="mamie-end" data-sent={send.isSuccess || undefined}>
       <span className="live-monogram">{author[0]}</span>
       <h1 aria-live="polite">{title}</h1>
       {!send.isSuccess && !recordMode && <p>Tu veux lui envoyer un bisou ?</p>}

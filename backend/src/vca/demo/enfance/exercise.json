@@ -1,0 +1,52 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "prompt": "Qui est la petite fille sur la photo ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Mamie Claire"
+        },
+        {
+          "id": "b",
+          "text": "Léa"
+        }
+      ],
+      "answer_id": "a",
+      "category": "person"
+    },
+    {
+      "id": "q2",
+      "prompt": "Où te trouvais-tu ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "À Lille"
+        },
+        {
+          "id": "b",
+          "text": "Sur la plage de Wimereux"
+        }
+      ],
+      "answer_id": "b",
+      "category": "place"
+    },
+    {
+      "id": "q3",
+      "prompt": "À quelle saison la photo a-t-elle été prise ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "En hiver"
+        },
+        {
+          "id": "b",
+          "text": "En été"
+        }
+      ],
+      "answer_id": "b",
+      "category": "date"
+    }
+  ]
+}

@@ -1115,8 +1115,7 @@
 .live-family .mm-orbit [aria-pressed='true'] .member-initial {
   outline: 2px solid var(--action);
 }
-.live-management,
-.live-member-list {
+.live-management {
   display: grid;
   gap: 16px;
   margin-top: 24px;
@@ -1173,6 +1172,9 @@
 .live-family .mm-main header {
   overflow-wrap: anywhere;
 }
+.live-family .mm-main header:has(+ .mm-home) {
+  min-height: 0;
+}
 .live-family .mm-card:has([role='alert']) {
   overflow-wrap: anywhere;
 }
@@ -1184,4 +1186,24 @@
     position: static;
     margin-top: 12px;
   }
+}
+
+.live-family .mm-main header:has(+ .mm-steps) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  min-height: 0;
+  padding-right: 0;
+  margin-bottom: 24px;
+}
+.live-family .mm-main header:has(+ .mm-steps) .mm-actions {
+  position: static;
+  margin: 0;
+  flex-wrap: wrap;
+}
+.live-family .mm-steps {
+  flex-wrap: wrap;
+  gap: 8px;
 }

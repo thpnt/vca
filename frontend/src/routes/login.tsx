@@ -1,10 +1,12 @@
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { Field, FormError, formValues } from '@/components/field'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
+import { focusRing, PageHeader, primaryButton } from '@/components/hippocampe'
 import { useSignIn } from '@/hooks/accounts'
+import { cn } from '@/lib/utils'
 
 export const Route = createFileRoute('/login')({ component: Login })
+
+const inputStyle = cn('h-hc-action rounded-hc-photo border-hc-muted/40 bg-hc-paper px-4 md:text-base', focusRing)
 
 function Login() {
   const signIn = useSignIn()
@@ -12,36 +14,38 @@ function Login() {
 
   return (
     <div className="memoire live-auth">
-      <Card className="mm-card w-full max-w-sm"><img src="/memoire/logo.webp" alt="Hippocampe" width="128" className="mx-auto mb-4"/>
-        <CardHeader>
-          <CardTitle>Connexion</CardTitle>
-          <CardDescription>Accédez à votre espace Hippocampe.</CardDescription>
-        </CardHeader>
+      <section className="w-full max-w-md px-2 sm:px-0">
+        <img src="/memoire/logo.webp" alt="Hippocampe" width="128" className="mb-6 mix-blend-multiply" />
+        <PageHeader title="Connexion" />
         <form
+          className="mm-card mt-5 grid gap-5"
+          aria-label="Connexion"
           onSubmit={(e) => {
             e.preventDefault()
             const v = formValues(e)
             signIn.mutate({ email: v.email, password: v.password }, { onSuccess: () => navigate({ to: '/' }) })
           }}
         >
-          <CardContent className="grid gap-4">
-            <Field id="email" label="Email" type="email" autoComplete="email" />
-            <Field id="password" label="Mot de passe" type="password" autoComplete="current-password" />
-            <FormError error={signIn.error} />
-          </CardContent>
-          <CardFooter className="mt-6 flex flex-col gap-3">
-            <Button type="submit" className="mm-action w-full" disabled={signIn.isPending}>
-              Se connecter
-            </Button>
-            <p className="text-sm text-muted-foreground">
-              Pas encore de compte ?{' '}
-              <Link to="/signup" className="underline underline-offset-4">
-                Créer un compte
-              </Link>
-            </p>
-          </CardFooter>
+          <Field id="email" label="Email" type="email" autoComplete="email" className={inputStyle} />
+          <Field
+            id="password"
+            label="Mot de passe"
+            type="password"
+            autoComplete="current-password"
+            className={inputStyle}
+          />
+          <FormError error={signIn.error} />
+          <button type="submit" className={primaryButton} disabled={signIn.isPending}>
+            {signIn.isPending ? 'Connexion en cours…' : 'Se connecter'}
+          </button>
         </form>
-      </Card>
+        <p className="mt-5 text-center text-hc-muted">
+          Pas encore de compte ?{' '}
+          <Link to="/signup" className={cn('font-medium text-hc-ink underline underline-offset-4', focusRing)}>
+            Créer un compte
+          </Link>
+        </p>
+      </section>
     </div>
   )
 }

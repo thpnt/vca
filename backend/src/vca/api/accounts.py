@@ -35,11 +35,17 @@ class Member(BaseModel):
     email: str
     display_name: str
     role: str
+    relationship: str | None
+    nickname: str | None
+    about: str | None
+    traits: list[str]
+    portrait_url: str | None
 
 
 class Patient(BaseModel):
     id: UUID
     display_name: str
+    session_rhythm: str | None
     members: list[Member]
 
 
@@ -154,11 +160,14 @@ def add_family_member(patient_id: UUID, body: MemberIn, user_id: UserId) -> Pati
 
 
 def _patient(conn, patient_id: UUID) -> Patient:
-    patient = conn.execute("select id, display_name from patients where id = %s", (patient_id,)).fetchone()
+    patient = conn.execute(
+        "select id, display_name, session_rhythm from patients where id = %s", (patient_id,)
+    ).fetchone()
     members = conn.execute(
-        """select m.profile_id, p.email, p.display_name, m.role from patient_members m
+        """select m.profile_id, p.email, p.display_name, m.role, m.relationship, m.nickname, m.about, m.traits,
+                  m.portrait_url from patient_members m
            join profiles p on p.id = m.profile_id
-           where m.patient_id = %s order by m.created_at""",
+           where m.patient_id = %s order by m.created_at, p.display_name""",
         (patient_id,),
     ).fetchall()
     return Patient(**patient, members=members)

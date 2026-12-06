@@ -5,7 +5,7 @@ import { display, FamilyShell, glass, NoPatientYet, PageHeader, secondaryButton 
 import { type ChartConfig, ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { useDashboard } from '@/hooks/dashboard'
-import { aggregate, type Dashboard, type DashboardSession } from '@/lib/dashboard'
+import { aggregate, questionCategories, weekStart, type Dashboard, type DashboardSession } from '@/lib/dashboard'
 import { requireSpace } from '@/lib/guards'
 import { cn } from '@/lib/utils'
 
@@ -20,7 +20,8 @@ const STATUS_LABELS: Record<DashboardSession['status'], string> = {
   in_progress: 'En cours',
 }
 
-const day = (iso: unknown) => new Date(String(iso)).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })
+const day = (iso: unknown) =>
+  new Date(typeof iso === 'number' ? iso : String(iso)).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })
 
 function duration(ms: number | null) {
   if (ms === null) return '—'
@@ -58,8 +59,9 @@ function DashboardContent({ patientId }: { patientId: string }) {
   const [weeks, setWeeks] = useState(8)
   if (error) return <p role="alert">{error.message}</p>
   if (!data) return <p>Chargement…</p>
-  const since = new Date()
-  since.setDate(since.getDate() - 7 * weeks)
+  if (!data.history.length) return <article className="mm-card">Aucune séance enregistrée.</article>
+  const since = weekStart(new Date(data.history[0].started_at))
+  since.setDate(since.getDate() - 7 * (weeks - 1))
   const period = aggregate(data.history.filter((s) => new Date(s.started_at) >= since))
   const last = period.history[0]
   return (
@@ -76,34 +78,32 @@ function DashboardContent({ patientId }: { patientId: string }) {
           </button>
         ))}
       </div>
-      {last ? (
-        <>
-          <div className="mm-tracking">
-            <ScoreChart data={period} />
-            <article className="mm-card">
-              <h4>Séance du {day(last.started_at)}</h4>
-              <small>{last.memory_title}</small>
-              {last.answers.map((a) => (
-                <div className="mm-result" key={a.question_id}>
-                  {a.answer_text}
-                  <span className="mm-chip">{a.correct ? 'Trouvée' : 'Pas ce jour-là'}</span>
-                </div>
-              ))}
-            </article>
-          </div>
-          <details className="live-management">
-            <summary>Historique et autres indicateurs</summary>
-            <div className="grid gap-6 md:grid-cols-2">
-              <ResponseTimeChart data={period} />
-              <PerWeekChart data={period} />
-              <CompletionChart data={period} />
+      <div className="mm-tracking">
+        {period.recognition.length ? <RecognitionChart data={period} /> : <ScoreChart data={period} />}
+        <article className="mm-card">
+          <h4>Séance du {day(last.started_at)}</h4>
+          <small>
+            {last.memory_title}
+            {last.duration_ms !== null && ` · ${duration(last.duration_ms)}`}
+          </small>
+          {last.answers.map((a) => (
+            <div className="mm-result" key={a.question_id}>
+              {a.prompt}
+              <span className="mm-chip">{a.correct ? (a.with_hint ? 'Avec un indice' : 'Seule') : 'Pas aujourd’hui'}</span>
             </div>
-            <HistoryCard data={period} />
-          </details>
-        </>
-      ) : (
-        <article className="mm-card">Aucune séance sur cette période.</article>
-      )}
+          ))}
+        </article>
+      </div>
+      <details className="live-management">
+        <summary>Historique et autres indicateurs</summary>
+        <div className="grid gap-6 md:grid-cols-2">
+          {period.recognition.length > 0 && <ScoreChart data={period} />}
+          <ResponseTimeChart data={period} />
+          <PerWeekChart data={period} />
+          <CompletionChart data={period} />
+        </div>
+        <HistoryCard data={period} />
+      </details>
       <p className="mt-4 text-hc-meta text-hc-muted">
         Ces repères aident la famille. Ils ne remplacent pas l’avis d’un médecin.
       </p>
@@ -118,6 +118,54 @@ function ChartCard({ title, description, children }: { title: string; descriptio
       <p className="mt-1 mb-4 text-hc-meta text-hc-muted">{description}</p>
       {children}
     </section>
+  )
+}
+
+const recognitionConfig = {
+  person: { label: 'Personnes', color: 'var(--series-0)' },
+  place: { label: 'Lieux', color: 'var(--series-1)' },
+  date: { label: 'Dates', color: 'var(--series-2)' },
+} satisfies ChartConfig
+
+function RecognitionChart({ data }: { data: Dashboard }) {
+  const latest = data.recognition.at(-1)!
+  return (
+    <ChartCard
+      title="Questions reconnues, par type"
+      description={`Part des réponses trouvées depuis le début de la période, jusqu’à la séance du ${day(data.history[0].started_at)}.`}
+    >
+      <div className="mm-legend">
+        {questionCategories.map((category) => (
+          <span key={category} style={{ '--series': recognitionConfig[category].color } as React.CSSProperties}>
+            {recognitionConfig[category].label}　{latest[category] === undefined ? '—' : `${latest[category]} %`}
+          </span>
+        ))}
+      </div>
+      <ChartContainer config={recognitionConfig}>
+        <LineChart data={data.recognition} accessibilityLayer>
+          <CartesianGrid vertical={false} />
+          <XAxis
+            dataKey="week"
+            type="number"
+            domain={['dataMin', 'dataMax']}
+            tickFormatter={day}
+            tickLine={false}
+            axisLine={false}
+          />
+          <YAxis domain={[0, 100]} unit=" %" tickLine={false} axisLine={false} width={44} />
+          <ChartTooltip content={<ChartTooltipContent labelFormatter={day} />} />
+          {questionCategories.map((category) => (
+            <Line
+              key={category}
+              dataKey={category}
+              stroke={`var(--color-${category})`}
+              strokeWidth={2}
+              isAnimationActive={false}
+            />
+          ))}
+        </LineChart>
+      </ChartContainer>
+    </ChartCard>
   )
 }
 

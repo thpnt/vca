@@ -20,6 +20,7 @@ export type Memory = {
   status: MemoryStatus
   description: string | null
   script: string | null
+  scheduled_for: string | null
   published_at: string | null
   created_at: string
 }
@@ -33,8 +34,10 @@ export type Question = {
 
 /** A library entry, with its first photo (signed URL, 1 h). */
 export type LibraryMemory = Memory & {
+  upcoming: boolean
   cover_url: string
   author_name: string
+  narrator_name: string
   /** Exercise sessions started on it: 0 means the patient has not opened it yet. */
   session_count: number
 }
@@ -68,6 +71,7 @@ type Upload = { kind: 'photo'; position: number; signed_url: string }
 
 /** Creates the draft, then sends every photo straight to Storage through its signed upload URL. */
 export function useCreateMemory(patientId: string) {
+  const queryClient = useQueryClient()
   return useMutation({
     mutationFn: async (v: { title: string; voice_profile_id: string; photos: File[]; description: string }) => {
       const created = await api<{ memory: Memory; uploads: Upload[] }>(`/patients/${patientId}/memories`, {
@@ -88,6 +92,7 @@ export function useCreateMemory(patientId: string) {
       )
       return created.memory
     },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['patients', patientId, 'memories'] }),
   })
 }
 

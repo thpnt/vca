@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { Heart, Pause, Play, Plus } from 'lucide-react'
 import { useRef, useState } from 'react'
-import { display, FamilyShell, focusRing, PageHeader, primaryButton } from '@/components/hippocampe'
+import { display, FamilyShell, focusRing, PageHeader, primaryButton, secondaryButton } from '@/components/hippocampe'
 import { CreatePatientForm } from '@/components/patient-forms'
 import { type PatientRole, useMe } from '@/hooks/accounts'
 import { useDashboard } from '@/hooks/dashboard'
@@ -50,18 +50,15 @@ function Overview({ patient, name }: { patient: PatientRole; name: string }) {
   if (error || libraryError) return <p role="alert">{(error ?? libraryError)?.message}</p>
   if (!dashboard || !memories) return <p>Chargement…</p>
   const last = dashboard.history[0]
-  const cover = memories?.find((m) => m.id === last?.memory_id)?.cover_url
+  const newest = memories[0]
+  const lastMemory = memories.find((m) => m.id === last?.memory_id)
+  const showSession = lastMemory && Date.parse(last.started_at) >= Date.parse(newest.created_at)
+  const featured = showSession ? lastMemory : newest
 
   return (
     <>
       <PageHeader
         title={`Bonjour ${name}.`}
-        date={new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}
-        lead={
-          last
-            ? `${patient.display_name} a ouvert « ${last.memory_title} » le ${when(last.started_at)}.`
-            : `Retrouvez ici les prochaines réponses de ${patient.display_name}.`
-        }
         action={
           <Link to="/family/memories/new" className={primaryButton}>
             <Plus size={20} /> Créer un souvenir
@@ -69,7 +66,7 @@ function Overview({ patient, name }: { patient: PatientRole; name: string }) {
         }
       />
       <div className="mm-home">
-        {last ? <LastSession session={last} cover={cover} /> : <FirstSteps memories={memories} />}
+        {featured ? <FeaturedMemory memory={featured} session={showSession ? last : undefined} /> : <FirstSteps />}
         <Messages patient={patient} />
         <NextMemory memories={memories} />
       </div>
@@ -77,51 +74,51 @@ function Overview({ patient, name }: { patient: PatientRole; name: string }) {
   )
 }
 
-function LastSession({ session, cover }: { session: Dashboard['history'][number]; cover?: string }) {
+function FeaturedMemory({ memory, session }: { memory: LibraryMemory; session?: Dashboard['history'][number] }) {
+  const playable = memory.status === 'ready' || memory.status === 'published'
+  const to = playable ? '/family/memories/$memoryId/preview' : '/family/memories/$memoryId'
   return (
     <article className="mm-card mm-last">
       <div className="mm-row">
-        Dernière séance<small>{when(session.started_at)}</small>
+        {session ? 'Dernière séance' : 'Dernier souvenir créé'}<small>{when(session?.started_at ?? memory.created_at)}</small>
       </div>
-      <Link
-        to="/family/memories/$memoryId/preview"
-        params={{ memoryId: session.memory_id }}
-        className="mm-film"
-        aria-label={'Voir ' + session.memory_title}
-      >
-        {cover && <img src={cover} alt="" />}
-        <b>▶</b>
+      <Link to={to} params={{ memoryId: memory.id }} className="mm-film" aria-label={'Voir ' + memory.title}>
+        <img src={memory.cover_url} alt="" />
+        {playable && <b>▶</b>}
       </Link>
-      <h3>{session.memory_title}</h3>
+      <h3>{memory.title}</h3>
       <div className="mm-score">
-        {session.status === 'completed' ? (
+        {!session ? <small>{MEMORY_STATUS_LABELS[memory.status]}</small> : session.status === 'completed' ? (
           <>
             <strong>
               {session.score} sur {session.question_count}
             </strong>
-            <small>questions reconnues.</small>
+            <small>
+              questions reconnues.
+              {session.answers.some((answer) => answer.with_hint && answer.correct) && ' Avec l’aide d’un indice.'}
+            </small>
           </>
         ) : (
           <small>Séance inachevée.</small>
         )}
-        <Link className="underline" to="/family/dashboard">
-          Voir la séance
-        </Link>
+        {session ? (
+          <Link className={secondaryButton} to="/family/dashboard">Voir la séance</Link>
+        ) : (
+          <Link className={secondaryButton} to={to} params={{ memoryId: memory.id }}>Ouvrir le souvenir</Link>
+        )}
       </div>
     </article>
   )
 }
 
-function FirstSteps({ memories }: { memories?: LibraryMemory[] }) {
+function FirstSteps() {
   return (
     <article className="mm-card mm-last">
       <p className={cn(display, 'text-hc-step')}>
-        {memories?.length ? 'Aucune séance pour le moment' : 'Votre premier souvenir'}
+        Votre premier souvenir
       </p>
       <p className="mt-2 max-w-lg text-hc-body text-hc-muted">
-        {memories?.length
-          ? 'Envoyez un souvenir prêt : il apparaîtra sur la tablette, avec ses questions.'
-          : 'Quelques photos et le récit de la scène suffisent. Nous en faisons un petit film raconté avec votre voix, et trois questions.'}
+        Quelques photos et le récit de la scène suffisent. Nous en faisons un petit film raconté avec votre voix, et trois questions.
       </p>
       <Link to="/family/memories/new" className={cn(primaryButton, 'mt-6')}>
         Créer un souvenir
@@ -151,6 +148,7 @@ function Messages({ patient }: { patient: PatientRole }) {
           Après une séance, ses bisous et ses messages vocaux arrivent ici.
         </p>
       )}
+      {last?.transcript && <blockquote>« {last.transcript} »</blockquote>}
       {last?.kind === 'voice' && last.audio_url && <VoiceMessage url={last.audio_url} />}
       {last?.kind === 'bisou' && <Bisou message={last} name={patient.display_name} />}
     </article>
@@ -211,7 +209,10 @@ function VoiceMessage({ url }: { url: string }) {
 }
 
 function NextMemory({ memories }: { memories?: LibraryMemory[] }) {
-  const next = memories?.find((m) => m.status !== 'published')
+  const scheduled = memories
+    ?.filter((m) => m.upcoming)
+    .sort((a, b) => Date.parse(a.scheduled_for!) - Date.parse(b.scheduled_for!))[0]
+  const next = scheduled ?? memories?.find((m) => m.status === 'ready') ?? memories?.find((m) => m.status !== 'published')
   if (!next)
     return (
       <article className="mm-card mm-next">
@@ -219,7 +220,7 @@ function NextMemory({ memories }: { memories?: LibraryMemory[] }) {
         <small>Aucun souvenir en préparation.</small>
       </article>
     )
-  const ready = next.status === 'ready'
+  const ready = next.status === 'ready' || next.status === 'published'
   return (
     <Link
       to={ready ? '/family/memories/$memoryId/preview' : '/family/memories/$memoryId'}
@@ -230,7 +231,7 @@ function NextMemory({ memories }: { memories?: LibraryMemory[] }) {
       <div>
         <small>Prochain souvenir</small>
         <h2>{next.title}</h2>
-        <small>{MEMORY_STATUS_LABELS[next.status]}</small>
+        <small>{scheduled?.scheduled_for ? `${when(scheduled.scheduled_for)} · Raconté par ${scheduled.narrator_name}` : MEMORY_STATUS_LABELS[next.status]}</small>
       </div>
     </Link>
   )

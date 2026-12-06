@@ -1,0 +1,52 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "prompt": "Qui rit sur ton épaule ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Inès"
+        },
+        {
+          "id": "b",
+          "text": "Selma"
+        }
+      ],
+      "answer_id": "a",
+      "category": "person"
+    },
+    {
+      "id": "q2",
+      "prompt": "Dans quelle pièce riez-vous ensemble ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Dans la cuisine"
+        },
+        {
+          "id": "b",
+          "text": "Dans le salon"
+        }
+      ],
+      "answer_id": "b",
+      "category": "place"
+    },
+    {
+      "id": "q3",
+      "prompt": "Quand a eu lieu ce fou rire ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Le soir de Noël"
+        },
+        {
+          "id": "b",
+          "text": "Le matin de Pâques"
+        }
+      ],
+      "answer_id": "a",
+      "category": "date"
+    }
+  ]
+}

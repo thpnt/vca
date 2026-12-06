@@ -2,25 +2,48 @@
 
 import type { Session } from '@/hooks/sessions'
 
-// Session status "abandoned" also covers in_progress for over an hour.
+export const questionCategories = ['person', 'place', 'date'] as const
+type Category = (typeof questionCategories)[number]
+
 export type DashboardSession = Session & {
   memory_id: string
   memory_title: string
-  /** `answer_text`: the question's right option. */
   answers: {
     question_id: string
     correct: boolean
-    answer_text: string
+    prompt: string
+    category: Category | null
+    with_hint: boolean
     response_ms: number
     answered_at: string
   }[]
 }
 
 /** Monday 00:00 (local time) of the week holding `d`. */
-function weekStart(d: Date) {
+export function weekStart(d: Date) {
   const monday = new Date(d.getFullYear(), d.getMonth(), d.getDate())
   monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7))
   return monday
+}
+
+/** Recognition to date within the selected period, sampled after each week's answers. */
+function recognitionByWeek(sessions: DashboardSession[]) {
+  const correct = { person: 0, place: 0, date: 0 }
+  const total = { ...correct }
+  const rates: Partial<Record<Category, number>> = {}
+  const points = new Map<number, typeof rates>()
+  for (const session of sessions) {
+    for (const { category, correct: found } of session.answers) {
+      if (!category) continue
+      total[category]++
+      if (found) correct[category]++
+      rates[category] = Math.round((100 * correct[category]) / total[category])
+    }
+    if (Object.keys(rates).length) {
+      points.set(weekStart(new Date(session.started_at)).getTime(), { ...rates })
+    }
+  }
+  return Array.from(points, ([week, rates]) => ({ week, ...rates }))
 }
 
 export function aggregate(sessions: DashboardSession[]) {
@@ -48,7 +71,7 @@ export function aggregate(sessions: DashboardSession[]) {
       seconds: s.answers.reduce((sum, a) => sum + a.response_ms, 0) / s.answers.length / 1000,
     }))
 
-  // Every week from the first session to the current one, empty weeks included.
+  // Every week between the first and last sessions, empty weeks included.
   const perWeek: { week: string; sessions: number }[] = []
   if (sorted.length) {
     const counts = new Map<number, number>()
@@ -56,7 +79,7 @@ export function aggregate(sessions: DashboardSession[]) {
       const w = weekStart(new Date(s.started_at)).getTime()
       counts.set(w, (counts.get(w) ?? 0) + 1)
     }
-    const last = weekStart(new Date()).getTime()
+    const last = weekStart(new Date(sorted.at(-1)!.started_at)).getTime()
     // setDate steps calendar days, so weeks stay on Monday 00:00 across DST changes.
     for (const w = weekStart(new Date(sorted[0].started_at)); w.getTime() <= last; w.setDate(w.getDate() + 7)) {
       perWeek.push({ week: w.toISOString(), sessions: counts.get(w.getTime()) ?? 0 })
@@ -71,7 +94,7 @@ export function aggregate(sessions: DashboardSession[]) {
     rate: finished ? Math.round((completed.length / finished) * 100) : null,
   }
 
-  return { history, scores, responseTimes, perWeek, completion }
+  return { history, scores, responseTimes, perWeek, completion, recognition: recognitionByWeek(sorted) }
 }
 
 export type Dashboard = ReturnType<typeof aggregate>

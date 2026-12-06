@@ -11,6 +11,7 @@ export type VoiceProfile = {
   created_at: string
   owner_id: string
   owner_name: string
+  preview_url: string | null
 }
 
 export function useVoiceConsent() {

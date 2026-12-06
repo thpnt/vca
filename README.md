@@ -28,10 +28,12 @@ cd backend && uv run vca-worker                          # generation worker (po
 cd backend && uv run vca-seed [MEDIA_DIR]                # demo data (re-runnable, replaces the previous demo)
 ```
 
-The demo seed creates fictional data only: a family account and a patient account (credentials printed at the end), a
-voice profile, 3 published memories and about 4 weeks of exercise sessions. Each memory has a fictional family photo, description, narrated film and matching exercise. Media come from the bundled demo, or from
-`MEDIA_DIR` (results of a live generation): one folder per memory, `1/`, `2/`, `3/`, each with `photo.jpg`, `film.mp4`
-and `exercise.json`.
+The authenticated demo signs in Léa Martin (family, `demo-proche@vca-demo.dev`) and her grandmother Claire Martin
+(patient, `demo-patient@vca-demo.dev`). Both use `demo-vca-2026`. Apply pending Supabase migrations before seeding.
+The seed refreshes their shared patient in place, including nine relatives, six fictional voice profiles, eight souvenirs,
+Claire’s voice reply, eight weeks of sessions and upcoming viewings. Dates are relative to the most recent
+completed Friday session in Europe/Paris. Optional `MEDIA_DIR` overrides the bundled photo, film and exercise using
+the same story folder names as `backend/src/vca/demo/`. The draft needs only its photo.
 
 ## Deploy
 

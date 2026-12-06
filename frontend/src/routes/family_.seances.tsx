@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { useState } from 'react'
 import { FamilyShell, NoPatientYet, PageHeader, primaryButton } from '@/components/hippocampe'
+import { usePatient } from '@/hooks/accounts'
 import { useDashboard } from '@/hooks/dashboard'
 import { usePatientMemories } from '@/hooks/memories'
 import { requireSpace } from '@/lib/guards'
@@ -20,6 +21,7 @@ function SessionsPage() {
 }
 function Week({ id, name }: { id: string; name: string }) {
   const { data, error } = useDashboard(id)
+  const patient = usePatient(id)
   const library = usePatientMemories(id)
   const ready = library.data?.find((m) => m.status === 'ready')
   const [offset, setOffset] = useState(0)
@@ -51,6 +53,9 @@ function Week({ id, name }: { id: string; name: string }) {
           ) : data ? (
             days.map((d) => {
               const sessions = data.history.filter((s) => new Date(s.started_at).toDateString() === d.toDateString())
+              const planned = library.data?.filter(
+                (m) => m.scheduled_for && new Date(m.scheduled_for).toDateString() === d.toDateString(),
+              ) ?? []
               return (
                 <div
                   key={d.toISOString()}
@@ -59,16 +64,22 @@ function Week({ id, name }: { id: string; name: string }) {
                   <strong>{d.getDate()}</strong>
                   <small>{d.toLocaleDateString('fr-FR', { weekday: 'long' })}</small>
                   <div>
-                    {sessions.length ? (
-                      sessions.map((s) => (
-                        <div className="mm-entry" key={s.id}>
-                          <small>
-                            {new Date(s.started_at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}
-                          </small>
-                          {s.memory_title}
-                        </div>
-                      ))
-                    ) : (
+                    {sessions.map((s) => (
+                      <div className="mm-entry" key={s.id}>
+                        <small>
+                          {new Date(s.started_at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}
+                        </small>
+                        <span>{s.memory_title}</span>
+                      </div>
+                    ))}
+                    {planned.map((m) => (
+                      <div className="mm-entry warm" key={m.id}>
+                        <small>{new Date(m.scheduled_for!).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}</small>
+                        {m.title}
+                        <small>Programmé, raconté par {m.narrator_name}</small>
+                      </div>
+                    ))}
+                    {!sessions.length && !planned.length && (
                       <small>Aucune séance enregistrée</small>
                     )}
                   </div>
@@ -90,7 +101,7 @@ function Week({ id, name }: { id: string; name: string }) {
                   <img src={ready.cover_url} alt="" />
                   <div>
                     {ready.title}
-                    <small>{ready.author_name}</small>
+                    <small>Raconté par {ready.narrator_name}</small>
                   </div>
                 </div>
                 <Link
@@ -108,7 +119,7 @@ function Week({ id, name }: { id: string; name: string }) {
           </article>
           <article className="mm-card">
             <h4>Rythme des séances</h4>
-            <small>La programmation des séances sera disponible ultérieurement.</small>
+            <small>{patient.data?.session_rhythm ?? 'Aucun rythme de séance renseigné.'}</small>
           </article>
         </section>
       </div>
