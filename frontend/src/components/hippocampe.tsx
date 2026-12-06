@@ -1,7 +1,7 @@
 import { Link, useNavigate } from '@tanstack/react-router'
-import { LogOut } from 'lucide-react'
+import { Repeat } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { type PatientRole, useCurrentPatient, useMe, useSignOut } from '@/hooks/accounts'
+import { type PatientRole, useCurrentPatient, useMe, useSwitchAccount } from '@/hooks/accounts'
 import { cn } from '@/lib/utils'
 
 // Shared controls for the authenticated family and patient screens.
@@ -76,7 +76,7 @@ export function FamilyShell({
   const { data: me } = useMe()
   const { patients, current: selected, select } = useCurrentPatient(me)
   const current = patients.find((p) => p.id === memoryPatientId) ?? selected
-  const signOut = useSignOut()
+  const switchAccount = useSwitchAccount()
   const navigate = useNavigate()
 
   return (
@@ -123,10 +123,9 @@ export function FamilyShell({
         <div className="mm-settings">
           <button
             type="button"
-            onClick={() => signOut().then(() => navigate({ to: '/login' }))}
-            aria-label="Se déconnecter"
-          >
-            <LogOut size={18} /> Se déconnecter
+            onClick={() => switchAccount('/patient').then(() => navigate({ to: '/patient' }))}
+                      >
+            <Repeat size={18} /> Passer au compte patient
           </button>
         </div>
         {me && (

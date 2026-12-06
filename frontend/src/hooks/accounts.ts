@@ -62,6 +62,18 @@ export function useSignOut() {
   }
 }
 
+// shortcut: demo-only accounts from backend seed.py, public by design; drop before real users.
+const DEMO_ACCOUNTS = { '/family': 'demo-proche@vca-demo.dev', '/patient': 'demo-patient@vca-demo.dev' } as const
+
+/** Demo: replaces sign-out, jumping straight into the other seeded account. */
+export function useSwitchAccount() {
+  const signOut = useSignOut()
+  return async (to: keyof typeof DEMO_ACCOUNTS) => {
+    await signOut()
+    await signIn(DEMO_ACCOUNTS[to], 'demo-vca-2026')
+  }
+}
+
 /** Patient-scoped mutations refresh both the patient and the user's patient list. */
 function usePatientMutation<V>(mutationFn: (v: V) => Promise<Patient>) {
   const queryClient = useQueryClient()

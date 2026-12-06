@@ -1,8 +1,8 @@
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
-import { LogOut } from 'lucide-react'
+import { Repeat } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { focusRing } from '@/components/hippocampe'
-import { useMe, useSignOut } from '@/hooks/accounts'
+import { useMe, useSwitchAccount } from '@/hooks/accounts'
 import { type LibraryMemory, usePatientMemories } from '@/hooks/memories'
 import { Tablette } from '@/components/tablette'
 import { requireSpace } from '@/lib/guards'
@@ -19,7 +19,7 @@ function PatientSpace() {
   const patientId = me?.patients.find((p) => p.role === 'patient')?.id
   return (
     <Tablette>
-      <SignOut />
+      <SwitchAccount />
       {me && patientId && <Home patientId={patientId} name={me.profile.display_name} />}
     </Tablette>
   )
@@ -34,20 +34,20 @@ function Home({ patientId, name }: { patientId: string; name: string }) {
   return <Rest name={name} memories={memories} />
 }
 
-function SignOut() {
-  const signOut = useSignOut()
+function SwitchAccount() {
+  const switchAccount = useSwitchAccount()
   const navigate = useNavigate()
   return (
     <button
       type="button"
-      aria-label="Se déconnecter"
-      onClick={() => signOut().then(() => navigate({ to: '/login' }))}
+      aria-label="Passer au compte proche"
+      onClick={() => switchAccount('/family').then(() => navigate({ to: '/family' }))}
       className={cn(
         'absolute top-4 right-4 z-10 grid size-hc-touch place-items-center rounded-full text-hc-muted',
         focusRing,
       )}
     >
-      <LogOut className="size-5" strokeWidth={1.5} aria-hidden />
+      <Repeat className="size-5" strokeWidth={1.5} aria-hidden />
     </button>
   )
 }
