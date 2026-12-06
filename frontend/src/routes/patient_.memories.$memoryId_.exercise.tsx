@@ -110,12 +110,12 @@ function Questions({ memory, onDone }: { memory: MemoryDetail; onDone: () => voi
       <FormError error={start.error} />
       {session && question && (
         <div key={index} className="flex flex-1 flex-col px-8 pt-6 pb-8">
-          <p className={cn(rise, 'text-hc-lead text-hc-muted')} style={{ animationDelay: '350ms' }}>
-            Question {index + 1} sur {session.question_count}
-          </p>
-          <h1 className={cn(rise, display, 'mt-2 text-hc-question')} style={{ animationDelay: '400ms' }}>
+          <h1 className={cn(rise, display, 'text-hc-question')} style={{ animationDelay: '350ms' }}>
             {question.prompt}
           </h1>
+          <p className={cn(rise, 'mt-2 text-hc-lead text-hc-muted')} style={{ animationDelay: '400ms' }}>
+            Question {index + 1} sur {session.question_count}
+          </p>
           <ul className="mt-6 grid grid-cols-2 gap-4">
             {question.options.map((o, i) => {
               const right = answered?.answer_id === o.id

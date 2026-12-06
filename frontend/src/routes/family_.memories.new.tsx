@@ -33,7 +33,7 @@ function NewMemoryPage() {
       {(patient) =>
         patient ? (
           <>
-            <PageHeader above={`Pour ${patient.display_name}`} title="Créer un souvenir" />
+            <PageHeader title="Créer un souvenir" />
             <NewMemoryForm key={patient.id} patientId={patient.id} patientName={patient.display_name} />
           </>
         ) : (

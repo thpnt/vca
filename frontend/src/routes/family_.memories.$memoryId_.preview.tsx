@@ -3,7 +3,7 @@ import { Check } from 'lucide-react'
 import { FormError } from '@/components/field'
 import { display, FamilyShell, glass, PageHeader, primaryButton, secondaryButton } from '@/components/hippocampe'
 import { useMe } from '@/hooks/accounts'
-import { type MemoryDetail, useMemory, usePublish } from '@/hooks/memories'
+import { useMemory, usePublish } from '@/hooks/memories'
 import { requireSpace } from '@/lib/guards'
 import { cn } from '@/lib/utils'
 
@@ -11,12 +11,6 @@ export const Route = createFileRoute('/family_/memories/$memoryId_/preview')({
   beforeLoad: ({ context }) => requireSpace(context.queryClient, '/family'),
   component: PreviewPage,
 })
-
-function above(m: MemoryDetail) {
-  if (m.status === 'published' && m.published_at) return `Envoyé le ${new Date(m.published_at).toLocaleDateString('fr-FR')}`
-  if (m.status === 'ready') return ''
-  return "Ce souvenir n'est pas encore prêt"
-}
 
 function PreviewPage() {
   const { memoryId } = Route.useParams()
@@ -31,7 +25,6 @@ function PreviewPage() {
         memory && (
           <>
             <PageHeader
-              above={above(memory)}
               title={memory.title}
               action={
                 <div className="flex flex-wrap gap-3">

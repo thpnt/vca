@@ -33,7 +33,6 @@ function Library({ patientId, name }: { patientId: string; name: string }) {
   return (
     <>
       <PageHeader
-        above={memories ? `${memories.length} souvenir${memories.length === 1 ? '' : 's'} pour ${name}` : `Pour ${name}`}
         title="Souvenirs"
         action={
           <Link to="/family/memories/new" className={primaryButton}>

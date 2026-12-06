@@ -20,14 +20,12 @@ const when = (iso: string) => new Date(iso).toLocaleString('fr-FR', { weekday: '
 
 function Home() {
   const { data: me } = useMe()
-  const [today] = useState(() => new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }))
 
   return (
     <FamilyShell active="/family">
       {(patient, select, patientCount) => (
         <>
           <PageHeader
-            above={today}
             title={`Bonjour ${me?.profile.display_name ?? ''}`}
             action={
               patient && (

@@ -57,7 +57,7 @@ function GenerationPage() {
     <FamilyShell active="/family/memories/new">
       {() => (
         <>
-          <PageHeader above={memory?.title} title={status ? TITLES[status] : ' '} />
+          <PageHeader title={status ? TITLES[status] : ' '} />
           <div className="grid gap-hc-desktop-gap lg:grid-cols-[3fr_2fr]">
             <div className={cn(glass, 'grid content-start gap-4 p-hc-panel')}>
               {memory && <Cover patientId={memory.patient_id} memoryId={memoryId} generating={status === 'generating'} />}

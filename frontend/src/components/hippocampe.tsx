@@ -36,13 +36,10 @@ export function Rings({ name }: { name: string }) {
   )
 }
 
-export function PageHeader({ above, title, action }: { above: ReactNode; title: ReactNode; action?: ReactNode }) {
+export function PageHeader({ title, action }: { title: ReactNode; action?: ReactNode }) {
   return (
     <header className="mb-8 flex flex-wrap items-end justify-between gap-6">
-      <div>
-        <p className="text-hc-meta text-hc-muted">{above}</p>
-        <h1 className={cn(display, 'mt-1 text-hc-desktop-title')}>{title}</h1>
-      </div>
+      <h1 className={cn(display, 'text-hc-desktop-title')}>{title}</h1>
       {action}
     </header>
   )

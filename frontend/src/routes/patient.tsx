@@ -70,13 +70,11 @@ function Received({ memory, onLater }: { memory: LibraryMemory; onLater: () => v
 
 function Rest({ name, memories }: { name: string; memories: LibraryMemory[] }) {
   const [latest, ...older] = memories
-  const [today] = useState(() => new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }))
   return (
     <div className="grid min-h-svh content-center gap-12 px-12 py-16 lg:px-20">
       <div className="grid items-center gap-12 md:grid-cols-2">
         <div>
-          <p className="text-hc-session-body text-hc-muted first-letter:uppercase">{today}</p>
-          <h1 className={cn(display, 'mt-2 text-hc-greeting')}>Bonjour {name}</h1>
+          <h1 className={cn(display, 'text-hc-greeting')}>Bonjour {name}</h1>
           <p className="mt-6 text-hc-session-body text-hc-muted">
             {latest ? `${latest.author_name} pense à vous.` : 'Vos souvenirs apparaîtront ici.'}
           </p>

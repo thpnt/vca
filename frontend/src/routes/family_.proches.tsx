@@ -20,7 +20,7 @@ function Relatives({ current, select }: { current: PatientRole; select: (id: str
   const { data: patient } = usePatient(current.id)
   return (
     <>
-      <PageHeader above={`Autour de ${current.display_name}`} title="Proches et voix" />
+      <PageHeader title="Proches et voix" />
       <div className="grid gap-hc-desktop-gap lg:grid-cols-2">
         <div className="grid content-start gap-hc-desktop-gap">
           <section className={cn(glass, 'p-hc-panel')}>

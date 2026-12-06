@@ -43,8 +43,7 @@ export function Repos() {
   return (
     <div className="grid h-full grid-cols-[1fr_1fr] items-center gap-12 px-20">
       <div>
-        <p className="text-hc-session-body text-hc-muted">Jeudi 5 décembre</p>
-        <h1 className={cn(titre, 'mt-2 text-hc-greeting')}>Bonjour {PATIENT.nom}</h1>
+        <h1 className={cn(titre, 'text-hc-greeting')}>Bonjour {PATIENT.nom}</h1>
         <p className="mt-6 text-hc-session-body text-hc-muted">{PROCHE.nom} pense à vous.</p>
       </div>
       <figure className="relative rotate-2 rounded-hc-photo bg-hc-paper p-3 pb-14 shadow-hc-action">
@@ -138,12 +137,12 @@ export function Questions({ go }: { go: Go }) {
       </div>
       {entre && (
         <div key={n} className={'flex flex-1 flex-col px-8 pt-6 pb-8'}>
-          <p className={cn(entree, 'flex items-center gap-3 text-hc-lead text-hc-muted')} style={{ animationDelay: '350ms' }}>
-            Question {n + 1} sur {SOUVENIR.questions.length}
-          </p>
-          <h1 className={cn(entree, titre, 'mt-2 text-hc-question')} style={{ animationDelay: '400ms' }}>
+          <h1 className={cn(entree, titre, 'text-hc-question')} style={{ animationDelay: '350ms' }}>
             {q.texte}
           </h1>
+          <p className={cn(entree, 'flex items-center gap-3 mt-2 text-hc-lead text-hc-muted')} style={{ animationDelay: '400ms' }}>
+            Question {n + 1} sur {SOUVENIR.questions.length}
+          </p>
           <ul className={'mt-6 grid grid-cols-2 gap-4'}>
             {q.choix.map((c, i) => {
               const bonne = choisi !== null && i === q.bonne

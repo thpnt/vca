@@ -34,7 +34,7 @@ function DashboardPage() {
       {(patient) =>
         patient ? (
           <>
-            <PageHeader above="Séances sur la tablette" title={`Suivi de ${patient.display_name}`} />
+            <PageHeader title={`Suivi de ${patient.display_name}`} />
             <div className="grid gap-hc-desktop-gap">
               <p role="note" className={cn(glass, 'px-hc-panel py-4 text-hc-body text-hc-muted')}>
                 Ces indicateurs décrivent l'utilisation des exercices. Ils ne mesurent pas l'évolution de la maladie et ne

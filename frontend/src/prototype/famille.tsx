@@ -68,13 +68,10 @@ export function Avatar({ nom, couleur, taille = 'size-10' }: { nom: string; coul
   )
 }
 
-function EnTete({ surtitre, children, action }: { surtitre: string; children: ReactNode; action?: ReactNode }) {
+function EnTete({ children, action }: { children: ReactNode; action?: ReactNode }) {
   return (
     <header className="mb-8 flex items-end justify-between gap-6">
-      <div>
-        <p className="text-hc-meta text-hc-muted">{surtitre}</p>
-        <h1 className={cn(titre, 'mt-1 text-hc-desktop-title')}>{children}</h1>
-      </div>
+      <h1 className={cn(titre, 'text-hc-desktop-title')}>{children}</h1>
       {action}
     </header>
   )
@@ -99,7 +96,6 @@ export function Accueil({ go }: { go: Go }) {
   return (
     <Coquille go={go} actif="f-accueil">
       <EnTete
-        surtitre="Jeudi 5 décembre"
         action={
           <button type="button" className={boutonPrincipal} onClick={() => go('f-creer')}>
             <Plus className="size-5" aria-hidden /> Créer un souvenir
@@ -164,7 +160,7 @@ export function Creer({ go }: { go: Go }) {
 
   return (
     <Coquille go={go} actif="f-creer">
-      <EnTete surtitre={`Pour ${PATIENT.nom}`}>Créer un souvenir</EnTete>
+      <EnTete>Créer un souvenir</EnTete>
       <form
         className="grid grid-cols-[3fr_2fr] gap-hc-desktop-gap"
         onSubmit={(e) => {
@@ -280,7 +276,7 @@ export function Generation({ go }: { go: Go }) {
 
   return (
     <Coquille go={go} actif="f-creer">
-      <EnTete surtitre={SOUVENIR.titre}>Votre souvenir prend forme</EnTete>
+      <EnTete>Votre souvenir prend forme</EnTete>
       <div className="grid grid-cols-[3fr_2fr] gap-hc-desktop-gap">
         <div className={cn(verre, 'relative overflow-hidden p-hc-panel')}>
           <img src={photo(SOUVENIR.photos[0])} alt="" className="aspect-[3/2] w-full animate-pulse rounded-hc-photo object-cover motion-reduce:animate-none" />
@@ -316,7 +312,6 @@ export function Apercu({ go }: { go: Go }) {
   return (
     <Coquille go={go} actif="f-creer">
       <EnTete
-        surtitre="Aperçu, visible par vous seul"
         action={
           <div className="flex gap-3">
             <button type="button" className={boutonSecondaire} onClick={() => go('f-creer')}>Modifier et régénérer</button>
@@ -369,7 +364,6 @@ export function Souvenirs({ go }: { go: Go }) {
   return (
     <Coquille go={go} actif="f-souvenirs">
       <EnTete
-        surtitre={`${BIBLIOTHEQUE.length} souvenirs pour ${PATIENT.nom}`}
         action={<button type="button" className={boutonPrincipal} onClick={() => go('f-creer')}><Plus className="size-5" aria-hidden /> Créer un souvenir</button>}
       >
         Souvenirs
@@ -404,7 +398,7 @@ export function Suivi({ go }: { go: Go }) {
   ] as const
   return (
     <Coquille go={go} actif="f-suivi">
-      <EnTete surtitre="5 dernières semaines">Suivi de {PATIENT.nom}</EnTete>
+      <EnTete>Suivi de {PATIENT.nom}</EnTete>
       <div className="grid grid-cols-[2fr_1fr] gap-hc-desktop-gap">
         <section className={cn(verre, 'p-hc-panel')}>
           <h2 className="text-hc-meta text-hc-muted">Questions par semaine</h2>
@@ -445,7 +439,7 @@ export function Suivi({ go }: { go: Go }) {
 export function Proches({ go }: { go: Go }) {
   return (
     <Coquille go={go} actif="f-proches">
-      <EnTete surtitre={`Autour de ${PATIENT.nom}`}>Proches et voix</EnTete>
+      <EnTete>Proches et voix</EnTete>
       <div className="grid grid-cols-2 gap-hc-desktop-gap">
         <section className={cn(verre, 'p-hc-panel')}>
           <h2 className={cn(titre, 'text-hc-step')}>Proches</h2>
