@@ -99,7 +99,10 @@ function LastSession({ session, cover }: { session: Dashboard['history'][number]
             <strong>
               {session.score} sur {session.question_count}
             </strong>
-            <small>questions reconnues.</small>
+            <small>
+              questions reconnues.
+              {session.answers.some((answer) => answer.with_hint && answer.correct) && ' Avec l’aide d’un indice.'}
+            </small>
           </>
         ) : (
           <small>Séance inachevée.</small>

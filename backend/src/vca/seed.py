@@ -31,8 +31,8 @@ STORIES = {
     "enfance": ("Tom", "Tom", "published", 38),
     "naissance": ("Marc", "Tom", "ready", 20),
     "potager": ("Léa", "Léa", "draft", 2),
-    "mamie-lea": ("Léa", "Léa", "published", 55),
-    "fou-rire": ("Inès", "Inès", "published", 54),
+    "mamie-lea": ("Léa", "Léa", "published", 323),
+    "fou-rire": ("Inès", "Inès", "published", 190),
 }
 
 

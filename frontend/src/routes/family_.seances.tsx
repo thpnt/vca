@@ -23,8 +23,13 @@ function SessionsPage() {
 function sessionResult(session: DashboardSession) {
   if (session.status === 'in_progress') return 'En cours'
   if (session.status === 'abandoned') return 'Séance inachevée'
-  if (session.score !== session.question_count) return `${session.score} questions sur ${session.question_count}`
-  return session.answers.some((answer) => answer.with_hint) ? 'Reconnu avec un indice' : 'Reconnu seule'
+  if (session.score === 1 && session.answers.some((answer) => answer.correct && answer.with_hint)) {
+    return 'Reconnu avec un indice'
+  }
+  if (session.score === session.question_count && session.answers.every((answer) => !answer.with_hint)) {
+    return 'Reconnu seule'
+  }
+  return `${session.score} questions sur ${session.question_count}`
 }
 
 function Week({ id, name }: { id: string; name: string }) {
