@@ -1,5 +1,11 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "headers": [
+    {
+      "source": "/demo-photo.png",
+      "headers": [{ "key": "Content-Disposition", "value": "attachment; filename=demo-photo.png" }]
+    }
+  ],
   "rewrites": [
     { "source": "/pitch", "destination": "/pitch.html" },
     { "source": "/(.*)", "destination": "/index.html" }

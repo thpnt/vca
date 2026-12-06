@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
-import { Play, RotateCcw } from 'lucide-react'
+import { ArrowRight, Play, RotateCcw } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { focusRing, sessionButton } from '@/components/hippocampe'
 import { useMemory } from '@/hooks/memories'
@@ -21,6 +21,9 @@ function PlayerPage() {
   const [unavailable, setUnavailable] = useState(false)
   const [paused, setPaused] = useState(false)
   const [progress, setProgress] = useState(0)
+
+  const openQuestions = () =>
+    navigate({ to: '/patient/memories/$memoryId/exercise', params: { memoryId }, replace: true })
 
   const restart = () => {
     if (!video.current) return
@@ -46,9 +49,7 @@ function PlayerPage() {
             onPlay={() => setPaused(false)}
             onPause={() => setPaused(true)}
             onTimeUpdate={(e) => setProgress(e.currentTarget.currentTime / (e.currentTarget.duration || 1))}
-            onEnded={() =>
-              navigate({ to: '/patient/memories/$memoryId/exercise', params: { memoryId }, replace: true })
-            }
+            onEnded={openQuestions}
             aria-label={`Film : ${memory.title}`}
             className="absolute inset-0 size-full object-cover"
           />
@@ -87,6 +88,15 @@ function PlayerPage() {
               Retour à mes souvenirs
             </Link>
           </div>
+        )}
+        {memory?.film_url && (
+          <button
+            type="button"
+            onClick={openQuestions}
+            className={cn('mamie-action absolute right-4 top-4', focusRing)}
+          >
+            Passer aux questions <ArrowRight aria-hidden />
+          </button>
         )}
       </div>
     </Tablette>
