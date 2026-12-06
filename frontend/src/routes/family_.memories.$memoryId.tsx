@@ -93,7 +93,6 @@ function GenerationPage() {
                         </span>
                         <span className={cn(s.status === 'running' && 'font-medium')}>
                           {stepLabel(s)}
-                          {s.mode === 'mock' && <span className="text-hc-meta text-hc-muted"> · simulé</span>}
                         </span>
                       </span>
                       {s.error && <span className="pl-10 text-hc-meta text-destructive">{s.error}</span>}

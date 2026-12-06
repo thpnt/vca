@@ -30,7 +30,6 @@ export function VoiceProfilesCard({ patientId, defaultName }: { patientId: strin
                 </span>
                 <span className="block text-hc-meta text-hc-muted">
                   Enregistrée le {new Date(v.created_at).toLocaleDateString('fr-FR')}
-                  {v.mode === 'mock' && ' · simulée'}
                 </span>
               </span>
             </li>

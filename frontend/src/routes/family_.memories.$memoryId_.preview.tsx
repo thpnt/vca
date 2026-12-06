@@ -14,7 +14,7 @@ export const Route = createFileRoute('/family_/memories/$memoryId_/preview')({
 
 function above(m: MemoryDetail) {
   if (m.status === 'published' && m.published_at) return `Envoyé le ${new Date(m.published_at).toLocaleDateString('fr-FR')}`
-  if (m.status === 'ready') return 'Aperçu, visible par vous seul'
+  if (m.status === 'ready') return ''
   return "Ce souvenir n'est pas encore prêt"
 }
 
@@ -51,11 +51,6 @@ function PreviewPage() {
               <div className="grid content-start gap-hc-desktop-gap">
                 {memory.film_url && (
                   <video src={memory.film_url} controls playsInline aria-label="Film du souvenir" className="aspect-video w-full rounded-hc-photo bg-hc-ink" />
-                )}
-                {memory.status === 'ready' && (
-                  <p className="text-hc-meta text-hc-muted">
-                    Une fois envoyé, le souvenir apparaît sur la tablette de {patientName} et ne peut plus être modifié.
-                  </p>
                 )}
                 {memory.script && (
                   <section className={cn(glass, 'p-hc-panel')}>
