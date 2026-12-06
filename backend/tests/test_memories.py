@@ -343,3 +343,20 @@ def test_demo_mode_returns_the_canned_outputs_and_still_assembles_the_film(clien
         input=film, capture_output=True, check=True,
     )  # fmt: skip
     assert set(probe.stdout.decode().split()) == {"video", "audio"}
+
+
+def test_a_family_member_deletes_a_memory_with_its_files_but_not_while_generating(client, family, photo):
+    headers = family[0]
+    res = create_memory(client, family, photos=1)
+    memory_id = res.json()["memory"]["id"]
+    upload(res, photo)
+    client.post(f"/memories/{memory_id}/generate", headers=headers)
+    assert client.delete(f"/memories/{memory_id}", headers=headers).status_code == 409
+    run_until_empty(memory_id)
+    with db.connection() as conn:
+        paths = [r["path"] for r in conn.execute("select path from memory_assets where memory_id = %s", (memory_id,))]
+    assert paths and all(storage.exists(p) for p in paths)
+
+    assert client.delete(f"/memories/{memory_id}", headers=headers).status_code == 204
+    assert client.get(f"/memories/{memory_id}", headers=headers).status_code == 404
+    assert not any(storage.exists(p) for p in paths)

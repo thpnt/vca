@@ -34,7 +34,10 @@ function PlayerPage() {
           src={memory.film_url}
           playsInline
           // Starts by itself; if the browser blocks sound without a tap, the "Regarder" button shows instead.
-          onLoadedData={(e) => e.currentTarget.play().catch(() => setPaused(true))}
+          onLoadedData={(e) => {
+            e.currentTarget.playbackRate = 0.9 // slower for patients; browsers keep the voice's pitch
+            e.currentTarget.play().catch(() => setPaused(true))
+          }}
           onClick={() => video.current?.pause()}
           onPlay={() => setPaused(false)}
           onPause={() => setPaused(true)}

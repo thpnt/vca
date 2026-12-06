@@ -114,6 +114,14 @@ export function usePublish(memoryId: string) {
   })
 }
 
+export function useDeleteMemory(patientId: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (memoryId: string) => api<null>(`/memories/${memoryId}`, { method: 'DELETE' }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['patients', patientId, 'memories'] }),
+  })
+}
+
 /** Generation progress, polled every 2 s while the memory is generating. */
 export function useGeneration(memoryId: string) {
   return useQuery({

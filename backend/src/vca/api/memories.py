@@ -209,6 +209,18 @@ def publish(memory_id: UUID, user_id: UserId) -> Memory:
         return row
 
 
+@router.delete("/memories/{memory_id}", status_code=204)
+def delete_memory(memory_id: UUID, user_id: UserId) -> None:
+    """Deletes the memory, its files, exercises and the patient's sessions on it (cascade). Not while generating:
+    the worker would keep writing its files."""
+    with db.connection() as conn:
+        if _memory(conn, user_id, memory_id)["status"] == "generating":
+            raise HTTPException(409, "Attendez la fin de la génération pour supprimer ce souvenir")
+        paths = conn.execute("select path from memory_assets where memory_id = %s", (memory_id,)).fetchall()
+        conn.execute("delete from memories where id = %s", (memory_id,))
+    storage.remove([p["path"] for p in paths])
+
+
 @router.post("/memories/{memory_id}/generate", status_code=202)
 def generate(memory_id: UUID, user_id: UserId) -> Generation:
     """Queues a job for a draft or failed memory; otherwise (already queued, running or done) returns the state."""
