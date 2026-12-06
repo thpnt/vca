@@ -1,0 +1,117 @@
+import { createFileRoute, Link } from '@tanstack/react-router'
+import { useState } from 'react'
+import { FamilyShell, NoPatientYet, PageHeader, primaryButton } from '@/components/hippocampe'
+import { useDashboard } from '@/hooks/dashboard'
+import { usePatientMemories } from '@/hooks/memories'
+import { requireSpace } from '@/lib/guards'
+
+export const Route = createFileRoute('/family_/seances')({
+  beforeLoad: ({ context }) => requireSpace(context.queryClient, '/family'),
+  component: SessionsPage,
+})
+function SessionsPage() {
+  return (
+    <FamilyShell active="/family/seances">
+      {(patient) =>
+        patient ? <Week key={patient.id} id={patient.id} name={patient.display_name} /> : <NoPatientYet />
+      }
+    </FamilyShell>
+  )
+}
+function Week({ id, name }: { id: string; name: string }) {
+  const { data, error } = useDashboard(id)
+  const library = usePatientMemories(id)
+  const ready = library.data?.find((m) => m.status === 'ready')
+  const [offset, setOffset] = useState(0)
+  const today = new Date()
+  const days = Array.from(
+    { length: 7 },
+    (_, i) =>
+      new Date(today.getFullYear(), today.getMonth(), today.getDate() - ((today.getDay() + 6) % 7) + offset * 7 + i),
+  )
+  const label = (d: Date) => d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })
+  return (
+    <>
+      <PageHeader title="Les séances" lead={'Les souvenirs regardés par ' + name + '.'} />
+      <div className="mm-sessions">
+        <article className="mm-card mm-week">
+          <div className="mm-row">
+            Du {label(days[0])} au {label(days[6])}
+            <div>
+              <button aria-label="Semaine précédente" onClick={() => setOffset(offset - 1)}>
+                ‹
+              </button>
+              <button aria-label="Semaine suivante" onClick={() => setOffset(offset + 1)}>
+                ›
+              </button>
+            </div>
+          </div>
+          {error ? (
+            <p role="alert">{error.message}</p>
+          ) : data ? (
+            days.map((d) => {
+              const sessions = data.history.filter((s) => new Date(s.started_at).toDateString() === d.toDateString())
+              return (
+                <div
+                  key={d.toISOString()}
+                  className={'mm-dayrow ' + (d.toDateString() === today.toDateString() ? 'today' : '')}
+                >
+                  <strong>{d.getDate()}</strong>
+                  <small>{d.toLocaleDateString('fr-FR', { weekday: 'long' })}</small>
+                  <div>
+                    {sessions.length ? (
+                      sessions.map((s) => (
+                        <div className="mm-entry" key={s.id}>
+                          <small>
+                            {new Date(s.started_at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}
+                          </small>
+                          {s.memory_title}
+                        </div>
+                      ))
+                    ) : (
+                      <small>Aucune séance enregistrée</small>
+                    )}
+                  </div>
+                </div>
+              )
+            })
+          ) : (
+            <p>Chargement…</p>
+          )}
+        </article>
+        <section>
+          <article className="mm-card">
+            <h4>Envoyer maintenant</h4>
+            {library.error ? (
+              <p role="alert">{library.error.message}</p>
+            ) : ready ? (
+              <>
+                <div className="mm-send">
+                  <img src={ready.cover_url} alt="" />
+                  <div>
+                    {ready.title}
+                    <small>{ready.author_name}</small>
+                  </div>
+                </div>
+                <Link
+                  className={primaryButton}
+                  to="/family/memories/$memoryId/preview"
+                  params={{ memoryId: ready.id }}
+                  search={{ step: 'planning' }}
+                >
+                  Préparer l’envoi
+                </Link>
+              </>
+            ) : (
+              <small>{library.isPending ? 'Chargement…' : 'Aucun souvenir prêt à envoyer.'}</small>
+            )}
+          </article>
+          <article className="mm-card">
+            <h4>Rythme des séances</h4>
+            <small>La programmation des séances sera disponible ultérieurement.</small>
+          </article>
+        </section>
+      </div>
+    </>
+  )
+}

@@ -11,11 +11,11 @@ function Login() {
   const navigate = useNavigate()
 
   return (
-    <div className="mx-auto max-w-sm px-4 pt-24">
-      <Card>
+    <div className="memoire live-auth">
+      <Card className="mm-card w-full max-w-sm"><img src="/memoire/logo.webp" alt="Hippocampe" width="128" className="mx-auto mb-4"/>
         <CardHeader>
           <CardTitle>Connexion</CardTitle>
-          <CardDescription>Accédez à votre espace Réminiscence.</CardDescription>
+          <CardDescription>Accédez à votre espace Hippocampe.</CardDescription>
         </CardHeader>
         <form
           onSubmit={(e) => {
@@ -30,7 +30,7 @@ function Login() {
             <FormError error={signIn.error} />
           </CardContent>
           <CardFooter className="mt-6 flex flex-col gap-3">
-            <Button type="submit" className="w-full" disabled={signIn.isPending}>
+            <Button type="submit" className="mm-action w-full" disabled={signIn.isPending}>
               Se connecter
             </Button>
             <p className="text-sm text-muted-foreground">

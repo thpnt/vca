@@ -1,83 +1,107 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
-import { Check } from 'lucide-react'
 import { FormError } from '@/components/field'
-import { display, FamilyShell, glass, PageHeader, primaryButton, secondaryButton } from '@/components/hippocampe'
+import { FamilyShell, PageHeader, primaryButton, secondaryButton } from '@/components/hippocampe'
 import { useMe } from '@/hooks/accounts'
 import { useMemory, usePublish } from '@/hooks/memories'
 import { requireSpace } from '@/lib/guards'
-import { cn } from '@/lib/utils'
 
 export const Route = createFileRoute('/family_/memories/$memoryId_/preview')({
   beforeLoad: ({ context }) => requireSpace(context.queryClient, '/family'),
-  component: PreviewPage,
+  validateSearch: (s: Record<string, unknown>): { step?: 'planning' } =>
+    s.step === 'planning' ? { step: 'planning' } : {},
+  component: Preview,
 })
-
-function PreviewPage() {
-  const { memoryId } = Route.useParams()
-  const { data: me } = useMe()
-  const { data: memory } = useMemory(memoryId)
-  const publish = usePublish(memoryId)
-  const patientName = me?.patients.find((p) => p.id === memory?.patient_id)?.display_name ?? 'le patient'
-
+function Preview() {
+  const { memoryId } = Route.useParams(),
+    { step } = Route.useSearch()
+  const navigate = Route.useNavigate()
+  const { data: m, error } = useMemory(memoryId),
+    publish = usePublish(memoryId),
+    { data: me } = useMe()
+  const patient = me?.patients.find((p) => p.id === m?.patient_id)
   return (
-    <FamilyShell active="/family/memories/new">
+    <FamilyShell memoryPatientId={m?.patient_id} active="/family/memories">
       {() =>
-        memory && (
+        !m ? (
+          <p role="status">{error?.message ?? 'Chargement…'}</p>
+        ) : (
           <>
             <PageHeader
-              title={memory.title}
+              title={m.status === 'published' ? m.title : 'Un nouveau souvenir'}
               action={
-                <div className="flex flex-wrap gap-3">
-                  <Link to="/family/memories" className={secondaryButton}>
-                    Retour aux souvenirs
-                  </Link>
-                  {memory.status === 'ready' && (
-                    <button type="button" className={primaryButton} onClick={() => publish.mutate()} disabled={publish.isPending}>
-                      Envoyer à {patientName}
+                <>
+                  {step ? (
+                    <button className={secondaryButton} onClick={() => navigate({ search: {} })}>
+                      Retour
                     </button>
+                  ) : (
+                    <Link className={secondaryButton} to="/family/memories">
+                      Souvenirs
+                    </Link>
                   )}
-                </div>
+                  {m.status === 'ready' &&
+                    (step ? (
+                      <button className={primaryButton} disabled={publish.isPending} onClick={() => publish.mutate()}>
+                        Envoyer maintenant
+                      </button>
+                    ) : (
+                      <button className={primaryButton} onClick={() => navigate({ search: { step: 'planning' } })}>
+                        Continuer
+                      </button>
+                    ))}
+                </>
               }
             />
+            <div className="mm-steps" aria-label="Étapes de création">
+              {['Les photos', 'Ton récit', 'Les questions', 'Planning'].map((l, i) => (
+                <span key={l} className={'live-step ' + (i === (step ? 3 : 2) ? 'current' : '')}>
+                  {i + 1}　{l}
+                </span>
+              ))}
+            </div>
             <FormError error={publish.error} />
-            <div className="grid gap-hc-desktop-gap lg:grid-cols-[3fr_2fr]">
-              <div className="grid content-start gap-hc-desktop-gap">
-                {memory.film_url && (
-                  <video src={memory.film_url} controls playsInline aria-label="Film du souvenir" className="aspect-video w-full rounded-hc-photo bg-hc-ink" />
+            <div className="mm-creation">
+              <article className="mm-card mm-preview">
+                {m.film_url && (
+                  <video controls playsInline src={m.film_url} aria-label={m.title} className="w-full rounded-xl" />
                 )}
-                {memory.script && (
-                  <section className={cn(glass, 'p-hc-panel')}>
-                    <h2 className={cn(display, 'text-hc-step')}>Le script lu par {memory.narrator_name}</h2>
-                    <p className="mt-3 whitespace-pre-line text-hc-body">{memory.script}</p>
-                  </section>
+                <h2>{m.title}</h2>
+                <p>Voix de {m.narrator_name}</p>
+                {m.script && (
+                  <details>
+                    <summary>Lire le récit</summary>
+                    <p>{m.script}</p>
+                  </details>
                 )}
-              </div>
-              {memory.exercise && (
-                <section className={cn(glass, 'p-hc-panel')}>
-                  <h2 className={cn(display, 'text-hc-step')}>
-                    Les {memory.exercise.questions.length} questions
-                  </h2>
-                  <ol className="mt-4 grid gap-6">
-                    {memory.exercise.questions.map((q, i) => (
-                      <li key={q.id}>
-                        <p className="text-hc-body font-medium">
-                          {i + 1}. {q.prompt}
-                        </p>
-                        <ul className="mt-2 grid grid-cols-2 gap-2 text-hc-body">
-                          {q.options.map((o) => (
-                            <li
-                              key={o.id}
-                              className={cn('flex items-center gap-2 rounded-hc-card px-3 py-2', o.id === q.answer_id ? 'bg-hc-paper font-medium' : 'text-hc-muted')}
-                            >
-                              {o.id === q.answer_id && <Check className="size-4 shrink-0" aria-hidden />}
-                              {o.text}
-                              {o.id === q.answer_id && <span className="sr-only"> (bonne réponse)</span>}
-                            </li>
-                          ))}
-                        </ul>
-                      </li>
-                    ))}
-                  </ol>
+              </article>
+              {step ? (
+                <section className="mm-plan">
+                  <h4>Avec la voix de qui ?</h4>
+                  <div className="mm-card">{m.narrator_name}</div>
+                  <h4>Dans quelle séance ?</h4>
+                  <p>La programmation par créneau est indisponible.</p>
+                  <small>
+                    {m.status === 'published'
+                      ? 'Souvenir publié.'
+                      : `L’envoi immédiat rend le souvenir disponible sur la tablette de ${patient?.display_name ?? 'votre proche'}.`}
+                  </small>
+                </section>
+              ) : (
+                <section className="mm-editor">
+                  <h4>Les questions proposées</h4>
+                  <small>Questions générées pour ce souvenir · lecture seule</small>
+                  {m.exercise?.questions.map((q, i) => (
+                    <article className="mm-card" key={q.id}>
+                      <small>Question {i + 1}</small>
+                      <h4>{q.prompt}</h4>
+                      {q.options.map((o) => (
+                        <div className="live-option" key={o.id}>
+                          {o.text}
+                          {o.id === q.answer_id && <span>Bonne réponse</span>}
+                        </div>
+                      ))}
+                    </article>
+                  ))}
                 </section>
               )}
             </div>

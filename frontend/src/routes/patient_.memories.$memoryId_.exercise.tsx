@@ -1,9 +1,9 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
-import { Check, Heart, Mic, Square } from 'lucide-react'
+import { Heart, Mic, Square } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { FormError } from '@/components/field'
-import { display, focusRing, Rings, sessionButton } from '@/components/hippocampe'
-import { useMe } from '@/hooks/accounts'
+import { focusRing, sessionButton } from '@/components/hippocampe'
+import { Tablette } from '@/components/tablette'
 import { type MemoryDetail, useMemory, usePatientMemories } from '@/hooks/memories'
 import { useSendMessage } from '@/hooks/messages'
 import { formatTime, useRecorder } from '@/hooks/recorder'
@@ -16,21 +16,22 @@ export const Route = createFileRoute('/patient_/memories/$memoryId_/exercise')({
   component: ExercisePage,
 })
 
-const ease = 'ease-[cubic-bezier(0.23,1,0.32,1)]'
-const rise = 'animate-in fade-in slide-in-from-bottom-12 fill-mode-backwards duration-500 motion-reduce:animate-none'
 const ink = 'bg-hc-ink text-hc-paper shadow-hc-action'
 
 type Answered = AnswerResult & { chosen: string }
 
 function ExercisePage() {
   const { memoryId } = Route.useParams()
-  const { data: memory } = useMemory(memoryId)
+  const { data: memory, error } = useMemory(memoryId)
   const [done, setDone] = useState(false)
-  if (!memory) return <div className="min-h-svh bg-hc-session" />
+  if (!memory)
+    return (
+      <Tablette>
+        <p role="status">{error?.message ?? 'Chargement…'}</p>
+      </Tablette>
+    )
   return (
-    <div className="min-h-svh bg-hc-session font-hc-ui text-hc-ink">
-      {done ? <End memory={memory} /> : <Questions memory={memory} onDone={() => setDone(true)} />}
-    </div>
+    <Tablette>{done ? <End memory={memory} /> : <Questions memory={memory} onDone={() => setDone(true)} />}</Tablette>
   )
 }
 
@@ -81,89 +82,49 @@ function Questions({ memory, onDone }: { memory: MemoryDetail; onDone: () => voi
 
   const leave = () => {
     const current = answered?.session ?? session
-    if (current?.status === 'in_progress') quit.mutate(current.id, { onSettled: () => navigate({ to: '/patient' }) })
+    if (current?.status === 'in_progress') quit.mutate(current.id, { onSuccess: () => navigate({ to: '/patient' }) })
     else navigate({ to: '/patient' })
   }
 
-  const entered = !!question
   const rightText = question?.options.find((o) => o.id === answered?.answer_id)?.text
-
   return (
-    <div className="flex min-h-svh flex-col">
-      <div className={cn('relative shrink-0 transition-all duration-700 motion-reduce:transition-none', ease, entered ? 'h-[30svh] px-8 pt-8' : 'h-svh')}>
-        {cover && (
-          <img
-            src={cover}
-            alt={memory.title}
-            className={cn('size-full object-cover transition-[border-radius] duration-700', entered ? 'rounded-hc-photo' : 'rounded-none')}
-          />
-        )}
-        <button
-          type="button"
-          onClick={leave}
-          disabled={quit.isPending}
-          className={cn('absolute top-12 right-12 min-h-hc-touch rounded-hc-pill bg-hc-media-label px-5 text-hc-lead text-hc-paper', focusRing)}
-        >
-          Quitter
-        </button>
-      </div>
-      <FormError error={start.error} />
-      {session && question && (
-        <div key={index} className="flex flex-1 flex-col px-8 pt-6 pb-8">
-          <h1 className={cn(rise, display, 'text-hc-question')} style={{ animationDelay: '350ms' }}>
-            {question.prompt}
-          </h1>
-          <p className={cn(rise, 'mt-2 text-hc-lead text-hc-muted')} style={{ animationDelay: '400ms' }}>
-            Question {index + 1} sur {session.question_count}
-          </p>
-          <ul className="mt-6 grid grid-cols-2 gap-4">
-            {question.options.map((o, i) => {
-              const right = answered?.answer_id === o.id
-              const missed = answered?.chosen === o.id && !answered.correct
-              return (
-                <li key={o.id} className={rise} style={{ animationDelay: `${480 + i * 60}ms` }}>
-                  <button
-                    type="button"
-                    aria-disabled={!!answered}
-                    onClick={() => choose(o.id)}
-                    className={cn(
-                      'flex min-h-hc-session-action w-full items-center gap-4 rounded-hc-card border px-6 text-left text-hc-session-body transition-[background-color,color,opacity,transform] duration-300 active:scale-[0.98]',
-                      focusRing,
-                      right
-                        ? 'border-hc-ink bg-hc-ink text-hc-paper'
-                        : missed
-                          ? 'border-hc-muted/40 bg-hc-paper text-hc-muted'
-                          : answered && !right
-                            ? 'border-hc-glass-edge bg-hc-paper/50 opacity-40'
-                            : 'border-hc-glass-edge bg-hc-paper/85 shadow-hc-glass',
-                    )}
-                  >
-                    <span className="flex-1">{o.text}</span>
-                    {right && (
-                      <span className="grid size-9 place-items-center rounded-full bg-hc-paper text-hc-ink">
-                        <Check className="size-5" aria-label="Bonne réponse" />
-                      </span>
-                    )}
-                  </button>
-                </li>
-              )
-            })}
-          </ul>
-          <div className="mt-6 flex min-h-hc-session-action items-center justify-between gap-6" aria-live="polite">
-            {answered && (
-              <>
-                <p className={cn(rise, 'text-hc-session-body')}>
-                  {answered.correct ? 'Oui, bravo.' : `C'était : ${rightText}.`}
-                </p>
-                <button type="button" className={cn(rise, sessionButton, ink)} onClick={next}>
-                  {answered.session.status === 'completed' ? 'Terminer' : 'Suivante'}
-                </button>
-              </>
-            )}
-          </div>
-          <FormError error={answer.error} />
+    <div className="mamie-question">
+      <button className="live-quit" onClick={leave} disabled={start.isPending || quit.isPending || answer.isPending}>
+        Quitter
+      </button>
+      <div className="mamie-question-photo">{cover && <img src={cover} alt={memory.title} />}</div>
+      <section className="mamie-prompt">
+        <div className="mamie-byline">
+          <span>{memory.narrator_name} te demande :</span>
         </div>
-      )}
+        {question && (
+          <>
+            <h1 aria-live="polite">{question.prompt}</h1>
+            {answered ? (
+              <div className="mamie-feedback">
+                <p role="status">{answered.correct ? 'Oui, c’est ça !' : 'C’était : ' + rightText + '.'}</p>
+                <button className="mamie-action" onClick={next}>
+                  {answered.session.status === 'completed' ? 'Terminer' : 'Continuer'}
+                </button>
+              </div>
+            ) : (
+              <div className="mamie-options">
+                {question.options.map((o) => (
+                  <button
+                    key={o.id}
+                    className="mamie-action light"
+                    disabled={answer.isPending || quit.isPending}
+                    onClick={() => choose(o.id)}
+                  >
+                    {o.text}
+                  </button>
+                ))}
+              </div>
+            )}
+          </>
+        )}
+        <FormError error={start.error ?? answer.error ?? quit.error} />
+      </section>
     </div>
   )
 }
@@ -173,7 +134,6 @@ const MAX_MESSAGE_SECONDS = 60
 /** The relative's portrait comes back: send them a bisou or a short voice message, or simply leave. */
 function End({ memory }: { memory: MemoryDetail }) {
   const navigate = useNavigate()
-  const { data: me } = useMe()
   const send = useSendMessage(memory.patient_id)
   const rec = useRecorder(MAX_MESSAGE_SECONDS)
   const [recordMode, setRecordMode] = useState(false)
@@ -193,22 +153,26 @@ function End({ memory }: { memory: MemoryDetail }) {
         : rec.sample
           ? `Envoyer ce message à ${author} ?`
           : `Votre message pour ${author}`
-      : `Merci ${me?.profile.display_name ?? ''}. Voulez-vous envoyer un bisou à ${author} ?`
+      : `${author} pense à toi.`
 
   return (
-    <div className="grid min-h-svh content-center justify-items-center gap-8 px-8 text-center">
-      <Rings name={author} />
-      <h1 className={cn(display, 'max-w-3xl text-hc-question')} aria-live="polite">
-        {title}
-      </h1>
+    <div className="mamie-end">
+      <span className="live-monogram">{author[0]}</span>
+      <h1 aria-live="polite">{title}</h1>
+      {!send.isSuccess && !recordMode && <p>Tu veux lui envoyer un bisou ?</p>}
       {!send.isSuccess && !recordMode && (
-        <div className="flex flex-wrap justify-center gap-4">
-          <button type="button" className={cn(sessionButton, ink)} disabled={send.isPending} onClick={() => send.mutate({ kind: 'bisou', memoryId: memory.id })}>
+        <div className="mamie-end-actions flex-wrap justify-center">
+          <button
+            type="button"
+            className="mamie-action"
+            disabled={send.isPending}
+            onClick={() => send.mutate({ kind: 'bisou', memoryId: memory.id })}
+          >
             <Heart className="size-7" aria-hidden /> Envoyer un bisou
           </button>
           <button
             type="button"
-            className={cn(sessionButton, 'bg-hc-paper text-hc-ink')}
+            className="mamie-action light"
             onClick={() => {
               setRecordMode(true)
               rec.start()
@@ -216,7 +180,7 @@ function End({ memory }: { memory: MemoryDetail }) {
           >
             <Mic className="size-7" aria-hidden /> Laisser un message
           </button>
-          <button type="button" className={cn(sessionButton, 'bg-hc-paper/60 text-hc-ink')} onClick={() => navigate({ to: '/patient' })}>
+          <button type="button" className="mamie-action light" onClick={() => navigate({ to: '/patient' })}>
             Pas maintenant
           </button>
         </div>
@@ -248,14 +212,14 @@ function End({ memory }: { memory: MemoryDetail }) {
             >
               Envoyer
             </button>
-            <button type="button" className={cn(sessionButton, 'bg-hc-paper text-hc-ink')} onClick={rec.start}>
+            <button type="button" className="mamie-action light" onClick={rec.start}>
               Recommencer
             </button>
           </div>
         </div>
       )}
       {recordMode && !rec.recording && !rec.sample && rec.error && (
-        <button type="button" className={cn(sessionButton, 'bg-hc-paper text-hc-ink')} onClick={() => setRecordMode(false)}>
+        <button type="button" className="mamie-action light" onClick={() => setRecordMode(false)}>
           Retour
         </button>
       )}

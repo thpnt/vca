@@ -1,0 +1,1187 @@
+@font-face {
+  font-family: Outfit;
+  src: url('/memoire/outfit.woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: Vietnam;
+  src: url('/memoire/vietnam-300.woff2');
+  font-weight: 300;
+  font-display: swap;
+}
+@font-face {
+  font-family: Vietnam;
+  src: url('/memoire/vietnam-400.woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+.memoire,
+.mamie {
+  --page: var(--color-hc-canvas);
+  --card: var(--color-hc-glass);
+  --pill: var(--color-hc-nav-active);
+  --ink: var(--color-hc-ink);
+  --secondary: var(--color-hc-muted);
+  --tertiary: #8a8388;
+  --action: #2e0e2a;
+  --gold: #e2c88e;
+  --series-0: #8732b0;
+  --series-1: #cf8900;
+  --series-2: #bd76e7;
+  --display: var(--font-hc-display);
+  --body: var(--font-hc-ui);
+  --gap: 24px;
+  --rail: 248px;
+  --round: 14px;
+  --feature-radius: 26px;
+  --shadow: 0 22px 42px rgb(52 40 27 / 6%);
+}
+.memoire {
+  min-height: 100svh;
+  display: grid;
+  grid-template-columns: var(--rail) minmax(0, 1fr);
+  align-items: start;
+  gap: 32px;
+  padding: 24px;
+  background:
+    linear-gradient(to bottom, transparent 58%, var(--page) 100%) top/100% 510px no-repeat,
+    url('/memoire/peinture.webp') center bottom/cover no-repeat,
+    var(--page);
+  background-size:
+    100% 510px,
+    100% 620px;
+  background-position:
+    top,
+    center -110px;
+  color: var(--ink);
+  font: 300 15px/1.5 var(--body);
+}
+.memoire button {
+  cursor: pointer;
+}
+.memoire button:focus-visible,
+.memoire input:focus-visible {
+  outline: 3px solid var(--action);
+  outline-offset: 3px;
+}
+.memoire small {
+  display: block;
+  font: 300 13px/1.55 var(--body);
+  color: var(--secondary);
+}
+.memoire h1,
+.memoire h2,
+.memoire h3,
+.memoire blockquote,
+.memoire strong {
+  font-family: var(--display);
+  line-height: 1.13;
+  font-weight: 400;
+  letter-spacing: -0.035em;
+}
+.memoire h1 {
+  font-size: 66px;
+  letter-spacing: -0.025em;
+}
+.memoire h1 em {
+  font-weight: 300;
+  font-style: normal;
+}
+.memoire h2 {
+  font-size: 34px;
+}
+.memoire h3 {
+  font-size: 20px;
+}
+.memoire h4 {
+  font-size: 15px;
+  font-weight: 400;
+}
+.mm-rail,
+.mm-card,
+.mm-preview,
+.mm-dialog {
+  background: var(--card);
+  border-radius: var(--round);
+}
+.mm-rail {
+  position: sticky;
+  top: 24px;
+  height: calc(100svh - 48px);
+  min-height: 540px;
+  padding: 28px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  border-radius: 16px;
+}
+.mm-logo {
+  width: 128px;
+  margin: 0 0 25px 10px;
+}
+.mm-rail nav {
+  display: grid;
+  gap: 4px;
+}
+.mm-rail nav :is(button, a),
+.mm-settings {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 14px;
+  height: 45px;
+  text-align: left;
+  color: var(--secondary);
+  border-radius: 12px;
+}
+.mm-rail nav :is(button, a)[aria-current='page'],
+.mm-rail nav :is(button, a):hover {
+  background: #eae4da;
+  color: var(--action);
+  font-weight: 400;
+}
+.mm-rail nav img,
+.mm-settings img {
+  width: 20px;
+}
+.mm-settings {
+  margin-top: auto;
+  margin-bottom: 32px;
+}
+.mm-account {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: white;
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+.mm-account span {
+  display: grid;
+  place-items: center;
+  background: #dac7e4;
+  color: white;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+}
+.mm-main {
+  min-width: 0;
+  padding: 26px 8px 24px 0;
+}
+.mm-main header {
+  position: relative;
+  min-height: 146px;
+  padding-right: 265px;
+}
+.mm-main header > small {
+  margin: 0 0 8px;
+}
+.mm-main header > p {
+  font-size: 18px;
+  color: var(--secondary);
+  margin-top: 8px;
+}
+.mm-actions {
+  position: absolute;
+  right: 0;
+  top: 26px;
+  display: flex;
+  gap: 12px;
+}
+.memoire .mm-action {
+  background: var(--action);
+  color: white;
+  height: 54px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 999px;
+  font: 400 16px var(--display);
+  box-shadow: 0 12px 22px #30102c26;
+  white-space: nowrap;
+}
+.memoire .secondary {
+  background: white;
+  color: var(--ink);
+  box-shadow: var(--shadow);
+}
+.memoire .mm-action:active {
+  transform: scale(0.98);
+}
+.mm-card {
+  padding: 24px;
+  box-shadow: var(--shadow);
+}
+.mm-row,
+.mm-score,
+.mm-person,
+.mm-send,
+.mm-audio,
+.mm-player,
+.mm-wave,
+.mm-result,
+.mm-tabs,
+.mm-legend,
+.mm-tags {
+  display: flex;
+  align-items: center;
+}
+.mm-row,
+.mm-result {
+  justify-content: space-between;
+}
+.mm-row {
+  font-size: 14px;
+  font-weight: 400;
+}
+.mm-home {
+  display: grid;
+  grid-template-columns: minmax(0, 1.84fr) minmax(0, 1fr);
+  gap: var(--gap);
+  margin: 40px 8px 0 -8px;
+}
+.mm-home .mm-card,
+.mm-next {
+  border-radius: var(--feature-radius);
+  padding: 26px;
+}
+.mm-last {
+  grid-row: span 2;
+}
+.mm-film,
+.mm-media {
+  position: relative;
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 18px;
+}
+.mm-film {
+  margin: 18px 0 20px;
+}
+.mm-film img,
+.mm-media img {
+  width: 100%;
+  aspect-ratio: 16/9;
+  object-fit: cover;
+}
+.mm-film b,
+.mm-media button,
+.mm-player b {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #fffffff2;
+}
+.mm-film b,
+.mm-media button {
+  width: 68px;
+  height: 68px;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 22px;
+}
+.mm-score {
+  gap: 18px;
+  margin: 26px 0;
+}
+.mm-score strong {
+  font-size: 48px;
+  white-space: nowrap;
+}
+.mm-score button {
+  margin-left: auto;
+  white-space: nowrap;
+  border-bottom: 1px solid;
+  font-weight: 400;
+  font-size: 14px;
+}
+.mm-message {
+  display: flex;
+  flex-direction: column;
+  font-weight: 400;
+  min-height: 300px;
+}
+.mm-message blockquote {
+  font-size: 27px;
+  font-weight: 300;
+  line-height: 1.34;
+  margin: 24px 0;
+}
+.mm-message .mm-player {
+  margin-top: auto;
+}
+.mm-player {
+  gap: 12px;
+  text-align: left;
+  width: max-content;
+  max-width: 100%;
+}
+.mm-player b {
+  width: 44px;
+  height: 44px;
+  background: var(--action);
+  color: white;
+  font-size: 13px;
+  flex-shrink: 0;
+}
+.mm-wave {
+  gap: 4px;
+  overflow: hidden;
+}
+.mm-wave i {
+  display: block;
+  background: currentColor;
+  width: 3px;
+  min-width: 2px;
+  border-radius: 3px;
+}
+.mm-wave small {
+  white-space: nowrap;
+}
+.mm-next {
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  justify-content: end;
+  min-height: 274px;
+  background:
+    linear-gradient(transparent 35%, #f9f7f3ed 77%, var(--card)),
+    url('/memoire/wimereux.webp') center/cover;
+}
+.mm-tabs {
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+.mm-chip {
+  border-radius: 999px;
+  background: var(--pill);
+  padding: 7px 14px;
+  font-size: 14px;
+  font-weight: 400;
+  white-space: nowrap;
+}
+.mm-chip.on,
+.mm-steps b {
+  background: var(--action);
+  color: white;
+}
+.mm-library {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--gap);
+}
+.mm-library .mm-card {
+  position: relative;
+  text-align: left;
+  padding: 12px 12px 16px;
+}
+.mm-library img {
+  width: 100%;
+  aspect-ratio: 1.64;
+  object-fit: cover;
+  border-radius: 12px;
+}
+.mm-library .mm-chip {
+  position: absolute;
+  top: 24px;
+  left: 24px;
+}
+.mm-library h4 {
+  margin: 12px 4px 2px;
+}
+.mm-library small {
+  margin-left: 4px;
+}
+.mm-steps {
+  display: flex;
+  gap: 40px;
+  margin: 4px 0 20px;
+}
+.mm-steps button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: white;
+  color: var(--secondary);
+  padding: 8px 14px 8px 8px;
+  border-radius: 999px;
+}
+.mm-steps button.current {
+  background: var(--pill);
+  color: var(--action);
+  font-weight: 400;
+}
+.mm-steps b {
+  border-radius: 50%;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+}
+.mm-steps button.current ~ button b {
+  background: var(--pill);
+  color: var(--ink);
+}
+.mm-steps button + button:before {
+  content: '';
+  position: absolute;
+  width: 24px;
+  height: 2px;
+  background: var(--ink);
+  left: -32px;
+}
+.mm-creation {
+  display: grid;
+  align-items: start;
+  grid-template-columns: minmax(0, 1.27fr) minmax(0, 1fr);
+  gap: var(--gap);
+  margin-right: 8px;
+}
+.mm-preview {
+  padding: 16px;
+}
+.mm-preview h2 {
+  font-size: 30px;
+  margin: 14px 4px 6px;
+}
+.mm-preview p {
+  margin: 0 4px 4px;
+  color: var(--secondary);
+}
+.mm-media {
+  border-radius: 12px;
+}
+.mm-media:not(.wide) img {
+  aspect-ratio: 4/3;
+}
+.mm-media .mm-chip,
+.mm-media small {
+  position: absolute;
+  left: 16px;
+  top: 16px;
+}
+.mm-media small {
+  left: auto;
+  top: auto;
+  bottom: 12px;
+  right: 12px;
+  color: white;
+  background: #211a14aa;
+  padding: 8px 12px;
+  border-radius: 12px;
+}
+.mm-media button {
+  width: 56px;
+  height: 56px;
+  background: white;
+  font-size: 15px;
+}
+.mm-audio {
+  gap: 16px;
+  margin-top: 16px;
+}
+.mm-audio .mm-wave {
+  gap: 3px;
+}
+.mm-editor > p,
+.mm-plan > small,
+.mm-editor article small {
+  color: var(--tertiary);
+}
+.mm-editor p {
+  margin: 4px 0 14px;
+  font-size: 14px;
+}
+.mm-editor article {
+  margin-top: 14px;
+  padding: 18px;
+}
+.mm-editor article h4,
+.mm-editor article p {
+  margin: 10px 0;
+}
+.mm-editor label,
+.mm-days button,
+.mm-voices button {
+  display: flex;
+  align-items: center;
+}
+.mm-editor label {
+  gap: 8px;
+  background: var(--pill);
+  border-radius: 10px;
+  margin-top: 8px;
+  padding: 7px 12px;
+}
+.mm-editor input[type='text'],
+.mm-editor input:not([type]) {
+  flex: 1;
+  min-width: 0;
+}
+.memoire input {
+  accent-color: var(--action);
+}
+.mm-editor label span {
+  background: var(--gold);
+  border-radius: 8px;
+  padding: 3px 8px;
+  font-size: 12px;
+}
+.mm-editor article > button:not(.mm-edit) {
+  font-size: 13px;
+  margin: 10px 0;
+}
+.mm-edit {
+  width: 100%;
+  text-align: left;
+}
+.mm-edit span {
+  float: right;
+}
+.mm-edit small {
+  margin-top: 10px;
+}
+.mm-voices,
+.mm-days {
+  display: flex;
+  gap: 8px;
+  margin: 12px 0;
+}
+.mm-voices button,
+.mm-days > div {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+}
+.mm-voices button,
+.mm-days button {
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 12px;
+  background: var(--card);
+  padding: 12px;
+  border: 2px solid transparent;
+}
+.mm-voices img,
+.mm-person img,
+.mm-orbit img {
+  border-radius: 50%;
+  object-fit: cover;
+}
+.mm-voices img {
+  width: 50px;
+  height: 50px;
+}
+.mm-voices b,
+.mm-orbit b {
+  color: var(--action);
+}
+.mm-plan [aria-pressed='true'],
+.mm-family button[aria-pressed='true'] img {
+  border: 2px solid var(--action);
+}
+.mm-plan h4:not(:first-child),
+.mm-plan label {
+  margin-top: 32px;
+}
+.mm-days {
+  font-size: 13px;
+}
+.mm-days button {
+  width: 100%;
+  height: 130px;
+  margin-top: 8px;
+  font-size: 12px;
+  padding: 6px;
+}
+.mm-days img {
+  width: 100%;
+  border-radius: 7px;
+}
+.mm-days button:disabled {
+  background: transparent;
+  border: 1px dashed var(--tertiary);
+  cursor: default;
+  color: var(--tertiary);
+}
+.mm-plan label {
+  display: block;
+}
+.mm-plan input {
+  width: 20px;
+  height: 20px;
+  vertical-align: middle;
+}
+.mm-sessions,
+.mm-tracking,
+.mm-family {
+  display: grid;
+  gap: var(--gap);
+  align-items: start;
+}
+.mm-sessions {
+  grid-template-columns: minmax(0, 2.18fr) minmax(0, 1fr);
+  gap: 34px;
+  margin: 40px 28px 0 0;
+}
+.mm-sessions section article {
+  padding: 20px;
+  margin-bottom: 24px;
+}
+.mm-week .mm-row {
+  margin-bottom: 20px;
+}
+.mm-week .mm-row button {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: white;
+  font: 24px var(--display);
+  margin-left: 8px;
+}
+.mm-dayrow {
+  display: grid;
+  grid-template-columns: 38px 110px minmax(0, 1fr);
+  align-items: center;
+  height: 56px;
+  padding: 0 14px;
+  margin-top: 10px;
+}
+.mm-dayrow strong {
+  font-size: 32px;
+}
+.mm-dayrow.today {
+  background: #f3f0e9;
+  border-radius: 12px;
+}
+.mm-entry {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--pill);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-weight: 400;
+  color: var(--action);
+}
+.mm-entry small:last-child {
+  margin-left: auto;
+}
+.mm-entry.warm,
+.mm-result:first-of-type .mm-chip {
+  background: #f1e6cf;
+}
+.mm-send {
+  gap: 12px;
+  margin: 14px 0;
+}
+.mm-send img {
+  width: 56px;
+  height: 56px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+.mm-sessions section p {
+  font-size: 14px;
+  margin-bottom: 14px;
+}
+.mm-sessions section .mm-action,
+.mm-profile .mm-action {
+  width: 100%;
+}
+.mm-mode {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  text-align: left;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  padding: 14px;
+  margin: 12px 0;
+  width: 100%;
+}
+.mm-mode[aria-pressed='true'] {
+  border-color: var(--secondary);
+  background: white;
+}
+.mm-tracking {
+  grid-template-columns: minmax(0, 1.74fr) minmax(0, 1fr);
+  margin-right: 8px;
+}
+.mm-legend {
+  gap: 18px;
+  font-size: 13px;
+  margin: 16px 0 10px;
+}
+.mm-legend span:before {
+  content: '';
+  width: 14px;
+  height: 3px;
+  background: var(--series);
+  display: inline-block;
+  vertical-align: middle;
+  margin-right: 6px;
+}
+.mm-tracking svg {
+  width: 100%;
+  overflow: visible;
+  margin: 2px 0 12px;
+}
+.mm-tracking text {
+  font: 13px var(--body);
+  fill: var(--secondary);
+}
+.mm-result {
+  gap: 12px;
+  margin-top: 16px;
+}
+.mm-result:last-child .mm-chip {
+  background: white;
+}
+.mm-family {
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 36.3%);
+  margin-right: 22px;
+}
+.mm-orbit {
+  position: relative;
+  width: 67%;
+  aspect-ratio: 1;
+  margin: 62px auto 110px;
+  border: 2px dotted #a59d90;
+  border-radius: 50%;
+}
+.mm-orbit button,
+.mm-center {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: grid;
+  justify-items: center;
+  text-align: center;
+}
+.mm-center {
+  left: 50%;
+  top: 53%;
+}
+.mm-center img {
+  width: 126px;
+  margin-bottom: 14px;
+}
+.mm-orbit button {
+  width: 100px;
+  height: 68px;
+}
+.mm-orbit button img {
+  width: 68px;
+  height: 68px;
+  border: 2px solid transparent;
+  box-shadow: var(--shadow);
+}
+.mm-orbit button span {
+  background: var(--page);
+  border-radius: 12px;
+  padding: 5px 8px;
+}
+.mm-orbit button small {
+  margin: 4px 0;
+}
+.mm-orbit b {
+  background: var(--pill);
+  border-radius: 999px;
+  padding: 0 8px;
+}
+.mm-profile {
+  min-height: 548px;
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  border-radius: 20px;
+}
+.mm-person {
+  gap: 10px;
+  margin-bottom: 22px;
+}
+.mm-person img {
+  width: 76px;
+  height: 76px;
+}
+.mm-person h2 {
+  font-size: 30px;
+}
+.mm-profile h3 {
+  font-size: 24px;
+  margin: 10px 0 22px;
+}
+.mm-profile .mm-player {
+  margin: 8px 0;
+}
+.mm-tags {
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 20px 0;
+}
+.mm-profile .mm-action {
+  margin-top: auto;
+}
+.mm-dialog[open] {
+  position: fixed;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  padding: 24px;
+  width: min(460px, 90vw);
+  border: 1px solid var(--pill);
+  box-shadow: var(--shadow);
+  z-index: 5;
+}
+.mm-dialog img {
+  width: 100%;
+  border-radius: 12px;
+  margin-bottom: 12px;
+}
+.mm-dialog form input {
+  border: 1px solid var(--secondary);
+  padding: 10px;
+  display: block;
+  margin: 12px 0;
+}
+.mm-dialog button {
+  margin: 12px 12px 0 0;
+}
+@media (max-width: 1250px) {
+  .memoire {
+    --rail: 195px;
+    gap: var(--gap);
+  }
+  .mm-main header {
+    padding-right: 245px;
+  }
+  .memoire h1 {
+    font-size: 52px;
+  }
+  .mm-dayrow {
+    grid-template-columns: 36px 72px 1fr;
+  }
+  .mm-entry {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .mm-last .mm-score {
+    flex-wrap: wrap;
+  }
+  .mm-wave {
+    gap: 2px;
+  }
+  .mm-library,
+  .mm-sessions,
+  .mm-creation,
+  .mm-tracking {
+    gap: 16px;
+  }
+}
+@media (max-width: 960px) {
+  .memoire {
+    --rail: 64px;
+    gap: 16px;
+    padding: 12px;
+  }
+  .mm-rail {
+    padding: 12px 4px;
+  }
+  .mm-rail nav :is(button, a),
+  .mm-settings {
+    font-size: 0;
+  }
+  .mm-rail nav img {
+    width: 24px;
+  }
+  .mm-logo {
+    width: 100%;
+    margin: 12px 0 28px;
+  }
+  .mm-account div {
+    display: none;
+  }
+  .mm-account {
+    padding: 4px;
+  }
+  .mm-main header {
+    min-height: 150px;
+  }
+  .mm-sessions,
+  .mm-home {
+    margin-right: 0;
+  }
+  .mm-family {
+    grid-template-columns: 1fr 40%;
+    margin-right: 0;
+  }
+}
+@media (max-width: 720px) {
+  .memoire {
+    display: block;
+  }
+  .mm-rail {
+    position: static;
+    height: auto;
+    min-height: 0;
+  }
+  .mm-logo,
+  .mm-settings,
+  .mm-account {
+    display: none;
+  }
+  .mm-rail nav {
+    display: flex;
+    justify-content: space-around;
+  }
+  .mm-main {
+    padding: 20px 0;
+  }
+  .mm-main header {
+    padding: 0;
+    min-height: 0;
+    margin-bottom: 24px;
+  }
+  .memoire h1 {
+    font-size: 42px;
+  }
+  .mm-actions {
+    position: static;
+    margin-top: 14px;
+  }
+  .mm-home,
+  .mm-sessions,
+  .mm-tracking,
+  .mm-creation,
+  .mm-family {
+    grid-template-columns: 1fr;
+    margin: 0;
+    gap: 16px;
+  }
+  .mm-library {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .mm-message,
+  .mm-next {
+    min-height: 220px;
+  }
+  .mm-steps {
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .mm-steps button + button:before {
+    display: none;
+  }
+  .mm-person {
+    margin-bottom: 12px;
+  }
+  .mm-orbit {
+    margin-bottom: 120px;
+  }
+  .mm-dayrow {
+    padding: 0;
+    grid-template-columns: 34px 65px 1fr;
+  }
+  .mm-sessions .mm-week {
+    padding: 14px;
+  }
+  .mm-profile {
+    min-height: 400px;
+  }
+  .mm-audio {
+    flex-wrap: wrap;
+  }
+}
+@media print {
+  .mm-rail,
+  .mm-actions,
+  .mm-tabs {
+    display: none;
+  }
+  .memoire {
+    display: block;
+    background: white;
+  }
+  .mm-main header {
+    min-height: 110px;
+  }
+}
+.mm-dialog::backdrop {
+  background: #1e1a1d55;
+}
+.mm-rail nav img,
+.mm-settings img {
+  opacity: 0.68;
+}
+.mm-rail nav :is(button, a)[aria-current='page'] img {
+  opacity: 1;
+}
+.live-family .mm-settings button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.live-family .mm-rail select {
+  max-width: 100%;
+}
+.live-family .mm-next {
+  background: var(--card);
+  gap: 8px;
+}
+.live-family .mm-film img {
+  object-fit: cover;
+}
+.live-family .mm-card input,
+.live-family .mm-card select {
+  max-width: 100%;
+}
+@media (max-width: 960px) {
+  .live-family {
+    --rail: 86px;
+  }
+  .live-family .mm-rail select {
+    font-size: 12px;
+  }
+  .live-family .mm-settings {
+    display: flex;
+  }
+}
+@media (max-width: 720px) {
+  .live-family .mm-settings {
+    height: auto;
+    justify-content: end;
+    margin: 0;
+  }
+  .live-family .mm-settings button {
+    font-size: 12px;
+    padding: 8px;
+  }
+  .live-family .mm-rail select {
+    width: auto;
+  }
+  .live-family .mm-account {
+    display: none;
+  }
+}
+.live-family .mm-dayrow {
+  height: auto;
+  min-height: 56px;
+}
+.live-step,
+.live-option {
+  background: var(--card);
+  border-radius: 999px;
+  padding: 8px 14px;
+}
+.live-step.current,
+.live-option {
+  background: var(--pill);
+}
+.live-option {
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-radius: 10px;
+}
+.live-option span {
+  background: var(--gold);
+  padding: 3px 8px;
+  border-radius: 8px;
+  font-size: 12px;
+}
+.live-family .member-initial {
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: var(--pill);
+  color: var(--action);
+  font: 32px var(--display);
+}
+.live-family .member-initial.large {
+  width: 88px;
+  height: 88px;
+  font-size: 48px;
+}
+.live-family .mm-orbit [aria-pressed='true'] .member-initial {
+  outline: 2px solid var(--action);
+}
+.live-management,
+.live-member-list {
+  display: grid;
+  gap: 16px;
+  margin-top: 24px;
+}
+.live-management summary,
+.live-family .mm-preview summary {
+  cursor: pointer;
+  padding: 14px 0;
+}
+.live-family .mm-profile {
+  min-height: 240px;
+}
+.memoire.live-auth {
+  display: grid;
+  place-items: center;
+  grid-template-columns: 1fr;
+}
+.live-auth .mm-card {
+  border: 0;
+}
+.live-family .mm-orbit,
+.live-family .mm-profile {
+  overflow-wrap: anywhere;
+}
+.live-family .mm-entry {
+  overflow-wrap: anywhere;
+}
+.live-next {
+  position: relative;
+  overflow: hidden;
+}
+.live-next img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.live-next > div {
+  position: relative;
+  background: linear-gradient(transparent, var(--card) 50%);
+  margin: -26px;
+  padding: 70px 26px 26px;
+}
+.live-family .mm-score a {
+  margin-left: auto;
+}
+.live-family .mm-actions {
+  flex-wrap: wrap;
+}
+.live-family .mm-orbit button[aria-pressed='true'] {
+  z-index: 1;
+}
+.live-family .mm-main header {
+  overflow-wrap: anywhere;
+}
+.live-family .mm-card:has([role='alert']) {
+  overflow-wrap: anywhere;
+}
+@media (min-width: 721px) and (max-width: 1100px) {
+  .live-family .mm-main header:has(.mm-actions button + button) {
+    padding-right: 0;
+  }
+  .live-family .mm-main header:has(.mm-actions button + button) .mm-actions {
+    position: static;
+    margin-top: 12px;
+  }
+}

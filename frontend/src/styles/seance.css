@@ -1,0 +1,348 @@
+.mamie {
+  container-type: inline-size;
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  background:
+    linear-gradient(to bottom, transparent 90%, var(--page) 100%) top / 100% 56svh no-repeat,
+    url('/memoire/peinture.webp') center -10.4svh / 119% 66svh no-repeat,
+    var(--page);
+  color: var(--ink);
+  font-family: var(--display);
+}
+
+.mamie-stage {
+  /* Les mesures en em suivent le cadre de référence de 1180 × 820. */
+  font-size: min(1.355932cqw, 1.95122svh);
+  --title: 6em;
+  --question: 3.5em;
+  --copy: 1.875em;
+  --control: 1.875em;
+  --control-height: 3.2em;
+  --photo-radius: 0.9em;
+  position: relative;
+  width: 73.75em;
+  height: 51.25em;
+}
+.mamie h1 {
+  font-weight: 400;
+  font-size: var(--title);
+  line-height: 1.03;
+  letter-spacing: -0.028em;
+}
+.mamie p,
+.mamie-byline span,
+.mamie-print span {
+  font-family: var(--body);
+  font-weight: 300;
+  font-size: var(--copy);
+  line-height: 1.35;
+  color: var(--secondary);
+}
+.mamie button {
+  cursor: pointer;
+}
+.mamie button:focus-visible {
+  outline: 4px solid var(--ink);
+  outline-offset: 4px;
+}
+.mamie-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55em;
+  padding: 0 1.3em;
+  min-height: var(--control-height);
+  border-radius: 999px;
+  background: var(--action);
+  color: #fff9ed;
+  font-size: var(--control);
+  font-weight: 450;
+  letter-spacing: 0.012em;
+  box-shadow: 0 0.32em 0.72em rgb(40 28 15 / 17%);
+}
+.mamie-action.light {
+  background: white;
+  color: var(--ink);
+  box-shadow: var(--shadow);
+}
+.mamie-action svg,
+.mamie-caption svg {
+  width: 0.8em;
+  height: 0.8em;
+}
+.mamie-action:active {
+  transform: scale(0.985);
+}
+.mamie-rest {
+  display: grid;
+  grid-template-columns: 1fr 29.75em;
+  align-items: center;
+  gap: 2em;
+  padding: 10.5em 4em 0 6em;
+}
+.mamie-rest > div {
+  align-self: start;
+  padding-top: 1.9em;
+}
+.mamie-rest h1 {
+  margin: 0.22em 0 0.21em;
+}
+.mamie-rest p:last-child {
+  color: var(--ink);
+  white-space: nowrap;
+}
+.mamie-print,
+.mamie-question-photo {
+  border-radius: var(--photo-radius);
+  background: var(--card);
+  padding: 1em;
+  box-shadow: var(--shadow);
+}
+.mamie-print img,
+.mamie-question-photo img {
+  width: 100%;
+  object-fit: cover;
+  border-radius: 0.72em;
+}
+.mamie-print img {
+  aspect-ratio: 4/3;
+}
+.mamie-print span {
+  display: block;
+  margin-top: 0.42em;
+}
+.mamie-received,
+.mamie-end {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.mamie-portrait {
+  object-fit: cover;
+  border-radius: 50%;
+  border: 0.4em solid white;
+  box-shadow: 0 1.1em 2em rgb(53 32 19 / 13%);
+}
+.mamie-rings {
+  position: relative;
+  display: grid;
+  place-items: center;
+  margin: 5.3em 0 1em;
+  width: 23.2em;
+  aspect-ratio: 1;
+  border: 2px solid #ffffffb8;
+  border-radius: 50%;
+}
+.mamie-rings:before {
+  content: '';
+  position: absolute;
+  inset: 10.5%;
+  border: 2px solid #ffffffb8;
+  border-radius: 50%;
+}
+.mamie-rings .mamie-portrait {
+  width: 14.5em;
+  aspect-ratio: 1;
+}
+.mamie-received h1,
+.mamie-question h1 {
+  font-size: var(--question);
+  line-height: 1.08;
+}
+.mamie-received h1 em {
+  font-weight: 300;
+  font-style: normal;
+}
+.mamie-received p,
+.mamie-end p {
+  margin-top: 0.32em;
+}
+.mamie-received .mamie-action {
+  margin-top: 1.8em;
+  margin-left: 1.9em;
+  min-width: 8.6em;
+}
+
+.mamie:has(.mamie-film) {
+  background: var(--ink);
+}
+.mamie-film {
+  position: absolute;
+  inset: 0;
+  color: white;
+}
+.mamie-film > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.mamie-caption {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 6em 2em 4.4em;
+  text-align: center;
+  background: linear-gradient(transparent, rgb(29 23 19 / 80%));
+}
+.mamie-caption button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  min-height: 1.6em;
+  font-size: var(--control);
+}
+.mamie-caption p {
+  color: inherit;
+  margin-top: 0.22em;
+}
+.mamie-question {
+  display: grid;
+  grid-template-columns: 36.75em 1fr;
+  gap: 2.5em;
+  padding: 9.375em 3.75em 0 4.5em;
+  align-items: start;
+}
+.mamie-question-photo {
+  padding: 0.875em;
+  border-radius: 1.3em;
+}
+.mamie-question-photo img {
+  aspect-ratio: 1;
+}
+.mamie-byline {
+  display: flex;
+  align-items: center;
+  gap: 0.875em;
+}
+.mamie-byline .mamie-portrait {
+  border: 0;
+  width: 4em;
+  height: 4em;
+  box-shadow: none;
+}
+.mamie-question h1 {
+  margin: 0.43em 0 0.4em;
+}
+.mamie-options {
+  display: grid;
+  gap: 0.875em;
+}
+.mamie-options .mamie-action {
+  min-height: 2.93em;
+  padding: 0 0.5em;
+}
+.mamie-feedback .mamie-action {
+  margin-top: 0.6em;
+}
+.mamie-end {
+  padding-top: 6.5em;
+}
+.mamie-end .mamie-portrait {
+  width: 13.25em;
+  height: 13.25em;
+}
+.mamie-end h1 {
+  margin-top: 0.42em;
+}
+.mamie-end-actions {
+  display: flex;
+  gap: 1.25em;
+  margin: 5.6em 0 0 2.25em;
+}
+
+/* Le contenu de la tablette se lit en une colonne sur un téléphone en portrait. */
+@media (max-aspect-ratio: 1/1) {
+  .mamie-stage {
+    font-size: clamp(12px, 2.8vw, 16px);
+    width: 100%;
+    height: auto;
+    min-height: 100svh;
+    --title: 4em;
+    --question: 2.6em;
+    --copy: 1.65em;
+    --control: 1.55em;
+  }
+  .mamie-rest,
+  .mamie-question {
+    grid-template-columns: 1fr;
+    gap: 2em;
+    padding: 3em 2em;
+  }
+  .mamie-rest p:last-child {
+    white-space: normal;
+  }
+  .mamie-print,
+  .mamie-question-photo {
+    width: min(100%, 32em);
+    justify-self: center;
+  }
+  .mamie-question-photo img {
+    aspect-ratio: 16/9;
+  }
+  .mamie-received,
+  .mamie-end {
+    min-height: 100svh;
+    padding: 3em 1.5em;
+    justify-content: center;
+  }
+  .mamie-rings {
+    width: 18em;
+    margin-top: 0;
+  }
+  .mamie-rings .mamie-portrait {
+    width: 11em;
+  }
+  .mamie-received .mamie-action,
+  .mamie-end-actions {
+    margin-left: 0;
+  }
+  .mamie-end-actions {
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-top: 3em;
+  }
+}
+.live-monogram {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--pill);
+  color: var(--action);
+  border: 4px solid white;
+  width: 2.6em;
+  height: 2.6em;
+  font-size: 5em;
+  line-height: 1;
+}
+.live-secondary,
+.live-quit,
+.live-older summary {
+  font: 400 18px var(--body);
+  padding: 12px;
+  cursor: pointer;
+}
+.live-quit {
+  position: absolute;
+  right: 1em;
+  top: 1em;
+}
+.live-older {
+  padding: 1em 4em;
+}
+.live-older > div {
+  display: flex;
+  gap: 1em;
+  overflow: auto;
+}
+.live-older .mamie-print {
+  min-width: 12em;
+  max-width: 16em;
+}
+.mamie-print {
+  text-align: center;
+}
+.mamie-end-actions {
+  flex-wrap: wrap;
+}

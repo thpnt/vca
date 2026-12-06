@@ -1,19 +1,19 @@
 /* Tailwind v4 publie aussi chaque valeur comme variable CSS. */
 @theme static {
-  --color-hc-canvas: #fbf4ea;
+  --color-hc-canvas: #f2eee6;
   --color-hc-sun: #f8cf73;
   --color-hc-sun-soft: #f8d585;
-  --color-hc-ink: #1a1612;
-  --color-hc-muted: #5e554c;
+  --color-hc-ink: #1e1a1d;
+  --color-hc-muted: #5e585c;
   --color-hc-paper: #ffffff;
-  --color-hc-glass: rgb(255 255 255 / 28%);
+  --color-hc-glass: #f9f7f3;
   --color-hc-glass-edge: rgb(255 255 255 / 82%);
-  --color-hc-nav-active: rgb(255 255 255 / 72%);
+  --color-hc-nav-active: #ede8df;
   --color-hc-media-label: rgb(26 22 18 / 58%);
   --color-hc-audio-track: rgb(26 22 18 / 22%);
   --color-hc-avatar-peach: #d9a47a;
   --color-hc-avatar-sage: #b7c4a0;
-  --color-hc-chart-alone: #3b2a1c;
+  --color-hc-chart-alone: #8732b0;
   --color-hc-chart-hint: #b07a45;
   --color-hc-chart-missed: #e3d2bd;
   --color-hc-progress-start: #c4553d;
@@ -24,9 +24,9 @@
   --background-image-hc-session: radial-gradient(ellipse 61% 73% at 8% 6%, var(--color-hc-sun) 58%, transparent 100%), radial-gradient(ellipse 42% 51% at 98% 103%, var(--color-hc-sun) 35%, transparent 100%), linear-gradient(var(--color-hc-canvas), var(--color-hc-canvas));
   --background-image-hc-caption: linear-gradient(to top, rgb(26 22 18 / 80%), transparent);
 
-  --font-hc-display: "Times New Roman", Times, serif;
-  --font-hc-ui: "Geist Variable", system-ui, sans-serif;
-  --tracking-hc-display: -0.055em;
+  --font-hc-display: Outfit, sans-serif;
+  --font-hc-ui: Vietnam, system-ui, sans-serif;
+  --tracking-hc-display: -0.035em;
   --text-hc-meta: 0.8125rem;
   --text-hc-meta--line-height: 1.4;
   --text-hc-body: 1rem;

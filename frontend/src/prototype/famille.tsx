@@ -1,7 +1,7 @@
 // PROTOTYPE, jetable : écrans de l'espace famille (bureau, 1440 × 900) pour /prototype/ecrans.
 import { ChartColumn, Check, House, Images, LoaderCircle, Play, Plus, Upload, Users, X } from 'lucide-react'
 import { type ReactNode, useEffect, useState } from 'react'
-import { BIBLIOTHEQUE, cn, ETAPES, type Go, PATIENT, PROCHE, SOUVENIR, SUIVI, photo } from './donnees'
+import { cn, ETAPES, type Go, PATIENT, PROCHE, SOUVENIR, photo } from './donnees'
 
 export const verre = 'rounded-hc-card border border-hc-glass-edge bg-hc-glass shadow-hc-glass backdrop-blur-hc-glass'
 export const focus = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-hc-ink'
@@ -77,83 +77,8 @@ function EnTete({ children, action }: { children: ReactNode; action?: ReactNode 
   )
 }
 
-function Onde({ lu = 0.4 }: { lu?: number }) {
-  const barres = Array.from({ length: 36 }, (_, i) => 6 + Math.round(Math.abs(Math.sin(i * 1.7)) * 18))
-  return (
-    <div aria-hidden className="flex h-7 flex-1 items-center gap-[3px]">
-      {barres.map((h, i) => (
-        <span
-          key={i}
-          style={{ height: h }}
-          className={cn('w-[3px] rounded-full', i / barres.length < lu ? 'bg-hc-ink' : 'bg-hc-audio-track')}
-        />
-      ))}
-    </div>
-  )
-}
-
-export function Accueil({ go }: { go: Go }) {
-  return (
-    <Coquille go={go} actif="f-accueil">
-      <EnTete
-        action={
-          <button type="button" className={boutonPrincipal} onClick={() => go('f-creer')}>
-            <Plus className="size-5" aria-hidden /> Créer un souvenir
-          </button>
-        }
-      >
-        Bonjour {PROCHE.nom}
-      </EnTete>
-      <p className="-mt-4 mb-8 max-w-2xl text-hc-lead text-hc-muted">
-        {PATIENT.nom} a regardé « Le mariage de Paul » hier et a trouvé 2 réponses sur 3.
-      </p>
-      <div className="grid grid-cols-[2fr_1fr] gap-hc-desktop-gap">
-        <article className={cn(verre, 'p-hc-panel')}>
-          <h2 className="text-hc-meta text-hc-muted">Dernière séance · hier, 16 h 20</h2>
-          <div className="mt-4 grid grid-cols-[1.2fr_1fr] gap-6">
-            <img src={photo('mariage-paul', 900, 700)} alt="" className="aspect-[4/3] w-full rounded-hc-photo object-cover" />
-            <div className="flex flex-col">
-              <p className={cn(titre, 'text-hc-step')}>Le mariage de Paul</p>
-              <p className="mt-2 text-hc-body text-hc-muted">Film regardé en entier, 3 questions, 4 min 12 s.</p>
-              <ul className="mt-6 grid gap-3 text-hc-body">
-                <li className="flex items-center gap-3"><Check className="size-5" aria-hidden /> Trouvée seule : l'église</li>
-                <li className="flex items-center gap-3"><Check className="size-5" aria-hidden /> Trouvée seule : la robe</li>
-                <li className="flex items-center gap-3 text-hc-muted"><X className="size-5" aria-hidden /> Pas ce jour-là : le mois</li>
-              </ul>
-              <button type="button" className={cn(boutonSecondaire, 'mt-auto self-start')} onClick={() => go('f-suivi')}>
-                Voir le suivi
-              </button>
-            </div>
-          </div>
-        </article>
-        <div className="grid content-start gap-hc-desktop-gap">
-          <article className={cn(verre, 'p-hc-panel')}>
-            <h2 className="text-hc-meta text-hc-muted">{PATIENT.nom} vous a répondu</h2>
-            <div className="mt-4 flex items-center gap-3">
-              <button type="button" aria-label="Écouter le message de Jeanne" className={cn('grid size-hc-touch shrink-0 place-items-center rounded-full bg-hc-ink text-hc-paper', focus)}>
-                <Play className="size-4" aria-hidden />
-              </button>
-              <Onde />
-              <span className="text-hc-meta tabular-nums text-hc-muted">0:12</span>
-            </div>
-          </article>
-          <article className={cn(verre, 'p-hc-panel')}>
-            <h2 className="text-hc-meta text-hc-muted">Prochain souvenir</h2>
-            <img src={photo('biarritz-plage', 600, 360)} alt="" className="mt-4 aspect-[5/3] w-full rounded-hc-photo object-cover" />
-            <p className={cn(titre, 'mt-4 text-hc-step')}>{SOUVENIR.titre}</p>
-            <p className="mt-1 text-hc-body text-hc-muted">Prêt à publier</p>
-            <button type="button" className={cn(boutonSecondaire, 'mt-4 w-full')} onClick={() => go('f-apercu')}>
-              Voir l'aperçu
-            </button>
-          </article>
-        </div>
-      </div>
-    </Coquille>
-  )
-}
-
 export function Creer({ go }: { go: Go }) {
-  const [photos, setPhotos] = useState(SOUVENIR.photos.map((s) => photo(s, 400, 400)))
+  const [photos, setPhotos] = useState(SOUVENIR.photos.map((s) => photo(s)))
   const [description, setDescription] = useState(SOUVENIR.description)
   const [voix, setVoix] = useState('lea')
   const pret = photos.length > 0 && description.trim().length > 0
@@ -354,123 +279,6 @@ export function Apercu({ go }: { go: Go }) {
               </li>
             ))}
           </ol>
-        </section>
-      </div>
-    </Coquille>
-  )
-}
-
-export function Souvenirs({ go }: { go: Go }) {
-  return (
-    <Coquille go={go} actif="f-souvenirs">
-      <EnTete
-        action={<button type="button" className={boutonPrincipal} onClick={() => go('f-creer')}><Plus className="size-5" aria-hidden /> Créer un souvenir</button>}
-      >
-        Souvenirs
-      </EnTete>
-      <ul className="grid grid-cols-3 gap-hc-desktop-gap">
-        {BIBLIOTHEQUE.map((s) => (
-          <li key={s.titre} className={cn(verre, 'p-4')}>
-            <img src={photo(s.seed, 600, 400)} alt="" className="aspect-[3/2] w-full rounded-hc-photo object-cover" />
-            <p className={cn(titre, 'mt-3 text-hc-step')}>{s.titre}</p>
-            <p className="mt-1 flex items-center justify-between text-hc-meta text-hc-muted">
-              {s.statut}
-              {s.statut === 'Prêt à publier' && (
-                <button type="button" className={cn('min-h-hc-touch font-medium text-hc-ink underline underline-offset-4', focus)} onClick={() => go('f-apercu')}>
-                  Voir l'aperçu
-                </button>
-              )}
-              {s.statut === 'Échec' && <span className="font-medium text-hc-ink">Relancer</span>}
-            </p>
-          </li>
-        ))}
-      </ul>
-    </Coquille>
-  )
-}
-
-export function Suivi({ go }: { go: Go }) {
-  const max = Math.max(...SUIVI.map((s) => s.seule + s.indice + s.manquee))
-  const series = [
-    { cle: 'seule', label: 'Seule', couleur: 'bg-hc-chart-alone' },
-    { cle: 'indice', label: 'Avec un indice', couleur: 'bg-hc-chart-hint' },
-    { cle: 'manquee', label: 'Pas ce jour-là', couleur: 'bg-hc-chart-missed' },
-  ] as const
-  return (
-    <Coquille go={go} actif="f-suivi">
-      <EnTete>Suivi de {PATIENT.nom}</EnTete>
-      <div className="grid grid-cols-[2fr_1fr] gap-hc-desktop-gap">
-        <section className={cn(verre, 'p-hc-panel')}>
-          <h2 className="text-hc-meta text-hc-muted">Questions par semaine</h2>
-          <div className="mt-6 flex h-64 items-end gap-6" role="img" aria-label="Réponses par semaine, voir le tableau">
-            {SUIVI.map((s) => (
-              <div key={s.semaine} className="flex flex-1 flex-col items-center gap-2">
-                <div className="flex w-full flex-col-reverse overflow-hidden rounded-t-md" style={{ height: `${((s.seule + s.indice + s.manquee) / max) * 220}px` }}>
-                  {series.map((serie) => (
-                    <span key={serie.cle} className={serie.couleur} style={{ flex: s[serie.cle] }} />
-                  ))}
-                </div>
-                <span className="text-hc-meta text-hc-muted">{s.semaine}</span>
-              </div>
-            ))}
-          </div>
-          <ul className="mt-6 flex gap-6 text-hc-meta">
-            {series.map((s) => (
-              <li key={s.cle} className="flex items-center gap-2"><span className={cn('size-3 rounded-sm', s.couleur)} />{s.label}</li>
-            ))}
-          </ul>
-        </section>
-        <section className={cn(verre, 'p-hc-panel')}>
-          <h2 className="text-hc-meta text-hc-muted">Dernières séances</h2>
-          <ul className="mt-4 grid gap-4 text-hc-body">
-            {['Le mariage de Paul · 2 sur 3', 'Noël rue des Lilas · 3 sur 3', 'Le mariage de Paul · 1 sur 3, arrêtée'].map((l) => (
-              <li key={l}>{l}</li>
-            ))}
-          </ul>
-          <p role="note" className="mt-6 text-hc-meta text-hc-muted">
-            Ces indicateurs décrivent l'utilisation des exercices. Ils ne mesurent pas l'évolution de la maladie et ne remplacent pas un avis médical.
-          </p>
-        </section>
-      </div>
-    </Coquille>
-  )
-}
-
-export function Proches({ go }: { go: Go }) {
-  return (
-    <Coquille go={go} actif="f-proches">
-      <EnTete>Proches et voix</EnTete>
-      <div className="grid grid-cols-2 gap-hc-desktop-gap">
-        <section className={cn(verre, 'p-hc-panel')}>
-          <h2 className={cn(titre, 'text-hc-step')}>Proches</h2>
-          <ul className="mt-4 grid gap-3">
-            {[
-              { nom: 'Léa', role: 'Fille, vous', c: 'bg-hc-avatar-peach' },
-              { nom: 'Paul', role: 'Fils', c: 'bg-hc-avatar-sage' },
-              { nom: 'Jeanne', role: 'Compte de la tablette', c: 'bg-hc-avatar-sage' },
-            ].map((p) => (
-              <li key={p.nom} className="flex items-center gap-3">
-                <Avatar nom={p.nom} couleur={p.c} />
-                <span className="text-hc-body font-medium">{p.nom}</span>
-                <span className="text-hc-meta text-hc-muted">{p.role}</span>
-              </li>
-            ))}
-          </ul>
-          <button type="button" className={cn(boutonSecondaire, 'mt-6')}>Inviter un proche</button>
-        </section>
-        <section className={cn(verre, 'p-hc-panel')}>
-          <h2 className={cn(titre, 'text-hc-step')}>Voix de narration</h2>
-          <ul className="mt-4 grid gap-4">
-            {['Léa · enregistrée le 12 nov.', 'Paul · enregistrée le 3 nov.'].map((v) => (
-              <li key={v} className="flex items-center gap-3">
-                <button type="button" aria-label={`Écouter ${v}`} className={cn('grid size-hc-touch shrink-0 place-items-center rounded-full bg-hc-ink text-hc-paper', focus)}>
-                  <Play className="size-4" aria-hidden />
-                </button>
-                <span className="text-hc-body">{v}</span>
-              </li>
-            ))}
-          </ul>
-          <button type="button" className={cn(boutonPrincipal, 'mt-6')}>Enregistrer ma voix</button>
         </section>
       </div>
     </Coquille>

@@ -1,79 +1,55 @@
 # Hippocampe · Guide de design
 
-La photo de famille est le point d’entrée. Sur l’accueil, elle prend plus de place que la navigation. Pendant une séance, elle reste visible à côté de la question. Au moment de regarder le souvenir, elle occupe tout l’écran et les paroles du proche viennent se poser dessus.
+## Mémoire · espace famille
 
-## Références et échelle
+Les sept écrans de référence sont exportés en 4320 × 2700 et composés sur un bureau de 1440 × 900. Le fond peint occupe le haut de page et se dissout dans le crème. Le rail reste à 24 px du bord. Les photos gardent leurs couleurs et leur netteté. Les contrôles se détachent des photos par une surface unie.
 
-| Parcours | Références fournies | Cadre de travail |
+| Token CSS | Valeur | Usage |
 | --- | --- | --- |
-| Famille, téléphone | Accueil, La photo, La voix, Aperçu, Questions, Envoi, Suivi | 393 × 852 |
-| Famille, bureau | Accueil — desktop (verre) | 1440 × 900 |
-| Séance de Jeanne, tablette paysage | Repos, Souvenir reçu, Lecture du souvenir, Question, Indice, Révélation, Fin de séance | 1180 × 820 |
+| `--page` | `#F2EEE6` | Fond sous la peinture |
+| `--card` | `#F9F7F3` | Rail, carte de contenu |
+| `--pill` | `#EDE8DF` | Filtre et choix au repos |
+| `--ink` | `#1E1A1D` | Titres et texte principal |
+| `--secondary` | `#5E585C` | Texte d’accompagnement |
+| `--tertiary` | `#8A8388` | Métadonnées |
+| `--action` | `#2E0E2A` | Action principale et sélection |
+| `--gold` | `#E2C88E` | Accent chaud |
+| `--display` | Outfit | Titres, citations et grands résultats |
+| `--body` | Be Vietnam Pro Light et Regular | Lecture et commandes |
+| `--rail` / `--gap` | 248 / 24 px | Navigation et gouttières |
+| `--feature-radius` / `--round` | 26 / 14 px | Cartes d’accueil et cartes compactes |
+| `--shadow` | Décalage 22 px, flou 42 px, opacité 6 % | Relief des cartes |
 
-Les cadres correspondent aux PNG divisés par trois. Ils guident la composition sans imposer de dimensions fixes au navigateur. Les aplats de couleur ont été échantillonnés dans les exports. Les tailles, les polices et les effets de verre sont des équivalents de mise en œuvre estimés à partir des images.
+L’accueil organise les informations autour de la dernière photo. La bibliothèque emploie trois colonnes de tirages. Les écrans de création conservent l’aperçu à gauche pendant le choix des réponses, de la voix et du créneau. Le cercle familial utilise les portraits comme sélecteurs du profil latéral.
 
-## Couleur et matière
+La feuille de style et les tokens sont partagés entre les écrans de la famille et de la tablette. [Styles Mémoire](frontend/src/styles/memoire.css)
 
-| Rôle | Token de couleur (préfixe Tailwind omis) | Usage |
+## Mémoire · tablette de Jeanne
+
+Les cinq vues Mamie utilisent les mêmes couleurs, le même fond peint et les mêmes familles typographiques que le bureau. Les exports de 3540 × 2460 correspondent à un cadre paysage de 1180 × 820. La date et l’heure du repos sont celles de la maquette.
+
+| Token tablette | Taille à 1180 × 820 | Usage |
 | --- | --- | --- |
-| Fond crème et lumière miel | `hc-canvas`, `hc-sun`, `hc-sun-soft` | Le miel éclaire le haut gauche. Un second halo occupe le bas droit sur tablette et bureau. |
-| Encre et texte secondaire | `hc-ink`, `hc-muted` | L’encre porte titres, valeurs, pictogrammes et actions principales. Le brun grisé porte dates, légendes et aides. |
-| Papier et verre | `hc-paper`, `hc-glass`, `hc-glass-edge`, `hc-nav-active` | Papier pour un choix sélectionné ou une action secondaire. Verre et filet lumineux pour cartes et navigation. |
-| Lecture sur photo | `hc-media-label`, `hc-paper` | Cartouche sombre sous une légende blanche. En plein écran, utiliser le dégradé `bg-hc-caption` derrière les sous-titres. |
-| Audio | `hc-ink`, `hc-audio-track` | Diviser la forme d’onde en portion lue et portion restante. Afficher la durée à côté. |
-| Avatars | `hc-avatar-peach`, `hc-avatar-sage` | Pêche pour Léa et sauge pour Jeanne dans l’accueil bureau. Associer l’initiale au nom. |
-| Suivi | `hc-chart-alone`, `hc-chart-hint`, `hc-chart-missed` | Empiler « Trouvée », « Pas ce jour-là » dans cet ordre du bas vers le haut. Accompagner les barres d’une légende et de valeurs accessibles. |
+| `--title` | 96 px | Salutation et fin de séance |
+| `--question` | 56 px | Invitation de Léa et question |
+| `--copy` | 30 px | Date, légende, sous-titres et texte secondaire |
+| `--control` | 30 px | Libellé de bouton |
+| `--control-height` | 96 px | Action principale |
+| `--photo-radius` | 14,4 px | Cadre du tirage au repos |
 
-Utiliser les fonds composés `bg-hc-family`, `bg-hc-desktop` et `bg-hc-session` à l’échelle de l’écran. La lumière se poursuit derrière les cartes. Une carte en verre superpose un fond translucide, une bordure claire de 1 px, un léger flou d’arrière-plan et une ombre chaude. Placer les photos et le texte **dans** cette surface pour les garder nets. Les photos gardent leurs couleurs et leur cadrage naturel, avec priorité aux visages.
+Au repos, le tirage ouvre le souvenir reçu. Les anneaux blancs signalent l’arrivée de Léa. Pendant la lecture, la photo couvre la tablette et le sous-titre reste en bas. La question place le tirage carré à gauche et trois réponses empilées à droite. En fin de séance, Jeanne peut envoyer un bisou ou revenir au repos. [Styles tablette](frontend/src/styles/seance.css)
 
-## Typographie
+## Connexion aux données
 
-Le mot-symbole « Hippocampe. », les salutations, les questions et les grands résultats utilisent une sérif fine, étroite et contrastée. Employer `font-hc-display font-normal tracking-hc-display`. Les sources typographiques originales ne sont pas identifiables avec certitude dans les PNG. Times New Roman sert de substitut système et Geist, déjà chargé par le projet, assure les textes d’interface.
+Les routes authentifiées utilisent les souvenirs, films, profils vocaux, membres, messages et séances du patient sélectionné. Les images de famille fournies comme exemples et les séries de données fictives restent réservées à la démonstration. La bibliothèque et le calendrier utilisent les séances d’exercice enregistrées comme mesure d’ouverture.
 
-| Style Tailwind | Taille indicative | Usage |
+| Écran | Fonction disponible | Donnée ou opération manquante |
 | --- | --- | --- |
-| `text-hc-meta` | 13 px | Aide, heure, légende |
-| `text-hc-body` / `text-hc-lead` | 16 / 18 px | Commandes, texte courant et introduction Famille |
-| `text-hc-step` / `text-hc-title` | 32 / 48 px | Étape de création et salutation mobile |
-| `text-hc-desktop-title` | 68 px | Salutation sur bureau |
-| `text-hc-session-body` | 28 px | Consigne et explication sur tablette |
-| `text-hc-question` / `text-hc-greeting` | 60 / 96 px | Question puis grande salutation de séance |
+| Planning et séances | Publication immédiate, historique hebdomadaire | Créneaux futurs, récurrence, accompagnement, notifications, accusé de réception sur tablette |
+| Questions | Lecture des questions et de la bonne réponse générées | Modification des questions, réponses et répliques après génération |
+| Suivi | Scores, durée, temps de réponse et réponses par séance | Type de question, recours à un indice, libellé de la question dans l’historique |
+| Cercle familial | Rattachement par email d’un compte existant, création de profils vocaux avec consentement | Invitation par email, photos de profil, lien de parenté, surnom, traits de voix et audio de démonstration du profil |
+| Film et messages | Film généré, titre, narrateur, lecture des messages audio | Sous-titres horodatés et transcription des messages |
+| Voix du film | Sélection avant la génération | Remplacement de la narration sur un film déjà généré |
 
-Les tailles en rem suivent les préférences du navigateur et portent leur propre interligne. Employer la graisse normale pour les grands titres, la graisse moyenne pour les libellés actifs. Laisser les phrases et les boutons s’étendre sur plusieurs lignes si le texte est agrandi.
-
-## Composition des parcours
-
-- **Famille, téléphone.** Aligner titres, cartes et boutons sur une marge de 20 px. L’accueil enchaîne le dernier souvenir, sa réponse audio, « Créer un souvenir » puis le prochain rendez-vous. La barre inférieure réunit cinq destinations avec icône et libellé. Dans la création, la remplacer par une action principale pleine largeur en pied d’écran. Le haut affiche le retour, cinq segments et « n sur 5 ». Garder la dernière réponse du formulaire accessible au défilement.
-- **Famille, bureau.** Laisser 24 px autour du rail de navigation en verre, large d’environ 248 px. Le profil de Léa ferme le rail en bas. Aligner la date, le titre et le résumé au-dessus de la grande carte de séance. Placer le bouton de création en haut à droite. Sous l’en-tête, répartir l’espace en deux colonnes proches de 2:1, séparées de 24 px. La réponse vocale et le prochain souvenir occupent la colonne étroite.
-- **Séance, tablette.** Au repos, associer la salutation à un tirage photo légendé. À la réception, centrer le portrait du proche dans de fins anneaux, puis l’invitation à regarder. Pour la question et la révélation, la photo du film remonte en bandeau en haut de l’écran ; la question et ses deux choix, côte à côte et de même taille, montent en dessous. La révélation entoure le visage sur la photo. La fin de séance recentre le portrait et propose « Envoyer un bisou » et « Pas maintenant ».
-
-## Commandes et états
-
-Le bouton principal est une pilule encre à texte blanc, haute d’environ 54 px sur téléphone et 96 px en séance. Le bouton secondaire est blanc à texte encre. Les boutons de lecture et de micro sont circulaires. Réserver au moins 44 px de cible tactile, y compris autour d’une petite icône. Les icônes de navigation ont un trait simple et le libellé reste visible.
-
-Les choix de voix et d’envoi montrent leur sélection par un fond blanc, un contour encre et un disque coché. Les puces de personnes et d’ambiance utilisent la pilule encre pour la sélection. Employer l’encre pour le contour de focus clavier, avec un décalage visible. Conserver un libellé accessible pour les commandes illustrées. En séance, présenter une consigne à la fois et laisser le temps de répondre. Sur photo, adapter la densité du voile au cadrage pour garder les paroles lisibles.
-
-## Utilisation dans le projet
-
-La [feuille de tokens](frontend/src/styles/hippocampe.css) est importée par le point d’entrée CSS du frontend. Son bloc Tailwind v4 `@theme static` publie également les propriétés personnalisées pour le CSS classique. Ajouter ou ajuster une valeur dans cette feuille. Les espacements intermédiaires suivent la grille Tailwind existante de 4 px (`gap-2`, `gap-3`, `gap-4`). Les mesures propres aux maquettes ont un nom, par exemple `px-hc-gutter`, `gap-hc-desktop-gap` et `min-h-hc-session-action`.
-
-Une carte de souvenir peut employer cette composition Tailwind :
-
-```html
-<article class="rounded-hc-card border border-hc-glass-edge bg-hc-glass p-4 text-hc-ink shadow-hc-glass backdrop-blur-hc-glass">
-  …
-</article>
-```
-
-Les mêmes valeurs sont disponibles dans une feuille CSS compilée avec le point d’entrée du frontend :
-
-```css
-.souvenir {
-  color: var(--color-hc-ink);
-  background: var(--color-hc-glass);
-  border: 1px solid var(--color-hc-glass-edge);
-  border-radius: var(--radius-hc-card);
-  box-shadow: var(--shadow-hc-glass);
-  backdrop-filter: blur(var(--blur-hc-glass));
-}
-```
+Les maquettes restent consultables sur la route de développement `/prototype/ecrans`. Les routes applicatives démarrent sur `/family` ou `/patient` selon le rôle du compte.

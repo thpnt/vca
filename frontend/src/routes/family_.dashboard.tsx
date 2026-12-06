@@ -1,11 +1,11 @@
 import { createFileRoute } from '@tanstack/react-router'
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Bar, BarChart, CartesianGrid, Cell, Line, LineChart, Pie, PieChart, XAxis, YAxis } from 'recharts'
-import { display, FamilyShell, glass, NoPatientYet, PageHeader } from '@/components/hippocampe'
+import { display, FamilyShell, glass, NoPatientYet, PageHeader, secondaryButton } from '@/components/hippocampe'
 import { type ChartConfig, ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { useDashboard } from '@/hooks/dashboard'
-import type { Dashboard, DashboardSession } from '@/lib/dashboard'
+import { aggregate, type Dashboard, type DashboardSession } from '@/lib/dashboard'
 import { requireSpace } from '@/lib/guards'
 import { cn } from '@/lib/utils'
 
@@ -34,14 +34,16 @@ function DashboardPage() {
       {(patient) =>
         patient ? (
           <>
-            <PageHeader title={`Suivi de ${patient.display_name}`} />
-            <div className="grid gap-hc-desktop-gap">
-              <p role="note" className={cn(glass, 'px-hc-panel py-4 text-hc-body text-hc-muted')}>
-                Ces indicateurs décrivent l'utilisation des exercices. Ils ne mesurent pas l'évolution de la maladie et ne
-                remplacent pas un avis médical.
-              </p>
-              <DashboardContent key={patient.id} patientId={patient.id} />
-            </div>
+            <PageHeader
+              title="Le suivi"
+              lead={'Les réponses de ' + patient.display_name + ' au fil des séances.'}
+              action={
+                <button className={secondaryButton} onClick={() => window.print()}>
+                  Exporter en PDF
+                </button>
+              }
+            />
+            <DashboardContent key={patient.id} patientId={patient.id} />
           </>
         ) : (
           <NoPatientYet />
@@ -53,18 +55,58 @@ function DashboardPage() {
 
 function DashboardContent({ patientId }: { patientId: string }) {
   const { data, error } = useDashboard(patientId)
-  if (error) return <p className="text-hc-body text-destructive">{error.message}</p>
-  if (!data) return null
-  if (!data.history.length) return <p className={cn(glass, 'p-hc-panel text-hc-lead text-hc-muted')}>Aucune séance pour le moment.</p>
+  const [weeks, setWeeks] = useState(8)
+  if (error) return <p role="alert">{error.message}</p>
+  if (!data) return <p>Chargement…</p>
+  const since = new Date()
+  since.setDate(since.getDate() - 7 * weeks)
+  const period = aggregate(data.history.filter((s) => new Date(s.started_at) >= since))
+  const last = period.history[0]
   return (
     <>
-      <div className="grid gap-hc-desktop-gap md:grid-cols-2">
-        <ScoreChart data={data} />
-        <ResponseTimeChart data={data} />
-        <PerWeekChart data={data} />
-        <CompletionChart data={data} />
+      <div className="mm-tabs">
+        {[4, 8, 52].map((n) => (
+          <button
+            key={n}
+            className={'mm-chip ' + (weeks === n ? 'on' : '')}
+            aria-pressed={weeks === n}
+            onClick={() => setWeeks(n)}
+          >
+            {n === 52 ? '1 an' : n + ' semaines'}
+          </button>
+        ))}
       </div>
-      <HistoryCard data={data} />
+      {last ? (
+        <>
+          <div className="mm-tracking">
+            <ScoreChart data={period} />
+            <article className="mm-card">
+              <h4>Séance du {day(last.started_at)}</h4>
+              <small>{last.memory_title}</small>
+              {last.answers.map((a) => (
+                <div className="mm-result" key={a.question_id}>
+                  {a.answer_text}
+                  <span className="mm-chip">{a.correct ? 'Trouvée' : 'Pas ce jour-là'}</span>
+                </div>
+              ))}
+            </article>
+          </div>
+          <details className="live-management">
+            <summary>Historique et autres indicateurs</summary>
+            <div className="grid gap-6 md:grid-cols-2">
+              <ResponseTimeChart data={period} />
+              <PerWeekChart data={period} />
+              <CompletionChart data={period} />
+            </div>
+            <HistoryCard data={period} />
+          </details>
+        </>
+      ) : (
+        <article className="mm-card">Aucune séance sur cette période.</article>
+      )}
+      <p className="mt-4 text-hc-meta text-hc-muted">
+        Ces repères aident la famille. Ils ne remplacent pas l’avis d’un médecin.
+      </p>
     </>
   )
 }
@@ -97,7 +139,9 @@ function ScoreChart({ data }: { data: Dashboard }) {
   )
 }
 
-const responseConfig = { seconds: { label: 'Temps moyen (s)', color: 'var(--color-hc-chart-hint)' } } satisfies ChartConfig
+const responseConfig = {
+  seconds: { label: 'Temps moyen (s)', color: 'var(--color-hc-chart-hint)' },
+} satisfies ChartConfig
 
 function ResponseTimeChart({ data }: { data: Dashboard }) {
   return (

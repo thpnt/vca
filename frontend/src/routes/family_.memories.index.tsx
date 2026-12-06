@@ -2,7 +2,6 @@ import { createFileRoute, Link } from '@tanstack/react-router'
 import { Plus, X } from 'lucide-react'
 import { useState } from 'react'
 import {
-  display,
   FamilyShell,
   focusRing,
   glass,
@@ -23,30 +22,56 @@ export const Route = createFileRoute('/family_/memories/')({
 function MemoriesPage() {
   return (
     <FamilyShell active="/family/memories">
-      {(patient) => (patient ? <Library key={patient.id} patientId={patient.id} name={patient.display_name} /> : <NoPatientYet />)}
+      {(patient) =>
+        patient ? <Library key={patient.id} patientId={patient.id} name={patient.display_name} /> : <NoPatientYet />
+      }
     </FamilyShell>
   )
 }
 
 function Library({ patientId, name }: { patientId: string; name: string }) {
-  const { data: memories } = usePatientMemories(patientId)
+  const [filter, setFilter] = useState('Tous')
+  const { data: memories, error } = usePatientMemories(patientId)
   return (
     <>
       <PageHeader
-        title="Souvenirs"
+        title="Vos souvenirs"
+        lead={
+          memories &&
+          `${memories.length} souvenirs, dont ${memories.filter((m) => m.session_count > 0).length} déjà ouverts par ${name}.`
+        }
         action={
           <Link to="/family/memories/new" className={primaryButton}>
             <Plus className="size-5" aria-hidden /> Créer un souvenir
           </Link>
         }
       />
+      <div className="mm-tabs">
+        {['Tous', 'Regardés', 'Prêts', 'Brouillons'].map((f) => (
+          <button
+            key={f}
+            className={'mm-chip ' + (filter === f ? 'on' : '')}
+            aria-pressed={filter === f}
+            onClick={() => setFilter(f)}
+          >
+            {f}
+          </button>
+        ))}
+      </div>
+      {error && <p role="alert">{error.message}</p>}
       {memories?.length === 0 && (
         <p className={cn(glass, 'p-hc-panel text-hc-lead text-hc-muted')}>Aucun souvenir pour le moment.</p>
       )}
-      <ul className="grid gap-hc-desktop-gap sm:grid-cols-2 xl:grid-cols-3">
-        {memories?.map((m) => (
-          <MemoryCard key={m.id} memory={m} patientId={patientId} name={name} />
-        ))}
+      <ul className="mm-library">
+        {memories
+          ?.filter(
+            (m) =>
+              filter === 'Tous' ||
+              (filter === 'Regardés' ? m.session_count > 0 : m.status === (filter === 'Prêts' ? 'ready' : 'draft')),
+          )
+          .map((m) => (
+            <MemoryCard key={m.id} memory={m} patientId={patientId} name={name} />
+          ))}
       </ul>
     </>
   )
@@ -59,13 +84,17 @@ function MemoryCard({ memory: m, patientId, name }: { memory: LibraryMemory; pat
   return (
     <li className="relative">
       <Link
-        to={m.status === 'ready' || m.status === 'published' ? '/family/memories/$memoryId/preview' : '/family/memories/$memoryId'}
+        to={
+          m.status === 'ready' || m.status === 'published'
+            ? '/family/memories/$memoryId/preview'
+            : '/family/memories/$memoryId'
+        }
         params={{ memoryId: m.id }}
-        className={cn(glass, 'block p-4 hover:bg-hc-nav-active', focusRing)}
+        className="mm-card block"
       >
         <img src={m.cover_url} alt="" className="aspect-[3/2] w-full rounded-hc-photo object-cover" />
-        <span className={cn(display, 'mt-3 block text-hc-step')}>{m.title}</span>
-        {m.description && <p className="mt-2 text-hc-body">{m.description}</p>}
+        <h4>{m.title}</h4>
+        <small>Créé par {m.author_name}</small>
         <span className="mt-1 block text-hc-meta text-hc-muted">
           {MEMORY_STATUS_LABELS[m.status]}
           {m.status === 'published' && m.session_count > 0 && ` · ouvert ${m.session_count} fois`}
@@ -76,7 +105,10 @@ function MemoryCard({ memory: m, patientId, name }: { memory: LibraryMemory; pat
           type="button"
           onClick={() => setConfirming(true)}
           aria-label={`Supprimer « ${m.title} »`}
-          className={cn('absolute top-6 right-6 grid size-hc-touch place-items-center rounded-hc-pill bg-hc-media-label text-hc-paper', focusRing)}
+          className={cn(
+            'absolute top-6 right-6 grid size-hc-touch place-items-center rounded-hc-pill bg-hc-media-label text-hc-paper',
+            focusRing,
+          )}
         >
           <X className="size-5" aria-hidden />
         </button>
@@ -86,9 +118,12 @@ function MemoryCard({ memory: m, patientId, name }: { memory: LibraryMemory; pat
           role="alertdialog"
           aria-label={`Supprimer « ${m.title} » ?`}
           onKeyDown={(e) => e.key === 'Escape' && setConfirming(false)}
-          className={cn(glass, 'absolute inset-0 grid content-center justify-items-center gap-3 bg-hc-nav-active p-hc-panel text-center')}
+          className={cn(
+            glass,
+            'absolute inset-0 grid content-center justify-items-center gap-3 bg-hc-nav-active p-hc-panel text-center',
+          )}
         >
-          <p className={cn(display, 'text-hc-step')}>Supprimer ce souvenir ?</p>
+          <p className={'font-hc-display text-hc-step'}>Supprimer ce souvenir ?</p>
           <p className="text-hc-body text-hc-muted">
             {m.session_count === 0 && 'Cette action est définitive.'}
             {m.session_count === 1 && `La séance de ${name} sur ce souvenir sera aussi effacée.`}
@@ -99,7 +134,12 @@ function MemoryCard({ memory: m, patientId, name }: { memory: LibraryMemory; pat
             <button type="button" autoFocus onClick={() => setConfirming(false)} className={secondaryButton}>
               Annuler
             </button>
-            <button type="button" disabled={remove.isPending} onClick={() => remove.mutate(m.id)} className={primaryButton}>
+            <button
+              type="button"
+              disabled={remove.isPending}
+              onClick={() => remove.mutate(m.id)}
+              className={primaryButton}
+            >
               Supprimer
             </button>
           </div>

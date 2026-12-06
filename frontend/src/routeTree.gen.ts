@@ -17,6 +17,7 @@ import { Route as PlaygroundRouteImport } from './routes/playground'
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as FamilyDashboardRouteImport } from './routes/family_.dashboard'
 import { Route as FamilyProchesRouteImport } from './routes/family_.proches'
+import { Route as FamilySeancesRouteImport } from './routes/family_.seances'
 import { Route as PrototypeEcransRouteImport } from './routes/prototype.ecrans'
 import { Route as FamilyMemoriesIndexRouteImport } from './routes/family_.memories.index'
 import { Route as FamilyMemoriesMemoryIdRouteImport } from './routes/family_.memories.$memoryId'
@@ -63,6 +64,11 @@ const FamilyDashboardRoute = FamilyDashboardRouteImport.update({
 const FamilyProchesRoute = FamilyProchesRouteImport.update({
   id: '/family_/proches',
   path: '/family/proches',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FamilySeancesRoute = FamilySeancesRouteImport.update({
+  id: '/family_/seances',
+  path: '/family/seances',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrototypeEcransRoute = PrototypeEcransRouteImport.update({
@@ -112,6 +118,7 @@ export interface FileRoutesByFullPath {
   '/signup': typeof SignupRoute
   '/family/dashboard': typeof FamilyDashboardRoute
   '/family/proches': typeof FamilyProchesRoute
+  '/family/seances': typeof FamilySeancesRoute
   '/prototype/ecrans': typeof PrototypeEcransRoute
   '/family/memories/$memoryId': typeof FamilyMemoriesMemoryIdRoute
   '/family/memories/new': typeof FamilyMemoriesNewRoute
@@ -129,6 +136,7 @@ export interface FileRoutesByTo {
   '/signup': typeof SignupRoute
   '/family/dashboard': typeof FamilyDashboardRoute
   '/family/proches': typeof FamilyProchesRoute
+  '/family/seances': typeof FamilySeancesRoute
   '/prototype/ecrans': typeof PrototypeEcransRoute
   '/family/memories/$memoryId': typeof FamilyMemoriesMemoryIdRoute
   '/family/memories/new': typeof FamilyMemoriesNewRoute
@@ -147,6 +155,7 @@ export interface FileRoutesById {
   '/signup': typeof SignupRoute
   '/family_/dashboard': typeof FamilyDashboardRoute
   '/family_/proches': typeof FamilyProchesRoute
+  '/family_/seances': typeof FamilySeancesRoute
   '/prototype/ecrans': typeof PrototypeEcransRoute
   '/family_/memories/$memoryId': typeof FamilyMemoriesMemoryIdRoute
   '/family_/memories/new': typeof FamilyMemoriesNewRoute
@@ -166,6 +175,7 @@ export interface FileRouteTypes {
     | '/signup'
     | '/family/dashboard'
     | '/family/proches'
+    | '/family/seances'
     | '/prototype/ecrans'
     | '/family/memories/$memoryId'
     | '/family/memories/new'
@@ -183,6 +193,7 @@ export interface FileRouteTypes {
     | '/signup'
     | '/family/dashboard'
     | '/family/proches'
+    | '/family/seances'
     | '/prototype/ecrans'
     | '/family/memories/$memoryId'
     | '/family/memories/new'
@@ -200,6 +211,7 @@ export interface FileRouteTypes {
     | '/signup'
     | '/family_/dashboard'
     | '/family_/proches'
+    | '/family_/seances'
     | '/prototype/ecrans'
     | '/family_/memories/$memoryId'
     | '/family_/memories/new'
@@ -218,6 +230,7 @@ export interface RootRouteChildren {
   SignupRoute: typeof SignupRoute
   FamilyDashboardRoute: typeof FamilyDashboardRoute
   FamilyProchesRoute: typeof FamilyProchesRoute
+  FamilySeancesRoute: typeof FamilySeancesRoute
   PrototypeEcransRoute: typeof PrototypeEcransRoute
   FamilyMemoriesMemoryIdRoute: typeof FamilyMemoriesMemoryIdRoute
   FamilyMemoriesNewRoute: typeof FamilyMemoriesNewRoute
@@ -285,6 +298,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FamilyProchesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/family_/seances': {
+      id: '/family_/seances'
+      path: '/family/seances'
+      fullPath: '/family/seances'
+      preLoaderRoute: typeof FamilySeancesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/prototype/ecrans': {
       id: '/prototype/ecrans'
       path: '/prototype/ecrans'
@@ -346,6 +366,7 @@ const rootRouteChildren: RootRouteChildren = {
   SignupRoute: SignupRoute,
   FamilyDashboardRoute: FamilyDashboardRoute,
   FamilyProchesRoute: FamilyProchesRoute,
+  FamilySeancesRoute: FamilySeancesRoute,
   PrototypeEcransRoute: PrototypeEcransRoute,
   FamilyMemoriesMemoryIdRoute: FamilyMemoriesMemoryIdRoute,
   FamilyMemoriesNewRoute: FamilyMemoriesNewRoute,

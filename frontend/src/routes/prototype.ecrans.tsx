@@ -3,31 +3,39 @@
 // Les données sont fictives (prototype/donnees.ts). Aucune donnée n'est enregistrée et la route n'existe pas en production.
 import { createFileRoute, notFound } from '@tanstack/react-router'
 import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react'
-import { type ReactNode, useCallback, useEffect } from 'react'
+import { type ReactNode, useCallback, useEffect, useState } from 'react'
 import { cn, type Go } from '@/prototype/donnees'
-import { Accueil, Apercu, Creer, Generation, Proches, Souvenirs, Suivi, verre } from '@/prototype/famille'
-import { Fin, Lecture, Questions, Recu, Repos, Tablette } from '@/prototype/seance'
+import { Apercu, Creer, Generation, verre } from '@/prototype/famille'
+import { Tablette } from '@/components/tablette'
+import { Fin, Lecture, Questions, Recu, Repos } from '@/prototype/seance'
+
+import { Home, Library } from '@/prototype/memoire'
+import { Circle, Sessions, Tracking } from '@/prototype/memoire-dashboard'
+import { Creation, type Booking } from '@/prototype/memoire-creation'
 
 export const Route = createFileRoute('/prototype/ecrans')({
   beforeLoad: () => {
     if (import.meta.env.PROD) throw notFound()
   },
-  validateSearch: (s: Record<string, unknown>) => ({ ecran: typeof s.ecran === 'string' ? s.ecran : 'carte' }),
+  validateSearch: (s: Record<string, unknown>) => ({ ecran: typeof s.ecran === 'string' ? s.ecran : 'f-accueil' }),
   component: Prototype,
 })
 
-type Ecran = { cle: string; nom: string; parcours: 'Carte' | 'Famille' | 'Séance'; etats: string; rendu: (go: Go) => ReactNode }
+type Ecran = { cle: string; nom: string; parcours: 'Carte' | 'Famille' | 'Séance'; etats: string; rendu: (go: Go, booking: Booking | undefined, book: (b: Booking) => void) => ReactNode }
 
 const ECRANS: Ecran[] = [
   { cle: 'carte', nom: 'Carte des écrans', parcours: 'Carte', etats: '', rendu: (go) => <Carte go={go} /> },
-  { cle: 'f-accueil', nom: 'Accueil', parcours: 'Famille', etats: 'Aucun souvenir encore · dernière séance · message vocal reçu', rendu: (go) => <Accueil go={go} /> },
+  { cle: 'f-accueil', nom: 'Accueil', parcours: 'Famille', etats: 'Aucun souvenir encore · dernière séance · message vocal reçu', rendu: (go) => <Home go={go} /> },
   { cle: 'f-creer', nom: 'Créer un souvenir', parcours: 'Famille', etats: 'Vide · photos ajoutées · aucune voix enregistrée · envoi', rendu: (go) => <Creer go={go} /> },
   { cle: 'f-generation', nom: 'Génération en cours', parcours: 'Famille', etats: 'Étapes en cours · échec avec relance', rendu: (go) => <Generation go={go} /> },
   { cle: 'f-apercu', nom: 'Aperçu et envoi', parcours: 'Famille', etats: 'Prêt à envoyer · déjà envoyé', rendu: (go) => <Apercu go={go} /> },
-  { cle: 'f-souvenirs', nom: 'Souvenirs', parcours: 'Famille', etats: 'Vide · liste avec statuts', rendu: (go) => <Souvenirs go={go} /> },
-  { cle: 'f-suivi', nom: 'Suivi', parcours: 'Famille', etats: 'Aucune séance · graphique et historique', rendu: (go) => <Suivi go={go} /> },
-  { cle: 'f-proches', nom: 'Proches et voix', parcours: 'Famille', etats: 'Inviter un proche · enregistrer sa voix', rendu: (go) => <Proches go={go} /> },
-  { cle: 's-repos', nom: 'Repos', parcours: 'Séance', etats: 'Rien de nouveau', rendu: () => <Repos /> },
+  { cle: 'f-souvenirs', nom: 'Souvenirs', parcours: 'Famille', etats: 'Vide · liste avec statuts', rendu: (go) => <Library go={go} /> },
+  { cle: 'f-suivi', nom: 'Suivi', parcours: 'Famille', etats: 'Aucune séance · graphique et historique', rendu: (go) => <Tracking go={go} /> },
+  { cle: 'f-proches', nom: 'Proches et voix', parcours: 'Famille', etats: 'Inviter un proche · enregistrer sa voix', rendu: (go) => <Circle go={go} /> },
+  { cle: 'f-questions', nom: 'Les questions', parcours: 'Famille', etats: 'Modifier les réponses', rendu: (go, _, book) => <Creation go={go} planning={false} book={book}/> },
+  { cle: 'f-planning', nom: 'Planning', parcours: 'Famille', etats: 'Choisir la voix et la séance', rendu: (go, _, book) => <Creation go={go} planning book={book}/> },
+  { cle: 'f-seances', nom: 'Les séances', parcours: 'Famille', etats: 'Calendrier hebdomadaire', rendu: (go, booking) => <Sessions go={go} booking={booking}/> },
+  { cle: 's-repos', nom: 'Repos', parcours: 'Séance', etats: 'Rien de nouveau', rendu: (go) => <Repos go={go} /> },
   { cle: 's-recu', nom: 'Souvenir reçu', parcours: 'Séance', etats: 'Un nouveau souvenir', rendu: (go) => <Recu go={go} /> },
   { cle: 's-lecture', nom: 'Lecture du souvenir', parcours: 'Séance', etats: 'Film avec sous-titres', rendu: (go) => <Lecture go={go} /> },
   { cle: 's-question', nom: 'Questions', parcours: 'Séance', etats: 'Question · réponse trouvée · réponse montrée', rendu: (go) => <Questions go={go} /> },
@@ -40,13 +48,16 @@ function Prototype() {
   const go = useCallback<Go>((cle) => navigate({ search: { ecran: cle }, replace: true }), [navigate])
   const index = Math.max(0, ECRANS.findIndex((e) => e.cle === ecran))
   const courant = ECRANS[index]
-  const page = courant.rendu(go)
+  const [booking, setBooking] = useState<Booking>()
+  const reference = ['f-accueil','f-souvenirs','f-seances','f-questions','f-planning','f-suivi','f-proches'].includes(courant.cle)
+  useEffect(() => { window.scrollTo(0,0); return () => window.speechSynthesis?.cancel() }, [ecran])
+  const page = courant.rendu(go, booking, b => { setBooking(b); go('f-seances') })
 
   return (
     <>
       {/* key : chaque écran repart de zéro quand on y revient. */}
-      <div key={courant.cle}>{courant.parcours === 'Séance' ? <Tablette>{page}</Tablette> : page}</div>
-      <Selecteur index={index} go={go} />
+      <div key={['f-questions','f-planning'].includes(ecran) ? 'creation' : courant.cle}>{courant.parcours === 'Séance' ? <Tablette>{page}</Tablette> : page}</div>
+      {reference ? <a href="?ecran=carte" className="sr-only focus:not-sr-only focus:fixed focus:bottom-4 focus:left-4">Carte des écrans</a> : <Selecteur index={index} go={go} />}
     </>
   )
 }
@@ -64,7 +75,7 @@ function Selecteur({ index, go }: { index: number; go: Go }) {
   }, [decaler])
   const e = ECRANS[index]
   return (
-    <div className="fixed bottom-4 left-1/2 z-50 flex -translate-x-1/2 items-center gap-1 rounded-full bg-neutral-950 p-1 font-sans text-sm text-white shadow-xl ring-1 ring-white/10">
+    <div className={cn(e.parcours === 'Séance' && 'sr-only focus-within:not-sr-only', "fixed bottom-4 left-1/2 z-50 flex -translate-x-1/2 items-center gap-1 rounded-full bg-neutral-950 p-1 font-sans text-sm text-white shadow-xl ring-1 ring-white/10")}>
       <button type="button" aria-label="Écran précédent" onClick={() => decaler(-1)} className="grid size-9 place-items-center rounded-full hover:bg-white/10">
         <ChevronLeft className="size-4" />
       </button>
@@ -120,7 +131,7 @@ function Carte({ go }: { go: Go }) {
           <Colonne
             titre="1. Créer"
             sousTitre="Famille, sur ordinateur"
-            ecrans={par(['f-accueil', 'f-creer', 'f-generation', 'f-apercu'])}
+            ecrans={par(['f-accueil', 'f-creer', 'f-generation', 'f-apercu','f-questions','f-planning'])}
             go={go}
           />
           <Colonne
@@ -132,7 +143,7 @@ function Carte({ go }: { go: Go }) {
           <Colonne
             titre="Autres pages"
             sousTitre="Rail de navigation de la famille"
-            ecrans={par(['f-souvenirs', 'f-suivi', 'f-proches'])}
+            ecrans={par(['f-souvenirs', 'f-suivi', 'f-proches','f-seances'])}
             go={go}
           />
         </div>

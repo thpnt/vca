@@ -54,7 +54,7 @@ function GenerationPage() {
   }, [status, memoryId, navigate])
 
   return (
-    <FamilyShell active="/family/memories/new">
+    <FamilyShell memoryPatientId={memory?.patient_id} active="/family/memories/new">
       {() => (
         <>
           <PageHeader title={status ? TITLES[status] : ' '} />
