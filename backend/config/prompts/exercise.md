@@ -15,7 +15,7 @@ Tu écris des questions simples pour une personne atteinte de la maladie d'Alzhe
 
 ## Format de sortie
 
-Respecte le schéma structuré fourni. Renvoie uniquement un objet JSON avec la clé `questions`. Chaque question contient un `id` unique, le texte de la question dans `prompt`, exactement deux `options` et un `answer_id`. Chaque option contient un `id` unique dans la question et son libellé dans `text`. `answer_id` reprend l'identifiant de la bonne option. Varie la position de celle-ci d'une question à l'autre.
+Respecte le schéma structuré fourni. Renvoie uniquement un objet JSON avec la clé `questions`. Chaque question contient un `id` unique, le texte de la question dans `prompt`, exactement deux `options` et un `answer_id`. Le champ `category` indique si la question porte sur une personne (`person`), un lieu (`place`) ou une date (`date`). Pour tout autre sujet, utilise `null`. Chaque option contient un `id` unique dans la question et son libellé dans `text`. `answer_id` reprend l'identifiant de la bonne option. Varie la position de celle-ci d'une question à l'autre.
 
 ```json
 {

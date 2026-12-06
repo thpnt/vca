@@ -213,6 +213,9 @@ def test_family_member_creates_generates_previews_and_publishes_a_memory(client,
     answers = sessions[session["id"]]["answers"]
     assert sorted(a["response_ms"] for a in answers) == [1200, 1201, 1202]
     assert [a["correct"] for a in answers].count(True) == 2
+    questions = {q["id"]: q for q in memory["exercise"]["questions"]}
+    assert all(a["prompt"] == questions[a["question_id"]]["prompt"] for a in answers)
+    assert all(not a["with_hint"] and a["category"] == questions[a["question_id"]].get("category") for a in answers)
     texts = {(q["id"], o["id"]): o["text"] for q in memory["exercise"]["questions"] for o in q["options"]}
     assert all(a["answer_text"] == texts[a["question_id"], right[a["question_id"]]] for a in answers)
     assert [sessions[s["id"]]["status"] for s in (redo, stale, fresh)] == ["abandoned", "abandoned", "in_progress"]

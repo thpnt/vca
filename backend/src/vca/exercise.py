@@ -1,6 +1,7 @@
 """The exercise format (MCQ), defined here only. Stored as JSON in `exercises.content`."""
 
 from collections.abc import Mapping
+from typing import Literal
 
 from pydantic import BaseModel, Field, model_validator
 
@@ -22,8 +23,12 @@ class PatientExercise(BaseModel):
     questions: list[PatientQuestion]
 
 
+QuestionCategory = Literal["person", "place", "date"]
+
+
 class Question(PatientQuestion):
     answer_id: str
+    category: QuestionCategory | None = None
 
     @model_validator(mode="after")
     def _check(self):

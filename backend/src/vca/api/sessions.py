@@ -9,7 +9,7 @@ from pydantic import BaseModel, Field
 
 from vca import db
 from vca.api.auth import UserId, require_member
-from vca.exercise import Exercise, PatientExercise, grade
+from vca.exercise import Exercise, PatientExercise, QuestionCategory, grade
 
 router = APIRouter()
 
@@ -133,6 +133,9 @@ class DashboardAnswer(BaseModel):
     question_id: str
     correct: bool
     answer_text: str  # the question's right option
+    prompt: str
+    category: QuestionCategory | None
+    with_hint: bool
     response_ms: int
     answered_at: datetime
 
@@ -153,12 +156,12 @@ def dashboard(patient_id: UUID, user_id: UserId) -> list[DashboardSession]:
                       {_STATUS} as status,
                       m.id as memory_id, m.title as memory_title,
                       coalesce((select json_agg(json_build_object('question_id', a.question_id, 'correct', a.correct,
-                                  'answer_text', (
-                                    select o ->> 'text' from jsonb_array_elements(e.content -> 'questions') q,
-                                    jsonb_array_elements(q -> 'options') o
-                                    where q ->> 'id' = a.question_id and o ->> 'id' = q ->> 'answer_id'),
+                                  'prompt', q ->> 'prompt', 'category', q ->> 'category', 'with_hint', a.with_hint,
+                                  'answer_text', (select o ->> 'text' from jsonb_array_elements(q -> 'options') o
+                                                  where o ->> 'id' = q ->> 'answer_id'),
                                   'response_ms', a.response_ms, 'answered_at', a.answered_at) order by a.answered_at)
-                                from exercise_answers a where a.session_id = s.id), '[]') as answers
+                                from exercise_answers a join jsonb_array_elements(e.content -> 'questions') q
+                                  on q ->> 'id' = a.question_id where a.session_id = s.id), '[]') as answers
                from exercise_sessions s join exercises e on e.id = s.exercise_id
                join memories m on m.id = e.memory_id
                where s.patient_id = %s order by s.started_at""",
