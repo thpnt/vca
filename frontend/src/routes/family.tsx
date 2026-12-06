@@ -56,11 +56,6 @@ function Overview({ patient, name }: { patient: PatientRole; name: string }) {
     <>
       <PageHeader
         title={`Bonjour ${name}.`}
-        lead={
-          last
-            ? `${patient.display_name} a ouvert « ${last.memory_title} » le ${when(last.started_at)}.`
-            : `Retrouvez ici les prochaines réponses de ${patient.display_name}.`
-        }
         action={
           <Link to="/family/memories/new" className={primaryButton}>
             <Plus size={20} /> Créer un souvenir

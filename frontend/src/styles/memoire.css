@@ -1115,8 +1115,7 @@
 .live-family .mm-orbit [aria-pressed='true'] .member-initial {
   outline: 2px solid var(--action);
 }
-.live-management,
-.live-member-list {
+.live-management {
   display: grid;
   gap: 16px;
   margin-top: 24px;
@@ -1172,6 +1171,9 @@
 }
 .live-family .mm-main header {
   overflow-wrap: anywhere;
+}
+.live-family .mm-main header:has(+ .mm-home) {
+  min-height: 0;
 }
 .live-family .mm-card:has([role='alert']) {
   overflow-wrap: anywhere;

@@ -26,11 +26,7 @@ function Circle({ current, select }: { current: PatientRole; select: (id: string
     voices = usePatientVoiceProfiles(current.id)
   const [selected, choose] = useState(''),
     [adding, add] = useState(false)
-  const relatives = (patient?.members.filter((m) => m.role === 'family') ?? []).sort(
-    (a, b) => Number(!!b.portrait_url) - Number(!!a.portrait_url),
-  )
-  const orbit = relatives.length > 6 ? relatives.slice(0, 5) : relatives
-  const others = relatives.slice(orbit.length)
+  const relatives = patient?.members.filter((m) => m.role === 'family') ?? []
   const patientMember = patient?.members.find((m) => m.role === 'patient')
   const member = relatives.find((m) => m.profile_id === (selected || me?.profile.id)) ?? relatives[0]
   const recordings = voices.data?.filter((v) => v.owner_id === member?.profile_id)
@@ -52,49 +48,30 @@ function Circle({ current, select }: { current: PatientRole; select: (id: string
       {error && <p role="alert">{error.message}</p>}
       {adding && <AddFamilyMemberForm patientId={current.id} />}
       <div className="mm-family">
-        <section>
-          <div className="mm-orbit">
-            <div className="mm-center">
-              <Portrait url={patientMember?.portrait_url} name={current.display_name} large />
-              <h2>{current.display_name}</h2>
-              {patientMember?.nickname && <small>{patientMember.nickname}</small>}
-            </div>
-            {orbit.map((m, i) => {
-              const a = (2 * Math.PI * i) / orbit.length - Math.PI / 2
-              return (
-                <button
-                  key={m.profile_id}
-                  aria-pressed={m.profile_id === member?.profile_id}
-                  style={{ left: 50 + 49 * Math.cos(a) + '%', top: 50 + 49 * Math.sin(a) + '%' }}
-                  onClick={() => choose(m.profile_id)}
-                >
-                  <Portrait url={m.portrait_url} name={m.display_name} />
-                  <span>
-                    {m.display_name}
-                    {m.relationship && <small>{m.relationship}</small>}
-                  </span>
-                </button>
-              )
-            })}
+        <div className="mm-orbit">
+          <div className="mm-center">
+            <Portrait url={patientMember?.portrait_url} name={current.display_name} large />
+            <h2>{current.display_name}</h2>
+            {patientMember?.nickname && <small>{patientMember.nickname}</small>}
           </div>
-          {others.length > 0 && (
-            <details className="live-management">
-              <summary>Les autres proches ({others.length})</summary>
-              <div className="mm-tabs">
-                {others.map((m) => (
-                  <button
-                    key={m.profile_id}
-                    className={'mm-chip ' + (member?.profile_id === m.profile_id ? 'on' : '')}
-                    aria-pressed={member?.profile_id === m.profile_id}
-                    onClick={() => choose(m.profile_id)}
-                  >
-                    {m.display_name}
-                  </button>
-                ))}
-              </div>
-            </details>
-          )}
-        </section>
+          {relatives.map((m, i) => {
+            const a = (2 * Math.PI * i) / relatives.length - Math.PI / 2
+            return (
+              <button
+                key={m.profile_id}
+                aria-pressed={m.profile_id === member?.profile_id}
+                style={{ left: 50 + 49 * Math.cos(a) + '%', top: 50 + 49 * Math.sin(a) + '%' }}
+                onClick={() => choose(m.profile_id)}
+              >
+                <Portrait url={m.portrait_url} name={m.display_name} />
+                <span>
+                  {m.display_name}
+                  {m.relationship && <small>{m.relationship}</small>}
+                </span>
+              </button>
+            )
+          })}
+        </div>
         {member && (
           <article className="mm-card mm-profile">
             <div className="mm-person">
