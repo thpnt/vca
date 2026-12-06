@@ -71,6 +71,7 @@ type Upload = { kind: 'photo'; position: number; signed_url: string }
 
 /** Creates the draft, then sends every photo straight to Storage through its signed upload URL. */
 export function useCreateMemory(patientId: string) {
+  const queryClient = useQueryClient()
   return useMutation({
     mutationFn: async (v: { title: string; voice_profile_id: string; photos: File[]; description: string }) => {
       const created = await api<{ memory: Memory; uploads: Upload[] }>(`/patients/${patientId}/memories`, {
@@ -91,6 +92,7 @@ export function useCreateMemory(patientId: string) {
       )
       return created.memory
     },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['patients', patientId, 'memories'] }),
   })
 }
 

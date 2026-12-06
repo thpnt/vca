@@ -22,9 +22,8 @@ DEMO_PASSWORD = "demo-vca-2026"
 DEMO_DIR = Path(__file__).with_name("demo")
 PARIS = ZoneInfo("Europe/Paris")
 
-# Author, narrator, state, days before the last Noël session.
+# Author, narrator, state, days before the latest demo session.
 STORIES = {
-    "noel": ("Léa", "Léa", "published", 0),
     "wimereux": ("Tom", "Tom", "published", 1),
     "mariage": ("Marc", "Marc", "published", 6),
     "anniversaire": ("Léa", "Léa", "published", 13),
@@ -95,7 +94,6 @@ def _populate(conn, media_dir, now, uploaded, obsolete):
     sunday = datetime.combine(friday + timedelta(days=2), time(16), PARIS)
     if sunday <= now:
         sunday += timedelta(weeks=1)
-    planned = {"wimereux": sunday, "noel": sunday + timedelta(days=1)}
     members, voices = seed_family(
         conn, patient_id, family_id, login_id, datetime.combine(friday - timedelta(days=2), time(12), PARIS)
     )
@@ -125,7 +123,7 @@ def _populate(conn, media_dir, now, uploaded, obsolete):
                 status,
                 story["script"],
                 published,
-                planned.get(slug),
+                sunday if slug == "wimereux" else None,
                 created,
             ),
         ).fetchone()["id"]
@@ -141,17 +139,12 @@ def _populate(conn, media_dir, now, uploaded, obsolete):
             )
         if status == "draft":
             continue
-        versions = [media / "exercise.json"]
-        if slug == "noel":
-            versions.insert(0, folder / "previous-exercise.json")
-        for version, path in enumerate(versions, 1):
-            exercise = Exercise.model_validate_json(path.read_bytes())
-            exercise_id = conn.execute(
-                "insert into exercises (memory_id, version, content) values (%s, %s, %s) returning id",
-                (memory_id, version, Jsonb(exercise.model_dump())),
-            ).fetchone()["id"]
-            if version == 1:
-                exercises[slug] = (exercise_id, exercise)
+        exercise = Exercise.model_validate_json((media / "exercise.json").read_bytes())
+        exercise_id = conn.execute(
+            "insert into exercises (memory_id, version, content) values (%s, 1, %s) returning id",
+            (memory_id, Jsonb(exercise.model_dump())),
+        ).fetchone()["id"]
+        exercises[slug] = (exercise_id, exercise)
 
     count = seed_sessions(conn, patient_id, exercises, friday)
     path = storage.patient_message(patient_id, f"{uuid4()}.mp3")
@@ -161,7 +154,7 @@ def _populate(conn, media_dir, now, uploaded, obsolete):
            values (%s, %s, 'voice', %s, %s, %s)""",
         (
             patient_id,
-            memory_ids["noel"],
+            memory_ids["anniversaire"],
             path,
             "On a tellement ri ce soir-là. Bisous ma Léa.",
             datetime.combine(friday, time(16, 5), PARIS),

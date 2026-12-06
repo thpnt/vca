@@ -30,8 +30,8 @@ cd backend && uv run vca-seed [MEDIA_DIR]                # demo data (re-runnabl
 
 The authenticated demo signs in Léa Martin (family, `demo-proche@vca-demo.dev`) and her grandmother Claire Martin
 (patient, `demo-patient@vca-demo.dev`). Both use `demo-vca-2026`. Apply pending Supabase migrations before seeding.
-The seed refreshes their shared patient in place, including nine relatives, six fictional voice profiles, nine souvenirs,
-Claire’s spoken Noël reply, eight weeks of sessions and upcoming viewings. Dates are relative to the most recent
+The seed refreshes their shared patient in place, including nine relatives, six fictional voice profiles, eight souvenirs,
+Claire’s voice reply, eight weeks of sessions and upcoming viewings. Dates are relative to the most recent
 completed Friday session in Europe/Paris. Optional `MEDIA_DIR` overrides the bundled photo, film and exercise using
 the same story folder names as `backend/src/vca/demo/`. The draft needs only its photo.
 

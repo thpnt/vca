@@ -1,4 +1,4 @@
-"""Fictional exercise attempts leading up to the Noël session."""
+"""Fictional exercise attempts leading up to the birthday session."""
 
 from datetime import date, datetime, time, timedelta
 from uuid import UUID
@@ -34,7 +34,7 @@ HISTORY = [
     (5, "mariage", "SSM"),
     (3, "mamie-lea", "SSS"),
     (1, "fou-rire", "IMM"),
-    (0, "noel", "ISM"),
+    (0, "anniversaire", "ISM"),
 ]
 
 
