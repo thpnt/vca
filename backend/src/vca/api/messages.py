@@ -21,6 +21,7 @@ class Message(BaseModel):
     memory_title: str | None
     kind: Literal["bisou", "voice"]
     audio_url: str | None  # voice messages only, signed, valid 1 h
+    transcript: str | None
     created_at: datetime
 
 

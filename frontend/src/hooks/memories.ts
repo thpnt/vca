@@ -20,6 +20,7 @@ export type Memory = {
   status: MemoryStatus
   description: string | null
   script: string | null
+  scheduled_for: string | null
   published_at: string | null
   created_at: string
 }
@@ -35,6 +36,7 @@ export type Question = {
 export type LibraryMemory = Memory & {
   cover_url: string
   author_name: string
+  narrator_name: string
   /** Exercise sessions started on it: 0 means the patient has not opened it yet. */
   session_count: number
 }

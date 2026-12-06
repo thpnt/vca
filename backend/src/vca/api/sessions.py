@@ -65,14 +65,16 @@ def _session(conn, user_id: UUID, session_id: UUID) -> dict:
 def start(memory_id: UUID, user_id: UserId) -> SessionStarted:
     """A new attempt on the latest exercise version of a published memory."""
     with db.connection() as conn:
-        memory = conn.execute("select patient_id, status from memories where id = %s", (memory_id,)).fetchone()
+        memory = conn.execute(
+            "select patient_id, status, published_at <= now() as available from memories where id = %s", (memory_id,)
+        ).fetchone()
         if memory is None:
             raise HTTPException(404, "Souvenir introuvable")
         require_member(conn, user_id, memory["patient_id"], "patient")
         exercise = conn.execute(
             "select id, content from exercises where memory_id = %s order by version desc limit 1", (memory_id,)
         ).fetchone()
-        if memory["status"] != "published" or exercise is None:
+        if memory["status"] != "published" or not memory["available"] or exercise is None:
             raise HTTPException(404, "Souvenir introuvable")
         content = PatientExercise.model_validate(exercise["content"])
         session = conn.execute(

@@ -47,7 +47,7 @@ function Library({ patientId, name }: { patientId: string; name: string }) {
         }
       />
       <div className="mm-tabs">
-        {['Tous', 'Regardés', 'Prêts', 'Brouillons'].map((f) => (
+        {['Tous', 'Regardés', 'Programmés', 'Prêts', 'Brouillons'].map((f) => (
           <button
             key={f}
             className={'mm-chip ' + (filter === f ? 'on' : '')}
@@ -67,7 +67,10 @@ function Library({ patientId, name }: { patientId: string; name: string }) {
           ?.filter(
             (m) =>
               filter === 'Tous' ||
-              (filter === 'Regardés' ? m.session_count > 0 : m.status === (filter === 'Prêts' ? 'ready' : 'draft')),
+              (filter === 'Regardés' && m.session_count > 0) ||
+              (filter === 'Programmés' && !!m.scheduled_for && Date.parse(m.scheduled_for) > Date.now()) ||
+              (filter === 'Prêts' && m.status === 'ready') ||
+              (filter === 'Brouillons' && m.status === 'draft'),
           )
           .map((m) => (
             <MemoryCard key={m.id} memory={m} patientId={patientId} name={name} />
@@ -94,9 +97,11 @@ function MemoryCard({ memory: m, patientId, name }: { memory: LibraryMemory; pat
       >
         <img src={m.cover_url} alt="" className="aspect-[3/2] w-full rounded-hc-photo object-cover" />
         <h4>{m.title}</h4>
-        <small>Créé par {m.author_name}</small>
+        <small>Raconté par {m.narrator_name}</small>
         <span className="mt-1 block text-hc-meta text-hc-muted">
-          {MEMORY_STATUS_LABELS[m.status]}
+          {m.scheduled_for && Date.parse(m.scheduled_for) > Date.now()
+            ? 'Programmé ' + new Date(m.scheduled_for).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })
+            : MEMORY_STATUS_LABELS[m.status]}
           {m.status === 'published' && m.session_count > 0 && ` · ouvert ${m.session_count} fois`}
         </span>
       </Link>

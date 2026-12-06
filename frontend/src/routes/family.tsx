@@ -151,6 +151,7 @@ function Messages({ patient }: { patient: PatientRole }) {
           Après une séance, ses bisous et ses messages vocaux arrivent ici.
         </p>
       )}
+      {last?.transcript && <blockquote>« {last.transcript} »</blockquote>}
       {last?.kind === 'voice' && last.audio_url && <VoiceMessage url={last.audio_url} />}
       {last?.kind === 'bisou' && <Bisou message={last} name={patient.display_name} />}
     </article>
@@ -211,7 +212,10 @@ function VoiceMessage({ url }: { url: string }) {
 }
 
 function NextMemory({ memories }: { memories?: LibraryMemory[] }) {
-  const next = memories?.find((m) => m.status !== 'published')
+  const scheduled = memories
+    ?.filter((m) => m.scheduled_for && Date.parse(m.scheduled_for) > Date.now())
+    .sort((a, b) => Date.parse(a.scheduled_for!) - Date.parse(b.scheduled_for!))[0]
+  const next = scheduled ?? memories?.find((m) => m.status === 'ready') ?? memories?.find((m) => m.status !== 'published')
   if (!next)
     return (
       <article className="mm-card mm-next">
@@ -219,7 +223,7 @@ function NextMemory({ memories }: { memories?: LibraryMemory[] }) {
         <small>Aucun souvenir en préparation.</small>
       </article>
     )
-  const ready = next.status === 'ready'
+  const ready = next.status === 'ready' || next.status === 'published'
   return (
     <Link
       to={ready ? '/family/memories/$memoryId/preview' : '/family/memories/$memoryId'}
@@ -230,7 +234,7 @@ function NextMemory({ memories }: { memories?: LibraryMemory[] }) {
       <div>
         <small>Prochain souvenir</small>
         <h2>{next.title}</h2>
-        <small>{MEMORY_STATUS_LABELS[next.status]}</small>
+        <small>{scheduled?.scheduled_for ? `${when(scheduled.scheduled_for)} · Raconté par ${scheduled.narrator_name}` : MEMORY_STATUS_LABELS[next.status]}</small>
       </div>
     </Link>
   )
