@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hippocampe · Sous le capot</title>
+<style>
+/* Same deck as /pitch (cream stage, soft pastel haze, Outfit), but built in HTML so the diagrams stay sharp. 1920×1080 stage scaled to fit. */
+@font-face{font-family:Outfit;src:url(/memoire/outfit.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box;min-width:0}
+:root{--ink:#1d191c;--mute:#8a8287;--soft:#b3abb0;--line:rgba(29,25,28,.16);--card:rgba(255,255,255,.58);--cream:#f2eee6}
+html,body{margin:0;height:100%;background:#120f11;overflow:hidden;font-family:Outfit,system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+.deck{display:flex;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.deck::-webkit-scrollbar{display:none}
+.s{flex:0 0 100%;height:100%;scroll-snap-align:start;position:relative;overflow:hidden}
+.stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform:translate(-50%,-50%) scale(var(--k,.5));overflow:hidden;background:var(--cream)}
+
+/* backgrounds */
+.stage.cream::before{content:"";position:absolute;inset:-120px;filter:blur(70px);background:
+  radial-gradient(22% 30% at 4% 48%,rgba(150,176,214,.75),transparent 70%),
+  radial-gradient(20% 26% at 97% 22%,rgba(246,214,120,.8),transparent 70%),
+  radial-gradient(20% 24% at 98% 62%,rgba(238,176,168,.6),transparent 70%)}
+.stage.cream.b::before{background:
+  radial-gradient(26% 30% at 8% 8%,rgba(150,176,214,.7),transparent 70%),
+  radial-gradient(20% 22% at 90% 4%,rgba(246,214,120,.75),transparent 70%),
+  radial-gradient(22% 26% at 100% 30%,rgba(238,176,168,.6),transparent 70%)}
+.stage.cream.c::before{background:
+  radial-gradient(30% 34% at 50% -6%,rgba(198,180,222,.7),transparent 70%),
+  radial-gradient(18% 24% at 0% 90%,rgba(150,176,214,.55),transparent 70%),
+  radial-gradient(18% 24% at 100% 96%,rgba(246,214,120,.6),transparent 70%)}
+.stage.dusk{color:#f7f2ea;background:
+  radial-gradient(70% 22% at 50% 70%,rgba(236,200,104,.55),transparent 70%),
+  radial-gradient(40% 30% at 18% 26%,rgba(232,158,176,.45),transparent 70%),
+  radial-gradient(40% 34% at 82% 18%,rgba(140,150,220,.45),transparent 70%),
+  linear-gradient(#5b5088,#77649a 42%,#8f7d8c 63%,#6a5a8a 80%,#463c6c)}
+.stage.dusk::after{content:"";position:absolute;inset:0;opacity:.22;mix-blend-mode:soft-light;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.stage>*{position:relative}
+
+/* type */
+.logo{position:absolute;left:96px;top:80px;width:113px;height:28px;z-index:2;background:url(data:image/png;base64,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) left/contain no-repeat}
+.dusk .logo{filter:brightness(0) invert(1);opacity:.9}
+h1,h2,h3,p{margin:0;font-weight:400}
+.title{position:absolute;left:96px;top:170px;font-size:76px;line-height:1.08;letter-spacing:-.01em}
+.lede{position:absolute;left:96px;top:268px;font-size:30px;color:var(--mute);max-width:1600px}
+.n{font-size:15px;letter-spacing:.16em;color:var(--mute);font-variant-numeric:tabular-nums}
+.mute{color:var(--mute)}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.86em;background:rgba(29,25,28,.06);padding:.05em .35em;border-radius:6px}
+
+/* logos */
+.ic{width:1em;height:1em;fill:currentColor;flex:none;vertical-align:-.12em}
+.word{font-weight:500;letter-spacing:-.01em}
+.host{display:inline-flex;align-items:center;gap:10px;font-size:18px;color:var(--mute);padding:7px 14px 7px 12px;border-radius:99px;background:rgba(29,25,28,.05)}
+.host .ic{font-size:18px;color:var(--ink)}
+.tech{display:flex;gap:22px;align-items:center;font-size:19px;color:var(--mute)}
+.tech span{display:inline-flex;align-items:center;gap:8px}
+.tech .ic{font-size:24px}
+
+/* boxes */
+.box{position:absolute;background:var(--card);border:1px solid rgba(29,25,28,.07);border-radius:28px;padding:28px 30px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 18px 40px -28px rgba(60,40,60,.35)}
+.box h3{font-size:34px;line-height:1.1;margin:14px 0 8px}
+.box p{font-size:21px;line-height:1.35;color:var(--mute)}
+.box .row{display:flex;justify-content:space-between;align-items:center}
+svg.wires{position:absolute;inset:0;width:1920px;height:1080px;pointer-events:none;z-index:0}
+.wires path{fill:none;stroke:var(--ink);stroke-opacity:.35;stroke-width:2.2}
+.wires .dash{stroke-dasharray:6 8}
+.wires text{font:17px Outfit,system-ui,sans-serif;fill:var(--mute);letter-spacing:.02em}
+.box{z-index:1}
+
+/* slide 2 */
+.base li{display:flex;gap:16px;align-items:baseline;padding:16px 0;border-top:1px solid var(--line);font-size:21px;color:var(--mute)}
+.base li b{font-weight:500;color:var(--ink);width:120px;flex:none;font-size:23px}
+.base ul{list-style:none;margin:18px 0 0;padding:0}
+.ai{display:flex;flex-direction:column;gap:14px;margin-top:16px;font-size:24px}
+.ai span{display:flex;align-items:center;gap:14px}
+.ai .ic{font-size:28px}
+
+/* timeline (slide 3) */
+.steps{position:absolute;left:96px;right:96px;top:500px;display:grid;grid-template-columns:repeat(5,1fr);gap:40px}
+.steps::before{content:"";position:absolute;left:12px;right:12px;top:11px;height:2px;background:var(--line)}
+.steps li{list-style:none;position:relative}
+.steps .dot{width:24px;height:24px;border-radius:50%;background:var(--cream);border:2px solid var(--ink);margin-bottom:34px;position:relative}
+.steps li:nth-child(3) .dot{background:var(--ink)}
+.steps h3{font-size:31px;line-height:1.15;margin:10px 0 12px}
+.steps p{font-size:21px;line-height:1.4;color:var(--mute)}
+.steps .who{margin-top:22px;font-size:17px}
+
+/* worker (slide 4) */
+.pill{position:absolute;display:flex;flex-direction:column;justify-content:center;height:96px;padding:0 30px;border-radius:99px;background:var(--card);border:1px solid rgba(29,25,28,.08);backdrop-filter:blur(12px);z-index:1}
+.pill b{font-weight:400;font-size:28px}
+.pill small{font-size:16px;color:var(--mute);font-family:ui-monospace,Menlo,monospace}
+.pill.on{background:var(--ink);color:var(--cream)}
+.pill.on small{color:var(--soft)}
+.cards{position:absolute;left:96px;right:96px;display:grid;gap:48px}
+.cards>div{border-top:1px solid var(--line);padding-top:24px}
+.cards h3{font-size:32px;margin:12px 0 12px}
+.cards p{font-size:22px;line-height:1.4;color:var(--mute)}
+
+/* pipeline (slide 5) */
+.st{padding:22px 24px}
+.st h3{font-size:27px;margin:0 0 6px;display:flex;align-items:center;gap:12px}
+.st h3 .ic{font-size:26px}
+.st p{font-size:18px}
+.st .by{display:flex;gap:10px;align-items:center;font-size:16px;color:var(--mute);margin-bottom:10px}
+.st .by .ic{font-size:18px}
+.st.dark{background:var(--ink);color:var(--cream);border-color:transparent}
+.st.dark p,.st.dark .by{color:var(--soft)}
+.st.dark .by .ic{color:var(--cream)}
+.inp li{list-style:none;padding:14px 0;border-top:1px solid var(--line);font-size:22px}
+.inp li small{display:block;font-size:17px;color:var(--mute);margin-top:4px}
+.inp ul{margin:14px 0 0;padding:0}
+.lane{position:absolute;font-size:15px;letter-spacing:.16em;color:var(--mute);top:262px}
+
+/* providers (slide 6) */
+.grid{position:absolute;left:96px;right:96px;display:grid;grid-template-columns:repeat(4,1fr);gap:28px}
+.tile{background:var(--card);border:1px solid rgba(29,25,28,.07);border-radius:28px;padding:30px 30px 28px;backdrop-filter:blur(12px);height:220px;display:flex;flex-direction:column}
+.tile .name{display:flex;align-items:center;gap:16px;font-size:32px}
+.tile .name .ic{font-size:40px}
+.tile p{font-size:20px;line-height:1.35;color:var(--mute);margin-top:16px;flex:1}
+.tile .m{font-family:ui-monospace,Menlo,monospace;font-size:15px;color:var(--soft)}
+.rowlab{position:absolute;left:96px;font-size:15px;letter-spacing:.16em;color:var(--mute)}
+
+/* closing */
+.big{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font-size:96px;line-height:1.15}
+.big .mute{color:rgba(247,242,234,.6)}
+.strip{position:absolute;left:0;right:0;bottom:110px;display:flex;justify-content:center;gap:56px;font-size:40px;color:rgba(247,242,234,.72)}
+.strip svg:nth-child(3){filter:grayscale(1);opacity:.75}
+
+.ui{position:fixed;right:16px;bottom:14px;display:flex;gap:8px;align-items:center;opacity:0;transition:opacity .3s;color:#f2eee6;font:13px Outfit,system-ui,sans-serif}
+body:hover .ui,.ui:focus-within{opacity:.85}
+.ui button{width:44px;height:44px;border-radius:22px;border:0;background:rgba(18,15,17,.55);color:#f2eee6;font-size:18px;cursor:pointer}
+.ui button:focus-visible{outline:2px solid #e2c88e}
+.ui span{padding:0 6px;font-variant-numeric:tabular-nums;background:rgba(18,15,17,.55);border-radius:99px;line-height:28px}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="claude" viewBox="0 0 24 24"><path d="m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z"/></symbol><symbol id="elevenlabs" viewBox="0 0 24 24"><path d="M4.6035 0v24h4.9317V0zm9.8613 0v24h4.9317V0z"/></symbol><symbol id="supabase" viewBox="0 0 24 24"><path d="M11.9 1.036c-.015-.986-1.26-1.41-1.874-.637L.764 12.05C-.33 13.427.65 15.455 2.409 15.455h9.579l.113 7.51c.014.985 1.259 1.408 1.873.636l9.262-11.653c1.093-1.375.113-3.403-1.645-3.403h-9.642z"/></symbol><symbol id="vercel" viewBox="0 0 24 24"><path d="m12 1.608 12 20.784H0Z"/></symbol><symbol id="railway" viewBox="0 0 24 24"><path d="M.113 10.27A13.026 13.026 0 000 11.48h18.23c-.064-.125-.15-.237-.235-.347-3.117-4.027-4.793-3.677-7.19-3.78-.8-.034-1.34-.048-4.524-.048-1.704 0-3.555.005-5.358.01-.234.63-.459 1.24-.567 1.737h9.342v1.216H.113v.002zm18.26 2.426H.009c.02.326.05.645.094.961h16.955c.754 0 1.179-.429 1.315-.96zm-17.318 4.28s2.81 6.902 10.93 7.024c4.855 0 9.027-2.883 10.92-7.024H1.056zM11.988 0C7.5 0 3.593 2.466 1.531 6.108l4.75-.005v-.002c3.71 0 3.849.016 4.573.047l.448.016c1.563.052 3.485.22 4.996 1.364.82.621 2.007 1.99 2.712 2.965.654.902.842 1.94.396 2.934-.408.914-1.289 1.458-2.353 1.458H.391s.099.42.249.886h22.748A12.026 12.026 0 0024 12.005C24 5.377 18.621 0 11.988 0z"/></symbol><symbol id="ffmpeg" viewBox="0 0 24 24"><path d="M21.72 17.91V6.5l-.53-.49L9.05 18.52l-1.29-.06L24 1.53l-.33-.95-11.93 1-5.75 6.6v-.23l4.7-5.39-1.38-.77-9.11.77v2.85l1.91.46v.01l.19-.01-.56.66v10.6c.609-.126 1.22-.241 1.83-.36L14.12 5.22l.83-.04L0 21.44l9.67.82 1.35-.77 6.82-6.74v2.15l-5.72 5.57 11.26.95.35-.94v-3.16l-3.29-.18c.434-.403.858-.816 1.28-1.23z"/></symbol><symbol id="python" viewBox="0 0 24 24"><path d="M11.858 0c-.978.005-1.913.088-2.736.234C6.7.662 6.26 1.558 6.26 3.21v2.182h5.725v.727H4.111c-1.664 0-3.121 1-3.577 2.903-.526 2.181-.549 3.542 0 5.82.407 1.694 1.379 2.902 3.043 2.902h1.969v-2.616c0-1.89 1.635-3.557 3.576-3.557h5.72c1.591 0 2.862-1.31 2.862-2.91v-5.45c0-1.553-1.309-2.718-2.863-2.977A18 18 0 0 0 11.858 0M8.762 1.755c.591 0 1.074.491 1.074 1.095 0 .601-.483 1.087-1.074 1.087A1.08 1.08 0 0 1 7.688 2.85c0-.604.48-1.095 1.074-1.095m9.656 4.364v2.543c0 1.971-1.671 3.63-3.577 3.63H9.122c-1.566 0-2.862 1.34-2.862 2.91v5.452c0 1.551 1.349 2.464 2.862 2.91 1.813.532 3.55.628 5.72 0 1.44-.418 2.862-1.258 2.862-2.91V18.47h-5.719v-.727h8.582c1.664 0 2.284-1.16 2.862-2.903.598-1.793.573-3.518 0-5.819-.41-1.656-1.196-2.903-2.862-2.903zm-3.216 13.807a1.08 1.08 0 0 1 1.074 1.088c0 .604-.48 1.094-1.074 1.094-.592 0-1.075-.49-1.075-1.094 0-.601.483-1.088 1.075-1.088"/></symbol><symbol id="higgsfield" viewBox="0 0 24 24"><rect width="24" height="24" rx="5.5" fill="#d1fe17"/><path transform="translate(3 3.3) scale(.9)" d="M-0.5 4.55C1.9 5.1 3.4 3.8 4.6 2.75C5.6 1.9 7.4 1.2 8.4 2.1C9.4 3.1 8.4 4.7 6.8 5.9C4.9 7.3 2.6 8.6 2.85 11.2C3 12.7 4 13.4 5.4 13.25C7.6 13 9.6 9.5 11.4 7.7C12.5 6.6 13.3 6 14.1 6C16.2 6 17.25 7.9 17.25 9.9L17.25 12.2C17.1 15.9 15.2 18.2 13.3 18.2C12.4 18.2 11.25 17.4 11.25 16C11.25 14.7 13 11.9 16 11.15L20.5 11" fill="none" stroke="#000" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></symbol></svg>
+
+<main class="deck" id="deck">
+
+<!-- 1 · Title -->
+<section class="s" aria-label="Sous le capot"><div class="stage dusk">
+  <div class="logo" role="img" aria-label="hippocampe"></div>
+  <div class="big" style="font-size:120px">
+    <h1 style="font-size:inherit">Sous le capot.</h1>
+    <p style="font-size:38px;margin-top:34px;color:rgba(247,242,234,.75)">Comment une photo devient un souvenir vivant,<br>expliqué simplement.</p>
+  </div>
+</div></section>
+
+<!-- 2 · Architecture -->
+<section class="s" aria-label="Architecture"><div class="stage cream b">
+  <div class="logo" role="img" aria-label="hippocampe"></div>
+  <h2 class="title">Cinq briques, un seul chemin.</h2>
+  <p class="lede">Une app web, une API, une base de données, un worker qui travaille en coulisses, et des modèles d’IA.</p>
+
+  <svg class="wires" viewBox="0 0 1920 1080" aria-hidden="true">
+    <defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M1 1 8 5 1 9" fill="none" stroke="#1d191c" stroke-opacity=".5" stroke-width="1.6"/></marker></defs>
+    <path d="M456 520H550" marker-end="url(#a)"/><text x="503" y="505" text-anchor="middle">HTTPS</text>
+    <path d="M910 520H1010" marker-end="url(#a)"/><text x="960" y="505" text-anchor="middle">SQL</text>
+    <path d="M1386 520H1480" marker-start="url(#a)" marker-end="url(#a)"/><text x="1433" y="505" text-anchor="middle">jobs</text>
+    <path d="M1652 652V722" marker-end="url(#a)"/><text x="1670" y="694">appels API</text>
+    <path class="dash" d="M276 652V870H1010" marker-end="url(#a)"/><text x="640" y="858" text-anchor="middle">connexion et envoi des photos, en direct</text>
+  </svg>
+
+  <div class="box" style="left:96px;top:400px;width:360px;height:252px">
+    <div class="row"><span class="n">01</span><span class="host"><svg class="ic"><use href="#vercel"/></svg>Vercel</span></div>
+    <h3>App web</h3>
+    <p>Ce que voient la famille et le patient.</p>
+  </div>
+  <div class="box" style="left:550px;top:400px;width:360px;height:252px">
+    <div class="row"><span class="n">02</span><span class="host"><svg class="ic"><use href="#railway"/></svg>Railway</span></div>
+    <h3>API</h3>
+    <p>Comptes, souvenirs, séances. Vérifie qui a le droit de voir quoi.</p>
+  </div>
+  <div class="box base" style="left:1010px;top:400px;width:376px;height:560px">
+    <div class="row"><span class="n">03</span><span class="host"><svg class="ic" style="color:#3ecf8e"><use href="#supabase"/></svg>Supabase</span></div>
+    <h3>Base de données</h3>
+    <p>Le socle : tout passe par là.</p>
+    <ul>
+      <li><b>Postgres</b>les données et la file des jobs</li>
+      <li><b>Auth</b>la connexion</li>
+      <li><b>Stockage</b>photos, voix, films</li>
+    </ul>
+  </div>
+  <div class="box" style="left:1480px;top:400px;width:344px;height:252px">
+    <div class="row"><span class="n">04</span><span class="host"><svg class="ic"><use href="#railway"/></svg>Railway</span></div>
+    <h3>Worker</h3>
+    <p>Fabrique les souvenirs en arrière-plan.</p>
+  </div>
+  <div class="box" style="left:1480px;top:722px;width:344px;height:238px">
+    <span class="n">05 · MODÈLES D’IA</span>
+    <div class="ai">
+      <span><svg class="ic" style="color:#d97757"><use href="#claude"/></svg>Claude</span>
+      <span><svg class="ic"><use href="#elevenlabs"/></svg>ElevenLabs</span>
+      <span><svg class="ic"><use href="#higgsfield"/></svg>Higgsfield</span>
+    </div>
+  </div>
+</div></section>
+
+<!-- 3 · Journey -->
+<section class="s" aria-label="Le parcours d'un souvenir"><div class="stage cream">
+  <div class="logo" role="img" aria-label="hippocampe"></div>
+  <h2 class="title">Le parcours d’un souvenir.</h2>
+  <p class="lede">De la photo envoyée par un proche à la séance du patient.</p>
+  <ol class="steps" style="padding:0;margin:0">
+    <li><div class="dot"></div><span class="n">01 · APP WEB</span><h3>Un proche dépose des photos</h3><p>avec quelques mots sur le moment. Les fichiers partent directement dans le stockage.</p></li>
+    <li><div class="dot"></div><span class="n">02 · API</span><h3>L’API enregistre et met en file</h3><p>Le souvenir est créé, un job de génération attend son tour.</p></li>
+    <li><div class="dot"></div><span class="n">03 · WORKER</span><h3>Le worker fabrique</h3><p>récit, voix, sons, animations, puis monte le film et prépare les questions.</p></li>
+    <li><div class="dot"></div><span class="n">04 · APP WEB</span><h3>La famille suit en direct</h3><p>L’app affiche chaque étape qui avance, puis le film terminé.</p></li>
+    <li><div class="dot"></div><span class="n">05 · PATIENT</span><h3>Le patient regarde et répond</h3><p>Film, puis quelques questions en douceur. Les réponses alimentent le suivi.</p></li>
+  </ol>
+</div></section>
+
+<!-- 4 · Worker -->
+<section class="s" aria-label="Le worker"><div class="stage cream c">
+  <div class="logo" role="img" aria-label="hippocampe"></div>
+  <h2 class="title">Le worker : une file d’attente dans Postgres.</h2>
+  <p class="lede">Pas de Redis, pas de broker de messages. Une table <code>generation_jobs</code> suffit.</p>
+
+  <svg class="wires" viewBox="0 0 1920 1080" aria-hidden="true">
+    <path d="M420 518H556" marker-end="url(#a)"/>
+    <path d="M916 500C990 500 1000 432 1070 432H1124" marker-end="url(#a)"/>
+    <path d="M916 536C990 536 1000 604 1070 604H1124" marker-end="url(#a)"/>
+    <path class="dash" d="M690 470C690 380 800 380 800 462" marker-end="url(#a)"/>
+    <text x="745" y="372" text-anchor="middle">bail expiré : un autre worker reprend</text>
+  </svg>
+  <div class="pill" style="left:96px;top:470px;width:324px"><b>En file</b><small>queued</small></div>
+  <div class="pill on" style="left:556px;top:470px;width:360px"><b>En cours</b><small>running · bail 90 s</small></div>
+  <div class="pill" style="left:1124px;top:384px;width:300px"><b>Prêt</b><small>succeeded</small></div>
+  <div class="pill" style="left:1124px;top:556px;width:300px"><b>Échoué</b><small>failed · relançable</small></div>
+  <p style="position:absolute;left:1500px;top:420px;width:330px;font-size:22px;line-height:1.4" class="mute">Un seul processus, un job à la fois. On en ajoute un deuxième sans rien changer.</p>
+
+  <div class="cards" style="top:740px;grid-template-columns:repeat(3,1fr)">
+    <div><span class="n">01</span><h3>Un seul preneur</h3><p><code>SKIP LOCKED</code> : deux workers ne prennent jamais le même job.</p></div>
+    <div><span class="n">02</span><h3>Un bail renouvelé</h3><p>Le job est réservé 90 s, prolongé toutes les 30 s tant que le worker travaille.</p></div>
+    <div><span class="n">03</span><h3>Reprise sans perte</h3><p>Si le worker tombe, le bail expire et le job repart. Les étapes réussies ne sont pas refaites.</p></div>
+  </div>
+</div></section>
+
+<!-- 5 · Pipeline -->
+<section class="s" aria-label="Le pipeline de génération"><div class="stage cream b">
+  <div class="logo" role="img" aria-label="hippocampe"></div>
+  <h2 class="title">Le pipeline de génération.</h2>
+  <p class="lede">Ce qui est prêt tourne en parallèle. Chaque étape est enregistrée, et se relance seule.</p>
+
+  <svg class="wires" viewBox="0 0 1920 1080" aria-hidden="true">
+    <path d="M376 520C410 520 404 447 436 447" marker-end="url(#a)"/>
+    <path d="M376 800C410 800 404 907 436 907" marker-end="url(#a)"/>
+    <path d="M766 447H826" marker-end="url(#a)"/>
+    <path d="M766 447C796 447 796 620 826 620" marker-end="url(#a)"/>
+    <path d="M766 447C796 447 796 793 826 793" marker-end="url(#a)"/>
+    <path d="M766 907H1176C1200 907 1200 830 1216 830" marker-end="url(#a)"/><text x="990" y="940" text-anchor="middle">clips vidéo</text>
+    <path d="M1156 447H1576" marker-end="url(#a)"/>
+    <path d="M1156 620H1216" marker-end="url(#a)"/>
+    <path d="M1156 793H1216" marker-end="url(#a)"/>
+    <path d="M1516 703H1576" marker-end="url(#a)"/>
+  </svg>
+
+  <div class="box inp" style="left:96px;top:380px;width:280px;height:594px">
+    <span class="n">ENTRÉES</span>
+    <ul>
+      <li>Photos<small>une ou plusieurs</small></li>
+      <li>Description<small>le moment, en quelques mots</small></li>
+      <li>Voix d’un proche<small>clonée une fois, réutilisée</small></li>
+    </ul>
+  </div>
+
+  <div class="box st" style="left:436px;top:380px;width:330px;height:134px">
+    <div class="by"><svg class="ic" style="color:#d97757"><use href="#claude"/></svg>Claude</div>
+    <h3>Récit</h3><p>écrit le texte qui sera lu</p>
+  </div>
+  <div class="box st" style="left:436px;top:840px;width:330px;height:134px">
+    <div class="by"><svg class="ic"><use href="#higgsfield"/></svg>Higgsfield · Kling</div>
+    <h3>Animation × N</h3><p>chaque photo devient un clip de 5 s</p>
+  </div>
+
+  <div class="box st" style="left:826px;top:380px;width:330px;height:134px">
+    <div class="by"><svg class="ic" style="color:#d97757"><use href="#claude"/></svg>Claude</div>
+    <h3>Questions</h3><p>3 questions douces sur le souvenir</p>
+  </div>
+  <div class="box st" style="left:826px;top:553px;width:330px;height:134px">
+    <div class="by"><svg class="ic"><use href="#elevenlabs"/></svg>ElevenLabs</div>
+    <h3>Voix</h3><p>lit le récit avec la voix du proche</p>
+  </div>
+  <div class="box st" style="left:826px;top:726px;width:330px;height:134px">
+    <div class="by"><svg class="ic" style="color:#d97757"><use href="#claude"/></svg>Claude + <svg class="ic"><use href="#elevenlabs"/></svg>ElevenLabs</div>
+    <h3>Ambiance</h3><p>décrit puis génère les sons</p>
+  </div>
+
+  <div class="box st dark" style="left:1216px;top:553px;width:300px;height:307px">
+    <div class="by"><svg class="ic"><use href="#ffmpeg"/></svg>FFmpeg, en local</div>
+    <h3>Montage</h3><p>boucle les clips, fond enchaîné entre photos, voix par-dessus, ambiance en fond. MP4 720p.</p>
+  </div>
+
+  <div class="box st" style="left:1576px;top:367px;width:248px;height:160px">
+    <span class="n">SORTIE</span><h3 style="margin-top:12px">L’exercice</h3><p>pour la séance du patient</p>
+  </div>
+  <div class="box st" style="left:1576px;top:623px;width:248px;height:160px">
+    <span class="n">SORTIE</span><h3 style="margin-top:12px">Le film</h3><p>narré, prêt à regarder</p>
+  </div>
+</div></section>
+
+<!-- 6 · Providers -->
+<section class="s" aria-label="Les fournisseurs"><div class="stage cream c">
+  <div class="logo" role="img" aria-label="hippocampe"></div>
+  <h2 class="title">Ce qu’on n’a pas réinventé.</h2>
+  <p class="lede">Les meilleurs outils pour chaque tâche. Notre travail : les orchestrer pour un usage tendre et sûr.</p>
+
+  <span class="rowlab" style="top:370px">GÉNÉRATION</span>
+  <div class="grid" style="top:404px">
+    <div class="tile"><div class="name"><svg class="ic" style="color:#d97757"><use href="#claude"/></svg>Claude</div><p>Regarde les photos, écrit le récit, l’ambiance sonore et les questions.</p><span class="m">Anthropic · claude-sonnet-5-5</span></div>
+    <div class="tile"><div class="name"><svg class="ic"><use href="#elevenlabs"/></svg>ElevenLabs</div><p>Clone la voix d’un proche, lui fait lire le récit, crée les sons.</p><span class="m">multilingual v2 · sound effects v2</span></div>
+    <div class="tile"><div class="name"><svg class="ic"><use href="#higgsfield"/></svg>Higgsfield</div><p>Donne vie à chaque photo : un plan de quelques secondes.</p><span class="m">Kling 2.5 Turbo · image-to-video</span></div>
+    <div class="tile"><div class="name"><svg class="ic" style="color:#007808"><use href="#ffmpeg"/></svg>FFmpeg</div><p>Monte le film : clips, voix et ambiance, sans service externe.</p><span class="m">x264 · 1280×720 · 30 i/s</span></div>
+  </div>
+
+  <span class="rowlab" style="top:676px">INFRASTRUCTURE</span>
+  <div class="grid" style="top:710px">
+    <div class="tile"><div class="name"><svg class="ic" style="color:#3ecf8e"><use href="#supabase"/></svg>Supabase</div><p>Postgres, connexion et stockage des fichiers, au même endroit.</p><span class="m">Postgres · Auth · Storage · RLS</span></div>
+    <div class="tile"><div class="name"><svg class="ic"><use href="#vercel"/></svg>Vercel</div><p>Sert l’app web, au plus près des utilisateurs.</p><span class="m">React · Vite · TanStack</span></div>
+    <div class="tile"><div class="name"><svg class="ic"><use href="#railway"/></svg>Railway</div><p>Fait tourner l’API et le worker, depuis le même code.</p><span class="m">2 services · FFmpeg inclus</span></div>
+    <div class="tile"><div class="name"><svg class="ic" style="color:#3776ab"><use href="#python"/></svg>Python</div><p>Tout le backend : l’API avec FastAPI, le worker en asyncio.</p><span class="m">FastAPI · Pydantic · psycopg</span></div>
+  </div>
+</div></section>
+
+<!-- 7 · Reliability -->
+<section class="s" aria-label="Fiabilité"><div class="stage cream">
+  <div class="logo" role="img" aria-label="hippocampe"></div>
+  <h2 class="title">Pensé pour ne pas casser.</h2>
+  <p class="lede">Une démo en direct, des appels d’IA payants, des familles qui comptent dessus.</p>
+  <div class="cards" style="top:520px;grid-template-columns:repeat(4,1fr)">
+    <div><span class="n">01</span><h3>Simulé ou réel</h3><p>Chaque IA peut être simulée. On teste tout le pipeline sans payer un seul appel.</p></div>
+    <div><span class="n">02</span><h3>Réessais et reprise</h3><p>Chaque appel est retenté jusqu’à 3 fois. Une étape ratée se relance seule, le reste est gardé.</p></div>
+    <div><span class="n">03</span><h3>Réglages à chaud</h3><p>Modèles en TOML, prompts en Markdown, relus à chaque job. Aucun redéploiement.</p></div>
+    <div><span class="n">04</span><h3>Données protégées</h3><p>Chacun ne voit que sa famille (Row Level Security). Les clés secrètes ne quittent jamais le serveur.</p></div>
+  </div>
+</div></section>
+
+<!-- 8 · Closing -->
+<section class="s" aria-label="Conclusion"><div class="stage dusk">
+  <div class="logo" role="img" aria-label="hippocampe"></div>
+  <div class="big"><p>Une photo entre.</p><p class="mute">Un souvenir vivant en sort.</p></div>
+  <div class="strip" aria-label="Claude, ElevenLabs, Higgsfield, FFmpeg, Supabase, Vercel, Railway">
+    <svg class="ic"><use href="#claude"/></svg><svg class="ic"><use href="#elevenlabs"/></svg><svg class="ic"><use href="#higgsfield"/></svg><svg class="ic"><use href="#ffmpeg"/></svg><svg class="ic"><use href="#supabase"/></svg><svg class="ic"><use href="#vercel"/></svg><svg class="ic"><use href="#railway"/></svg>
+  </div>
+</div></section>
+
+</main>
+<div class="ui"><button id="prev" aria-label="Slide précédente">←</button><span id="pos">1 / 8</span><button id="next" aria-label="Slide suivante">→</button><button id="fs" aria-label="Plein écran">⛶</button></div>
+<script>
+{
+const deck=document.getElementById('deck'),N=deck.children.length,pos=document.getElementById('pos');let cur=0;
+const fit=()=>document.documentElement.style.setProperty('--k',Math.min(innerWidth/1920,innerHeight/1080));
+const go=i=>{cur=Math.max(0,Math.min(N-1,i));deck.children[cur].scrollIntoView({behavior:'smooth',inline:'start'});pos.textContent=`${cur+1} / ${N}`};
+deck.addEventListener('scroll',()=>{const i=Math.round(deck.scrollLeft/deck.clientWidth);if(i!==cur){cur=i;pos.textContent=`${cur+1} / ${N}`}});
+document.getElementById('prev').onclick=()=>go(cur-1);
+document.getElementById('next').onclick=()=>go(cur+1);
+document.getElementById('fs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}};
+deck.addEventListener('click',e=>{if(!e.target.closest('.ui'))go(e.clientX>innerWidth/3?cur+1:cur-1)});
+addEventListener('keydown',e=>{if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();go(cur+1)}else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();go(cur-1)}else if(e.key==='Home')go(0);else if(e.key==='End')go(N-1);else if(e.key==='f')document.getElementById('fs').click()});
+addEventListener('resize',()=>{fit();deck.children[cur].scrollIntoView({inline:'start'})});
+fit();
+}
+</script>
+</body></html>
