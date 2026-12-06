@@ -21,7 +21,7 @@ CONSENT_TEXT = (
     "et pourra être choisie par les autres proches de ces patients. L'échantillon n'est pas conservé."
 )
 
-_COLUMNS = """v.id, v.name, v.voice_id, v.consent_text, v.consented_at, v.mode, v.created_at,
+_COLUMNS = """v.id, v.name, v.voice_id, v.consent_text, v.consented_at, v.mode, v.created_at, v.preview_url,
               v.profile_id as owner_id, p.display_name as owner_name"""
 
 
@@ -39,6 +39,7 @@ class VoiceProfile(BaseModel):
     created_at: datetime
     owner_id: UUID
     owner_name: str
+    preview_url: str | None
 
 
 @router.get("/voice-profiles/consent")
