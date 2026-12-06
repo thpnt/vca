@@ -83,7 +83,6 @@ function Rest({ name, memories }: { name: string; memories: LibraryMemory[] }) {
     <>
       <div className="mamie-rest">
         <div>
-          <p>{now.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
           <h1>
             Bonjour
             <br />

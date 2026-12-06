@@ -39,16 +39,13 @@ export function PageHeader({
   title,
   action,
   lead,
-  date,
 }: {
   title: ReactNode
   action?: ReactNode
   lead?: string
-  date?: string
 }) {
   return (
     <header>
-      {date && <small>{date}</small>}
       <h1>{title}</h1>
       {lead && <p>{lead}</p>}
       {action && <div className="mm-actions">{action}</div>}

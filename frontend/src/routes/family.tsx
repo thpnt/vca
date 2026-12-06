@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { Heart, Pause, Play, Plus } from 'lucide-react'
 import { useRef, useState } from 'react'
-import { display, FamilyShell, focusRing, PageHeader, primaryButton } from '@/components/hippocampe'
+import { display, FamilyShell, focusRing, PageHeader, primaryButton, secondaryButton } from '@/components/hippocampe'
 import { CreatePatientForm } from '@/components/patient-forms'
 import { type PatientRole, useMe } from '@/hooks/accounts'
 import { useDashboard } from '@/hooks/dashboard'
@@ -56,7 +56,6 @@ function Overview({ patient, name }: { patient: PatientRole; name: string }) {
     <>
       <PageHeader
         title={`Bonjour ${name}.`}
-        date={new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}
         lead={
           last
             ? `${patient.display_name} a ouvert « ${last.memory_title} » le ${when(last.started_at)}.`
@@ -107,7 +106,7 @@ function LastSession({ session, cover }: { session: Dashboard['history'][number]
         ) : (
           <small>Séance inachevée.</small>
         )}
-        <Link className="underline" to="/family/dashboard">
+        <Link className={secondaryButton} to="/family/dashboard">
           Voir la séance
         </Link>
       </div>
