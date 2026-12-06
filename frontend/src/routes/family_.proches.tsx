@@ -43,8 +43,8 @@ function Circle({ current, select }: { current: PatientRole; select: (id: string
       {error && <p role="alert">{error.message}</p>}
       {adding && <AddFamilyMemberForm patientId={current.id} />}
       <div className="mm-family">
-        <div className={relatives.length > 6 ? 'live-member-list' : 'mm-orbit'}>
-          <div className={relatives.length > 6 ? '' : 'mm-center'}>
+        <div className="mm-orbit">
+          <div className="mm-center">
             <span className="member-initial large">{current.display_name[0]}</span>
             <h2>{current.display_name}</h2>
           </div>
@@ -54,11 +54,7 @@ function Circle({ current, select }: { current: PatientRole; select: (id: string
               <button
                 key={m.profile_id}
                 aria-pressed={m.profile_id === member?.profile_id}
-                style={
-                  relatives.length <= 6
-                    ? { left: 50 + 49 * Math.cos(a) + '%', top: 50 + 49 * Math.sin(a) + '%' }
-                    : undefined
-                }
+                style={{ left: 50 + 49 * Math.cos(a) + '%', top: 50 + 49 * Math.sin(a) + '%' }}
                 onClick={() => choose(m.profile_id)}
               >
                 <span className="member-initial">{m.display_name[0]}</span>
