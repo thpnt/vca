@@ -211,12 +211,7 @@ function NewMemoryForm({ patientId, patientName }: { patientId: string; patientN
                 >
                   <input type="radio" name="voice" value={v.id} checked={voice === v.id} onChange={() => setVoiceId(v.id)} className="sr-only" />
                   <Avatar name={v.owner_name} />
-                  <span className="flex-1">
-                    <span className="block text-hc-body font-medium">{v.owner_name}</span>
-                    <span className="block text-hc-meta text-hc-muted">
-                      {v.name}, enregistrée le {new Date(v.created_at).toLocaleDateString('fr-FR')}
-                    </span>
-                  </span>
+                  <span className="flex-1 text-hc-body font-medium">{v.owner_name}</span>
                   <span
                     aria-hidden
                     className={cn('grid size-6 place-items-center rounded-full border', voice === v.id ? 'border-hc-ink bg-hc-ink text-hc-paper' : 'border-hc-muted/40')}
