@@ -8,6 +8,7 @@
   ],
   "rewrites": [
     { "source": "/pitch", "destination": "/pitch.html" },
+    { "source": "/software", "destination": "/software.html" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
 }
