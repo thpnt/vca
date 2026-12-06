@@ -1,0 +1,151 @@
+/* Motion for the family space. Only transform and opacity move; every rule has a reduced-motion branch below. */
+.live-family {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* Page entrance: each route mounts a new shell, so this plays once per navigation, never on re-render.
+   `backwards` holds the start state during the delay only, so hover and press transforms work right after. */
+@keyframes mm-rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--mm-rise, 6px));
+  }
+}
+.live-family .mm-main > :not(.mm-home),
+.live-family .mm-home > * {
+  animation: mm-rise 240ms var(--ease-out) backwards;
+}
+.live-family .mm-main > header {
+  --mm-rise: 8px;
+}
+.live-family .mm-main > :nth-child(2) {
+  animation-delay: 40ms;
+}
+.live-family .mm-main > :nth-child(3) {
+  animation-delay: 70ms;
+}
+.live-family .mm-main > :nth-child(n + 4) {
+  animation-delay: 90ms;
+}
+/* The home cards carry the entrance instead of their grid (one entrance per container). */
+.live-family .mm-home > :nth-child(1) {
+  animation-delay: 30ms;
+}
+.live-family .mm-home > :nth-child(2) {
+  animation-delay: 60ms;
+}
+.live-family .mm-home > :nth-child(3) {
+  animation-delay: 80ms;
+}
+
+/* Press and hover feedback, only when motion is welcome. Opacity also eases when a submit button becomes enabled. */
+.live-family .mm-action {
+  transition: opacity 200ms ease;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .live-family .mm-action {
+    transition:
+      transform 160ms var(--ease-out),
+      opacity 200ms ease;
+  }
+  .live-family .mm-rail nav a,
+  .live-family .mm-settings button,
+  .live-family button.mm-chip,
+  .live-family .mm-week .mm-row button,
+  .live-family .mm-message button,
+  .live-family .mm-library button:not(.mm-action),
+  .live-family .mm-library a.mm-card,
+  .live-family .live-next,
+  .live-family .mm-orbit .member-initial {
+    transition: transform 160ms var(--ease-out);
+  }
+  .live-family .mm-rail nav a:active,
+  .live-family .mm-settings button:active {
+    transform: scale(0.98);
+  }
+  .live-family button.mm-chip:active,
+  .live-family .mm-week .mm-row button:active,
+  .live-family .mm-message button:active,
+  .live-family .mm-library button:not(.mm-action):active,
+  .live-family .mm-orbit button:active .member-initial {
+    transform: scale(0.95);
+  }
+  .live-family .mm-library a.mm-card:active,
+  .live-family .live-next:active {
+    transform: scale(0.99);
+  }
+  /* The film's play button keeps its centering translate. */
+  .live-family .mm-film b {
+    transition: transform 200ms var(--ease-out);
+  }
+  .live-family .mm-film:active b {
+    transform: translate(-50%, -50%) scale(0.94);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .live-family .mm-library a.mm-card:hover,
+  .live-family .live-next:hover {
+    transform: translateY(-2px);
+  }
+  .live-family .mm-film:hover b {
+    transform: translate(-50%, -50%) scale(1.06);
+  }
+}
+
+/* State changes that would otherwise snap: play/pause icon swap, a generation step's result icon,
+   the selected voice's check, a new photo thumbnail, the delete confirmation, an opened disclosure. */
+@keyframes mm-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+@keyframes mm-appear {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+@keyframes mm-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+.live-family .mm-message button svg,
+.live-family ol svg:not(.animate-spin),
+.live-family label:has(> input[type='radio']) svg {
+  animation: mm-pop 180ms var(--ease-out);
+}
+.live-family form li:has(> img),
+.live-family .mm-library [role='alertdialog'] {
+  animation: mm-appear 200ms var(--ease-out);
+}
+.live-family details[open] > :not(summary) {
+  animation: mm-reveal 200ms var(--ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Keep the fades that explain a change; drop movement, scale and stagger. */
+  @keyframes mm-fade {
+    from {
+      opacity: 0;
+    }
+  }
+  .live-family .mm-main > :not(.mm-home),
+  .live-family .mm-home > *,
+  .live-family .mm-message button svg,
+  .live-family ol svg:not(.animate-spin),
+  .live-family label:has(> input[type='radio']) svg,
+  .live-family form li:has(> img),
+  .live-family .mm-library [role='alertdialog'],
+  .live-family details[open] > :not(summary) {
+    animation-name: mm-fade;
+    animation-delay: 0ms;
+  }
+  /* memoire.css presses every .mm-action; keep it still here. */
+  .live-family .mm-action:active {
+    transform: none;
+  }
+}
