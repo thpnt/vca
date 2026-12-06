@@ -64,7 +64,7 @@ function PlayerPage() {
           </div>
         )}
         {paused && memory && !unavailable && (
-          <div className="absolute inset-0 grid place-content-center justify-items-center gap-4 bg-hc-media-label">
+          <div className="mamie-paused absolute inset-0 grid place-content-center justify-items-center gap-4 bg-hc-media-label">
             <button
               type="button"
               onClick={() => video.current?.play()}
