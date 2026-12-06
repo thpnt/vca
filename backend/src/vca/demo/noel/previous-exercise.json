@@ -1,0 +1,50 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "prompt": "Qui est à côté de toi ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Léa"
+        },
+        {
+          "id": "b",
+          "text": "Tom"
+        }
+      ],
+      "answer_id": "a",
+      "category": "person"
+    },
+    {
+      "id": "q2",
+      "prompt": "C’était quelle fête ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Un anniversaire"
+        },
+        {
+          "id": "b",
+          "text": "Noël"
+        }
+      ],
+      "answer_id": "b"
+    },
+    {
+      "id": "q3",
+      "prompt": "Tu te souviens de ce qui nous faisait rire ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Le chocolat sur le nez d’Inès"
+        },
+        {
+          "id": "b",
+          "text": "Le chapeau de Marc"
+        }
+      ],
+      "answer_id": "a"
+    }
+  ]
+}

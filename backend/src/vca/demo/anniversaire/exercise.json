@@ -1,0 +1,52 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "prompt": "Qui souffle les bougies ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Inès"
+        },
+        {
+          "id": "b",
+          "text": "Mamie Claire"
+        }
+      ],
+      "answer_id": "b",
+      "category": "person"
+    },
+    {
+      "id": "q2",
+      "prompt": "Où est installée la famille ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Dans ta salle à manger"
+        },
+        {
+          "id": "b",
+          "text": "Au restaurant"
+        }
+      ],
+      "answer_id": "a",
+      "category": "place"
+    },
+    {
+      "id": "q3",
+      "prompt": "En quelle année fêtions-nous cet anniversaire ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "En 2014"
+        },
+        {
+          "id": "b",
+          "text": "En 2004"
+        }
+      ],
+      "answer_id": "b",
+      "category": "date"
+    }
+  ]
+}
