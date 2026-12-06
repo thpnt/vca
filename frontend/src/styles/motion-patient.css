@@ -1,0 +1,185 @@
+/* Motion of the patient tablet: calm entrances, quiet press feedback, one slow ambient breath.
+   --mamie-motion is the single reduced-motion switch: 1 moves, 0 keeps the fades and drops movement and delays.
+   Entrances use `backwards` fill so delayed items stay hidden, then hand transform back to :active. */
+.mamie {
+  --mamie-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --mamie-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --mamie-motion: 1;
+  -webkit-tap-highlight-color: transparent;
+}
+.mamie :is(a, button, summary) {
+  touch-action: manipulation;
+}
+
+@keyframes mamie-rise {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--mamie-rise, 12px) * var(--mamie-motion)));
+  }
+}
+@keyframes mamie-settle {
+  from {
+    opacity: 0;
+    transform: scale(calc(1 - 0.04 * var(--mamie-motion)));
+  }
+}
+@keyframes mamie-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Press feedback: filled controls sink a little, text controls dim. */
+.mamie :is(.mamie-action, .mamie-paused button, .mamie-end button, .mamie-print) {
+  transition:
+    transform 160ms var(--mamie-ease-out),
+    opacity 160ms var(--mamie-ease-out);
+}
+.mamie :is(.mamie-action, .mamie-paused button, .mamie-end button):active:not(:disabled) {
+  transform: scale(0.97);
+}
+.mamie .mamie-action:disabled {
+  transform: none;
+}
+.mamie .mamie-print:active {
+  transform: scale(0.98);
+}
+.mamie :is(.live-secondary, .live-quit, .live-older summary, .mamie-paused a, .mamie-stage > button) {
+  transition: opacity 160ms var(--mamie-ease-out);
+}
+.mamie :is(.live-secondary, .live-quit, .live-older summary, .mamie-paused a, .mamie-stage > button):active:not(:disabled) {
+  opacity: 0.55;
+}
+
+/* Received: the rings settle first, then the words and the actions follow in reading order. */
+.mamie-received > .mamie-rings {
+  animation: mamie-settle 900ms var(--mamie-ease-out) backwards;
+}
+.mamie-received > h1 {
+  animation: mamie-rise 700ms var(--mamie-ease-out) calc(120ms * var(--mamie-motion)) backwards;
+}
+.mamie-received > p {
+  --mamie-rise: 10px;
+  animation: mamie-rise 700ms var(--mamie-ease-out) calc(180ms * var(--mamie-motion)) backwards;
+}
+.mamie-received > .mamie-action {
+  --mamie-rise: 8px;
+  animation: mamie-rise 700ms var(--mamie-ease-out) calc(230ms * var(--mamie-motion)) backwards;
+}
+.mamie-received > .live-secondary {
+  animation: mamie-fade 700ms var(--mamie-ease-out) calc(270ms * var(--mamie-motion)) backwards;
+}
+/* A souvenir is waiting: the inner ring breathes at a resting pace, after the entrance. */
+.mamie-rings::before {
+  animation: mamie-breathe 5s cubic-bezier(0.37, 0, 0.63, 1) 1.2s infinite alternate;
+}
+@keyframes mamie-breathe {
+  to {
+    opacity: 0.5;
+    transform: scale(1.04);
+  }
+}
+
+/* Rest: the greeting, then the latest print, then the way to the older ones. */
+.mamie-rest > div {
+  animation: mamie-rise 700ms var(--mamie-ease-out) backwards;
+}
+.mamie-rest > .mamie-print {
+  --mamie-rise: 16px;
+  animation: mamie-rise 800ms var(--mamie-ease-out) calc(120ms * var(--mamie-motion)) backwards;
+}
+.live-older {
+  animation: mamie-fade 700ms var(--mamie-ease-out) calc(260ms * var(--mamie-motion)) backwards;
+}
+.live-older[open] > div {
+  --mamie-rise: 8px;
+  animation: mamie-rise 450ms var(--mamie-ease-out);
+}
+
+/* Film: it fades up from the dark stage; the pause layer and its buttons come in together. */
+.mamie-film {
+  animation: mamie-fade 800ms var(--mamie-ease-out);
+}
+.mamie-paused {
+  animation: mamie-fade 300ms var(--mamie-ease-out);
+}
+.mamie-paused > * {
+  --mamie-rise: 8px;
+  animation: mamie-rise 400ms var(--mamie-ease-out);
+}
+
+/* Questions: the photo slides up into its banner; each question rises, then its answers in reading order. */
+.mamie-question-photo {
+  --mamie-rise: 24px;
+  animation: mamie-rise 800ms var(--mamie-ease-out) backwards;
+}
+.mamie-byline {
+  animation: mamie-fade 700ms var(--mamie-ease-out) calc(80ms * var(--mamie-motion)) backwards;
+}
+.mamie-question h1 > span {
+  display: block;
+  --mamie-rise: 10px;
+  animation: mamie-rise 600ms var(--mamie-ease-out) backwards;
+}
+.mamie-options > .mamie-action {
+  --mamie-rise: 8px;
+  animation: mamie-rise 500ms var(--mamie-ease-out) calc(var(--mamie-delay, 270ms) * var(--mamie-motion)) backwards;
+}
+.mamie-options > :nth-child(1) {
+  --mamie-delay: 120ms;
+}
+.mamie-options > :nth-child(2) {
+  --mamie-delay: 180ms;
+}
+.mamie-options > :nth-child(3) {
+  --mamie-delay: 230ms;
+}
+.mamie-feedback > p {
+  --mamie-rise: 8px;
+  animation: mamie-rise 500ms var(--mamie-ease-out) backwards;
+}
+.mamie-feedback > .mamie-action {
+  --mamie-rise: 8px;
+  animation: mamie-rise 500ms var(--mamie-ease-out) calc(140ms * var(--mamie-motion)) backwards;
+}
+
+/* End: the relative's portrait settles, the words follow; a sent bisou makes it swell once. */
+.mamie-end > .live-monogram {
+  animation: mamie-settle 900ms var(--mamie-ease-out) backwards;
+}
+.mamie-end > h1 {
+  animation: mamie-rise 700ms var(--mamie-ease-out) calc(120ms * var(--mamie-motion)) backwards;
+}
+.mamie-end > p {
+  --mamie-rise: 10px;
+  animation: mamie-rise 700ms var(--mamie-ease-out) calc(180ms * var(--mamie-motion)) backwards;
+}
+.mamie-end > .mamie-end-actions {
+  --mamie-rise: 8px;
+  animation: mamie-rise 700ms var(--mamie-ease-out) calc(240ms * var(--mamie-motion)) backwards;
+}
+.mamie-end > div:not(.mamie-end-actions) {
+  animation: mamie-fade 400ms var(--mamie-ease-out);
+}
+.mamie-end[data-sent] > .live-monogram {
+  animation: mamie-swell 1000ms var(--mamie-ease-in-out);
+}
+@keyframes mamie-swell {
+  45% {
+    transform: scale(calc(1 + 0.06 * var(--mamie-motion)));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mamie {
+    --mamie-motion: 0;
+  }
+  .mamie-rings::before {
+    animation: none;
+  }
+  .mamie :is(.mamie-action, .mamie-paused button, .mamie-end button):active:not(:disabled),
+  .mamie .mamie-print:active {
+    transform: none;
+    opacity: 0.7;
+  }
+}
