@@ -2,6 +2,7 @@
 @import "./styles/hippocampe.css";
 @import "./styles/memoire.css";
 @import "./styles/seance.css";
+@import "./styles/motion-family.css";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/geist";
