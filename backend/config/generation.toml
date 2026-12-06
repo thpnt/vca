@@ -6,11 +6,11 @@
 # On: whatever the photos, every step returns the canned output in `demo/` after the fake delay below (seconds),
 # without calling any provider. Assembly still runs for real. Overrides the provider modes.
 enabled = true
-narration = 8
-animation = 25  # the animations run in parallel
-tts = 6
-ambience = 10
-exercise = 8
+narration = 1
+animation = 3  # the animations run in parallel
+tts = 1
+ambience = 2
+exercise = 1
 
 [narration]
 model = "claude-sonnet-5-5"
