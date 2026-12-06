@@ -4,7 +4,6 @@ import { FamilyShell, NoPatientYet, PageHeader, primaryButton } from '@/componen
 import { usePatient } from '@/hooks/accounts'
 import { useDashboard } from '@/hooks/dashboard'
 import { usePatientMemories } from '@/hooks/memories'
-import type { DashboardSession } from '@/lib/dashboard'
 import { requireSpace } from '@/lib/guards'
 
 export const Route = createFileRoute('/family_/seances')({
@@ -20,18 +19,6 @@ function SessionsPage() {
     </FamilyShell>
   )
 }
-function sessionResult(session: DashboardSession) {
-  if (session.status === 'in_progress') return 'En cours'
-  if (session.status === 'abandoned') return 'Séance inachevée'
-  if (session.score === 1 && session.answers.some((answer) => answer.correct && answer.with_hint)) {
-    return 'Reconnu avec un indice'
-  }
-  if (session.score === session.question_count && session.answers.every((answer) => !answer.with_hint)) {
-    return 'Reconnu seule'
-  }
-  return `${session.score} questions sur ${session.question_count}`
-}
-
 function Week({ id, name }: { id: string; name: string }) {
   const { data, error } = useDashboard(id)
   const patient = usePatient(id)
@@ -82,8 +69,7 @@ function Week({ id, name }: { id: string; name: string }) {
                         <small>
                           {new Date(s.started_at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}
                         </small>
-                        {s.memory_title}
-                        <small>{sessionResult(s)}</small>
+                        <span>{s.memory_title}</span>
                       </div>
                     ))}
                     {planned.map((m) => (
