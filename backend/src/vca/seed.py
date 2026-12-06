@@ -77,6 +77,8 @@ def _replace_patient_data(conn, family_id, login_id, obsolete):
     conn.execute(
         """delete from voice_profiles v using profiles p
            where p.id = v.profile_id and p.email = any(%s) and v.mode = 'mock'
+             and v.consent_text in ('Consentement fictif (données de démonstration).',
+                                    'Voix synthétique de démonstration.')
              and not exists (select 1 from memories m where m.voice_profile_id = v.id)""",
         ([DEMO_FAMILY, *EXTRA_EMAILS],),
     )
