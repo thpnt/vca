@@ -2,6 +2,16 @@
 # `prompt` is a Markdown file path, relative to this file; the loaded config holds its text instead.
 # Provider mock/live switches are environment variables (CLAUDE_MODE, ELEVENLABS_MODE, HIGGSFIELD_MODE).
 
+[demo]
+# On: whatever the photos, every step returns the canned output in `demo/` after the fake delay below (seconds),
+# without calling any provider. Assembly still runs for real. Overrides the provider modes.
+enabled = true
+narration = 8
+animation = 25  # the animations run in parallel
+tts = 6
+ambience = 10
+exercise = 8
+
 [narration]
 model = "claude-sonnet-5-5"
 max_tokens = 4000

@@ -16,7 +16,7 @@ from psycopg.types.json import Jsonb
 from pydantic import BaseModel
 
 from vca import db, photos, storage
-from vca.generation import config, steps
+from vca.generation import config, demo, steps
 from vca.generation.steps import STEPS
 
 Key = tuple[str, int]  # (step, item_index): item_index is the photo position for animations, 0 otherwise
@@ -73,7 +73,9 @@ async def generate(memory_id: UUID) -> bool:
             return False
         if key in done:
             return True
-        output = await _run_step(memory, key, _input(key, memory, done, cfg), cfg[key[0]])
+        # Demo mode fakes every step that has a delay in `[demo]` (all but assembly).
+        demo_delay = cfg["demo"].get(key[0]) if cfg["demo"]["enabled"] else None
+        output = await _run_step(memory, key, _input(key, memory, done, cfg), cfg[key[0]], demo_delay)
         if output is not None:
             done[key] = output
         return output is not None
@@ -168,7 +170,7 @@ def _input(key: Key, memory: dict, done: dict, cfg: dict) -> BaseModel:
     raise ValueError(f"unknown step {name}")
 
 
-async def _run_step(memory: dict, key: Key, inp: BaseModel, cfg: dict) -> BaseModel | None:
+async def _run_step(memory: dict, key: Key, inp: BaseModel, cfg: dict, demo_delay: float | None) -> BaseModel | None:
     name, index = key
     where = (memory["id"], name, index)
     with db.connection() as conn:
@@ -176,10 +178,13 @@ async def _run_step(memory: dict, key: Key, inp: BaseModel, cfg: dict) -> BaseMo
             """update generation_steps set status = 'running', mode = %s, input = %s, output = null, error = null,
                  started_at = now(), finished_at = null
                where memory_id = %s and step = %s and item_index = %s""",
-            (steps.mode(name), Jsonb(inp.model_dump(mode="json")), *where),
+            ("mock" if demo_delay is not None else steps.mode(name), Jsonb(inp.model_dump(mode="json")), *where),
         )
     try:
-        output = await STEPS[name].run(inp, cfg)
+        if demo_delay is not None:
+            output = await demo.run(name, inp, demo_delay)
+        else:
+            output = await STEPS[name].run(inp, cfg)
         with db.connection() as conn:
             _persist(conn, memory["id"], key, output)
             conn.execute(

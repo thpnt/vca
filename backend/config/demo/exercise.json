@@ -1,0 +1,10 @@
+{
+  "questions": [
+    {"id": "q1", "prompt": "Dans quelle ville se passe ce souvenir ?", "answer_id": "a",
+     "options": [{"id": "a", "text": "Biarritz"}, {"id": "b", "text": "Nice"}]},
+    {"id": "q2", "prompt": "Qui était présent avec les enfants ?", "answer_id": "b",
+     "options": [{"id": "a", "text": "Marie"}, {"id": "b", "text": "Hélène"}]},
+    {"id": "q3", "prompt": "Qu'alliez-vous chercher le matin ?", "answer_id": "b",
+     "options": [{"id": "a", "text": "Le journal"}, {"id": "b", "text": "Des croissants"}]}
+  ]
+}

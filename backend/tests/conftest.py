@@ -71,3 +71,18 @@ def signup(client, emails):
         return email, sign_in(email, "test-pass-123")
 
     return _signup
+
+
+@pytest.fixture(autouse=True)
+def no_demo(monkeypatch):
+    """Demo mode is on by default in generation.toml: tests run the mock pipeline instead."""
+    from vca.generation import config
+
+    load = config.load
+
+    def without_demo():
+        cfg = load()
+        cfg["demo"]["enabled"] = False
+        return cfg
+
+    monkeypatch.setattr(config, "load", without_demo)

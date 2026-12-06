@@ -312,3 +312,34 @@ def test_only_family_members_of_the_patient_can_create_or_read_a_memory(client, 
     res = create_memory(client, (headers, patient_id, carol_voice))
     assert res.status_code == 400
     assert "profil vocal" in res.json()["detail"]
+
+
+def test_demo_mode_returns_the_canned_outputs_and_still_assembles_the_film(client, family, photo, monkeypatch):
+    from vca.generation import config, demo
+
+    load = config.load
+
+    def demo_config():
+        cfg = load()
+        cfg["demo"] = {"enabled": True, **dict.fromkeys(["narration", "animation", "tts", "ambience", "exercise"], 0)}
+        return cfg
+
+    monkeypatch.setattr(config, "load", demo_config)
+    headers = family[0]
+    res = create_memory(client, family, photos=1)
+    memory_id = res.json()["memory"]["id"]
+    upload(res, photo)
+    client.post(f"/memories/{memory_id}/generate", headers=headers)
+    run_until_empty(memory_id)
+
+    assert client.get(f"/memories/{memory_id}/generation", headers=headers).json()["status"] == "ready"
+    memory = client.get(f"/memories/{memory_id}", headers=headers).json()
+    assert memory["script"] == (demo.DEMO_DIR / "script.txt").read_text().strip()
+    clip = storage.download(f"memories/{memory_id}/generated/animation-0.mp4")
+    assert clip == (demo.DEMO_DIR / "clip.mp4").read_bytes()
+    film = storage.download(f"memories/{memory_id}/generated/film.mp4")
+    probe = subprocess.run(
+        ["ffprobe", "-v", "error", "-show_entries", "stream=codec_type", "-of", "csv=p=0", "-"],
+        input=film, capture_output=True, check=True,
+    )  # fmt: skip
+    assert set(probe.stdout.decode().split()) == {"video", "audio"}
